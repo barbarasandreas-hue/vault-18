@@ -94,13 +94,13 @@
   var CLAVE_ESTADO = 'primer-peldano-estado';
   var GUARDADOS = ['modo', 'sueldoPropio', 'sueldoPareja', 'arriendoActual', 'otrasCuotas', 'contrato',
     'ahorroMensual', 'tipoAhorro', 'ahorrado', 'ahorroIniciado', 'ahorroActual', 'caminoElegido', 'mesAhorro', 'racha', 'ultimoProtector', 'historialMeses', 'preguntasListas', 'rangoPrecio',
-    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos'];
+    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo'];
   var VALORES_POR_DEFECTO = { modo: 'vivir', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
     otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, grupoAvisoVisto: false,
     ahorroMensual: null, tipoAhorro: 'propio', ahorrado: 0, ahorroIniciado: false, meAlcanza: false,
     ahorroActual: null, caminoElegido: null, masBaratoTipo: null, masBaratoAjuste: null,
     mesAhorro: 0, racha: 0, ultimoProtector: null, historialMeses: [], preguntasListas: false, pregunta: 1, rangoPrecio: null, filtroRango: false,
-    avisosApagados: {}, cuotaAutomatica: false, parejaInvitada: false, regalos: [], listaRegalos: null, unidosGrupo: {}, avisosVistos: null, avatar: null, conQuien: null, modoElegido: false, quiereInvertir: false, ultimaVisita: null, novedades: [], pasos: {}, animosDados: null, animos: [], construido: null, favoritos: [], visita: {}, visitaVersion: 2, vecinos: {}, trabajo: '', arriendoElegido: null, mesContrato: null, visitas: {}, caminoPorModo: {}, presentacion: null, muro: {}, visitaGrupo: {}, arriendoDeptos: {} };
+    avisosApagados: {}, cuotaAutomatica: false, parejaInvitada: false, regalos: [], listaRegalos: null, unidosGrupo: {}, avisosVistos: null, avatar: null, conQuien: null, modoElegido: false, quiereInvertir: false, ultimaVisita: null, novedades: [], pasos: {}, animosDados: null, animos: [], construido: null, favoritos: [], visita: {}, visitaVersion: 2, vecinos: {}, trabajo: '', arriendoElegido: null, mesContrato: null, visitas: {}, caminoPorModo: {}, presentacion: null, muro: {}, visitaGrupo: {}, arriendoDeptos: {}, miGrupo: {} };
 
   // Revisión del 12-nov: un estado nuevo (sin nada guardado) no traía visitas, muro, vecinos y otros datos,
   // y "Ver proyecto" se caía la primera vez. Se completa con los valores por defecto que falten.
@@ -399,6 +399,12 @@
       });
       estado.visitaGrupo = {};
       // S49: «¿Lo quieres para arrendar?», encendido por departamento (proyecto).
+      // S49: el nombre de tu grupo en cada edificio y si lo creaste tú: { idProyecto: { nombre, creado } }.
+      estado.miGrupo = {};
+      if (g.miGrupo && typeof g.miGrupo === 'object') Object.keys(g.miGrupo).forEach(function (id) {
+        var m = g.miGrupo[id];
+        if (buscarProyecto(id) && m && typeof m.nombre === 'string' && m.nombre.trim()) estado.miGrupo[id] = { nombre: m.nombre.trim().slice(0, 40), creado: m.creado === true };
+      });
       estado.arriendoDeptos = {};
       if (g.arriendoDeptos && typeof g.arriendoDeptos === 'object') Object.keys(g.arriendoDeptos).forEach(function (id) { if (g.arriendoDeptos[id] === true) estado.arriendoDeptos[id] = true; });
       if (g.visitaGrupo && typeof g.visitaGrupo === 'object') Object.keys(g.visitaGrupo).forEach(function (id) { if (buscarProyecto(id) && g.visitaGrupo[id] === true) estado.visitaGrupo[id] = true; });
@@ -1420,6 +1426,96 @@
           (t[0] === 'grupo' && !estado.grupoAvisoVisto ? '<span class="tg-nuevo">Nuevo</span>' : '') + '</button>';
       }).join('') + '</div>';
   }
+  // S49 (Bárbara): cada grupo tiene su propio nombre, para que se sienta parte. El camino sigue siendo «Compra en grupo».
+  function nombreGrupoBase(p) { return 'Grupo ' + p.comuna + (p.entregaEstimada ? ' ' + p.entregaEstimada.slice(0, 4) : ''); }
+  function grupoCreado(p) { return !!(p && estado.miGrupo[p.id] && estado.miGrupo[p.id].creado); }
+  function nombreMiGrupo(p) { return (estado.miGrupo[p.id] && estado.miGrupo[p.id].nombre) || nombreGrupoBase(p); }
+  function estoyEnGrupoDe(p) { return !!(estado.compra && estado.compra.proyectoId === p.id && !compraSinGrupo(p)); }
+  // M5a: en la pestaña Grupo del edificio, primero los grupos que ya existen; crear uno nuevo va al final.
+  function gruposEdificioHtml(p) {
+    if (!p || p.tipo !== 'conjunto') return '';
+    var r = resumen(p), creado = grupoCreado(p), mio = estoyEnGrupoDe(p), cerrado = grupoCerrado(p);
+    var minimo = p.cupos || 10, cierre = p.cierre ? fechaCorta(p.cierre) : '';
+    var tarjeta = function (nombre, tomados, accion) {
+      return '<li class="ge-grupo"><div class="ge-cab"><strong>' + esc(nombre) + '</strong>' + accion + '</div>' +
+        '<small>' + tomados + ' de ' + minimo + ' personas' + (cierre ? SEP + (cerrado ? 'cerró el ' : 'cierra el ') + cierre : '') + '</small>' +
+        '<span class="ge-barra" aria-hidden="true"><span style="width:' + Math.min(100, Math.round(tomados / minimo * 100)) + '%"></span></span></li>';
+    };
+    var chipTuyo = '<span class="ge-tuyo">' + icono('i-check') + 'Tu grupo</span>';
+    var lista = tarjeta(mio && !creado ? nombreMiGrupo(p) : nombreGrupoBase(p), r.cuposTomados,
+      mio && !creado ? chipTuyo : cerrado || creado ? '' : '<button type="button" class="btn btn-primario btn-sm" data-grupo-unirme="' + esc(p.id) + '">Unirme</button>');
+    if (creado) lista += tarjeta(nombreMiGrupo(p), 1, chipTuyo);
+    return '<section class="ge" aria-labelledby="ge-titulo"><h3 class="h5" id="ge-titulo">Grupos en este edificio</h3>' +
+      '<p class="ge-sub">El descuento lo da la inmobiliaria cuando un grupo llega a ' + minimo + ' personas.</p>' +
+      '<ul class="ge-lista">' + lista + '</ul>' +
+      (!creado && !cerrado ? '<button type="button" class="ge-crear" data-grupo-crear="' + esc(p.id) + '" aria-haspopup="dialog"><strong>+ Crear un grupo nuevo</strong><small>Necesita ' + minimo + ' personas' + (cierre ? ' antes del ' + cierre : '') + '</small></button>' : '') +
+    '</section>';
+  }
+  // M5b: crear un grupo. Quien lo crea pone el nombre e invita; no administra dinero de nadie.
+  function abrirCrearGrupo(p, boton) {
+    var minimo = p.cupos || 10;
+    var html = '<form id="form-crear-grupo" class="cg" novalidate>' +
+      '<p class="texto-apoyo">' + esc(p.nombre) + '</p>' +
+      '<div class="campo"><label for="cg-nombre">Nombre del grupo</label><div class="campo-caja"><input id="cg-nombre" type="text" maxlength="40" autocomplete="off" placeholder="Ej.: Los del piso 6"></div>' +
+        '<p class="campo-ayuda">Ideas: el edificio, la comuna o algo de ustedes.</p></div>' +
+      '<ul class="cg-reglas">' +
+        '<li><span>Mínimo para el descuento</span><strong>' + minimo + ' personas</strong></li>' +
+        (p.cierre ? '<li><span>Cierre</span><strong>' + formatoFecha(p.cierre) + '</strong></li>' : '') +
+        '<li><span>Fondo común</span><strong>No hay</strong></li></ul>' +
+      '<p class="cg-nota">' + icono('i-escudo') + '<span>El mínimo y el cierre los fija el proyecto. Cada persona firma su promesa y su crédito. Si no llegan a ' + minimo + ', se unen a otro grupo del edificio o el grupo se cierra sin costo.</span></p>' +
+      '<button type="submit" class="btn btn-primario btn-bloque">Crear grupo</button></form>';
+    abrirHojaContenido('Crear un grupo', html, boton, function () {
+      $('form-crear-grupo').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var nombre = $('cg-nombre').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (!nombre) { temblar($('cg-nombre')); $('cg-nombre').focus(); return; }
+        estado.miGrupo = Object.assign({}, estado.miGrupo);
+        estado.miGrupo[p.id] = { nombre: nombre, creado: true };
+        guardarEstado();
+        cerrarHoja(false);
+        var elegir = !estoyEnGrupoDe(p) && (document.getElementById('btn-llevar') || document.getElementById('btn-comprar'));
+        if (elegir) elegir.click(); else { var y = window.scrollY; mostrar(); window.scrollTo(0, y); }
+        toast('Creaste «' + nombre + '». Invita a otras personas: faltan ' + (minimo - 1) + ' para el descuento.');
+      });
+      $('cg-nombre').focus();
+    });
+  }
+  function abrirNombreGrupo(p, boton) {
+    var html = '<form id="form-nombre-grupo" novalidate><div class="campo"><label for="ng-nombre">Nombre del grupo</label><div class="campo-caja">' +
+      '<input id="ng-nombre" type="text" maxlength="40" autocomplete="off" value="' + esc(nombreMiGrupo(p)) + '"></div>' +
+      '<p class="campo-ayuda">Lo ven todas las personas del grupo.</p></div><button type="submit" class="btn btn-primario btn-bloque">Guardar</button></form>';
+    abrirHojaContenido('Nombre del grupo', html, boton, function () {
+      $('form-nombre-grupo').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var nombre = $('ng-nombre').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (!nombre) { temblar($('ng-nombre')); $('ng-nombre').focus(); return; }
+        estado.miGrupo = Object.assign({}, estado.miGrupo);
+        estado.miGrupo[p.id] = { nombre: nombre, creado: grupoCreado(p) };
+        guardarEstado(); cerrarHoja(false); mostrar();
+        toast('Tu grupo ahora se llama «' + nombre + '».');
+      });
+    });
+  }
+  // M5c: invitar con un enlace que la persona envía. La app no lee los contactos.
+  function invitarAlGrupo(p) {
+    var url = location.href.split('#')[0] + '#departamentos/' + encodeURIComponent(p.id);
+    var texto = 'Únete a «' + nombreMiGrupo(p) + '», mi grupo de compra en ' + p.nombre + ', en Primer Peldaño.';
+    if (navigator.share) { navigator.share({ title: nombreMiGrupo(p), text: texto, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto + ' ' + url).then(function () { toast('Copiamos el enlace. Mándalo a quien quieras.'); }, function () { toast('No se pudo copiar el enlace.'); });
+    else toast('No se pudo copiar el enlace.');
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+    var b = t.closest('[data-grupo-unirme]');
+    if (b) {
+      var el = document.getElementById('btn-llevar') || document.getElementById('btn-comprar');
+      if (el) el.click(); else toast('Para unirte, elige un departamento de este edificio.');
+      return;
+    }
+    b = t.closest('[data-grupo-crear]');
+    if (b) { var pc = buscarProyecto(b.dataset.grupoCrear); if (pc) abrirCrearGrupo(pc, b); }
+  });
   function datosGrupo(p) {
     var r = resumen(p), g = p.grupo || {};
     var ultimo = (estado.historialMeses || []).slice(-1)[0];
@@ -1429,6 +1525,9 @@
   }
   function tuGrupoHtml(p) {
     var x = datosGrupo(p), r = x.r, foto = fotoEdificio(p);
+    // S49: si creaste el grupo, por ahora estás solo: se invita antes de votar o conversar.
+    var propio = grupoCreado(p), minimo = p.cupos || 10;
+    if (propio) { r = Object.assign({}, r, { cuposTomados: 1, cupos: minimo }); x.pagaron = Math.min(1, x.pagaron); }
     var otros = Math.max(0, r.cuposTomados - 1), vacios = Math.max(0, Math.min(8, r.cupos) - r.cuposTomados);
     var avs = '<span class="tg-av tg-yo" title="Tú">' + avatarSVG(estado.avatar, 32) + '</span>';
     for (var i = 0; i < Math.min(otros, 7); i++) { var a = AVATARES_REGALO[(x.semilla + i) % AVATARES_REGALO.length]; avs += '<span class="tg-av" style="--fondo:' + a.fondo + '">' + avatarSVG(a.av, 32) + '</span>'; }
@@ -1445,16 +1544,23 @@
     return '<section class="tarjeta tg-hero" aria-labelledby="tg-nombre">' +
         (foto ? '<img class="tg-foto" src="' + foto + '" alt="' + esc(p.nombre) + ' (foto referencial)" loading="lazy" width="800" height="600">' : '<span class="tg-foto">' + fachada(p) + '</span>') +
         '<div class="tg-hero-cuerpo"><div class="franja-bci" aria-hidden="true"></div>' +
-          '<h2 class="h4" id="tg-nombre">' + esc(p.nombre).replace('Edificio ', 'Grupo ') + '</h2>' +
+          '<p class="tg-camino">Compra en grupo' + SEP + esc(p.nombre) + '</p>' +
+          '<div class="tg-nombre-fila"><h2 class="h4" id="tg-nombre">' + esc(nombreMiGrupo(p)) + '</h2>' +
+            '<button type="button" class="enlace tg-cambiar" data-grupo-nombre aria-haspopup="dialog">Cambiar<span class="oculto-visual"> el nombre del grupo</span></button></div>' +
           '<p class="texto-apoyo">' + (x.d > 0 ? 'Cierra el ' + fechaCorta(p.cierre) + SEP + 'quedan ' + plural(x.d, 'día', 'días') : 'El grupo ya cerró') + '</p>' +
           '<ul class="tg-stats">' +
             '<li class="t-azul"><strong>' + r.cuposTomados + ' de ' + r.cupos + '</strong>personas</li>' +
             '<li class="t-verde"><strong>' + x.pagaron + ' de ' + r.cuposTomados + '</strong>pagaron ' + MESES[Number(hoyDemo().split('-')[1]) - 1] + '</li>' +
             '<li class="t-amarillo"><strong>' + x.obra + NBSP + '%</strong>de la obra' + (p.entregaEstimada && mesesParaEntrega(p) > 0 ? '<small class="tg-termina">termina ' + fechaLlaves(0, p.entregaEstimada).replace(/^(\w{3})\w*\s+de\s+/, '$1 ') + '</small>' : '') + '</li>' +
           '</ul>' +
-          '<div class="tg-avs" aria-label="' + r.cuposTomados + ' personas en el grupo">' + avs + '</div></div>' +
+          '<div class="tg-avs" aria-label="' + r.cuposTomados + ' personas en el grupo">' + avs + '</div>' +
+          '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar>Invitar con un enlace</button>' +
+          '<p class="tg-invitar-nota">El enlace lo envías tú; la app no lee tus contactos.</p></div>' +
       '</section>' +
-      (voto ? '<section class="tarjeta tg-toca tg-votado" aria-live="polite"><span class="chip">' + icono('i-check') + 'Votaste ' + (voto === 'si' ? 'a favor' : 'en contra') + '</span>' +
+      (propio ? '<section class="tarjeta tg-toca" aria-labelledby="tg-propio-t"><span class="chip tg-chip-toca">Grupo nuevo</span>' +
+          '<h2 class="h5" id="tg-propio-t">Faltan ' + plural(minimo - 1, 'persona', 'personas') + ' para el descuento</h2>' +
+          '<p class="texto-apoyo"><small>Cuando se sumen, aquí verás la conversación, las votaciones y el vocero.</small></p></section>' :
+      voto ? '<section class="tarjeta tg-toca tg-votado" aria-live="polite"><span class="chip">' + icono('i-check') + 'Votaste ' + (voto === 'si' ? 'a favor' : 'en contra') + '</span>' +
           '<p><strong>¿Alargar el cierre hasta el 15 de febrero?</strong></p><p class="texto-apoyo"><small>' + aFavor + ' a favor' + SEP + enContra + ' en contra' + SEP + (faltan ? plural(faltan, 'falta 1 voto', 'faltan ' + faltan + ' votos') : 'votaron todos') + '</small></p>' +
           '<button type="button" class="enlace" data-voto-grupo="cambiar">Cambiar mi voto</button></section>'
         : '<section class="tarjeta tg-toca" aria-labelledby="tg-toca-titulo"><span class="chip tg-chip-toca">Te toca' + SEP + 'cierra en 3 días</span>' +
@@ -1462,9 +1568,9 @@
           '<p class="texto-apoyo"><small>Propuesta de ' + APODOS_GRUPO[1] + ', para sumar a más personas' + SEP + '2 a favor</small></p>' +
           '<div class="tg-voto-btns"><button type="button" class="btn btn-primario" data-voto-grupo="si">A favor</button><button type="button" class="btn btn-secundario" data-voto-grupo="no">En contra</button></div></section>') +
       '<section class="tarjeta tg-accesos" aria-label="Más de tu grupo"><ul class="tg-filas">' +
-        fila('chat', 't-azul', 'i-grupo', 'Conversación', esc(ultimoMsg).slice(0, 48) + '…', mios.length ? 0 : 2) +
+        (propio ? '' : fila('chat', 't-azul', 'i-grupo', 'Conversación', esc(ultimoMsg).slice(0, 48) + '…', mios.length ? 0 : 2) +
         fila('votos', 't-amarillo', 'i-ok', 'Votaciones', (voto ? '' : '1 abierta' + SEP) + '2 cerradas', 0) +
-        fila('vocero', 't-verde', 'i-persona', 'Vocero', (estado.voceroYo ? 'Te ofreciste como vocero' : APODOS_GRUPO[0] + SEP + '3 de 4 votos'), 0) +
+        fila('vocero', 't-verde', 'i-persona', 'Vocero', (estado.voceroYo ? 'Te ofreciste como vocero' : APODOS_GRUPO[0] + SEP + '3 de 4 votos'), 0)) +
         fila('reglas', 't-rojo', 'i-documento', 'Reglas del grupo', (p.cupos || 10) + ' personas' + SEP + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos' + SEP + 'sales gratis', 0) +
       '</ul></section>' +
       // S44 (Bárbara): salir del grupo se encuentra fácil, pero antes avisa qué pierdes tú y qué pierde el grupo.
@@ -1537,6 +1643,8 @@
       });
   }
   function enlazarTuGrupo(cont, p) {
+    var bn = cont.querySelector('[data-grupo-nombre]'); if (bn) bn.addEventListener('click', function () { abrirNombreGrupo(p, bn); });
+    var bi = cont.querySelector('[data-grupo-invitar]'); if (bi) bi.addEventListener('click', function () { invitarAlGrupo(p); });
     cont.querySelectorAll('[data-voto-grupo]').forEach(function (b) {
       b.addEventListener('click', function () {
         estado.votoGrupo = b.dataset.votoGrupo === 'cambiar' ? null : b.dataset.votoGrupo;
@@ -4535,7 +4643,7 @@
               arriendoOpcionalHtml(p, d, pd) +
               '' /* S43 (Bárbara): sin «Más opciones» ni «Ver detalle del crédito». */],
             ['ayudas', 'Ayudas', ayudasTabHtml(p, solo, caminoVista)],
-            conjunto && (bloqueGrupo || !pd.on.respaldo) ? ['grupo', 'Grupo', (pd.on.respaldo ? '' : fichaGrupoHtml(p)) + bloqueGrupo + conoceGrupo] : null,
+            conjunto && (bloqueGrupo || !pd.on.respaldo) ? ['grupo', 'Grupo', (pd.on.respaldo ? '' : gruposEdificioHtml(p) + fichaGrupoHtml(p)) + bloqueGrupo + conoceGrupo] : null,
             BARRIOS[p.comuna] ? ['barrio', 'Barrio', barrioSolo(p)] : null,
             ['visita', 'Visita', visitaHtml(p)]
           ]) +
