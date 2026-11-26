@@ -1011,7 +1011,7 @@ body.en-intro .app { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
 .icono-grande { width: 40px; height: 40px; color: var(--blue-dark); flex: none; }
 .flecha-izquierda { transform: rotate(90deg); }
 /* Preguntas de Inicio */
-.barra-preguntas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 16px; }
+.barra-preguntas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; }
 .barra-preguntas span { height: 6px; border-radius: 3px; background: var(--gray-semilight); transform-origin: left; }
 .barra-preguntas span.lleno { background: var(--green-normal); animation: llenarX var(--dur-media) var(--ease-salida); }
 @keyframes llenarX { from { transform: scaleX(0); } }
@@ -5587,3 +5587,17 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 /* S48 */
 .btn-tu-depto { display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: .02em; }
 .btn-tu-depto svg { width: 18px; height: 18px; margin: 0; flex: none; }
+
+/* S49: bienvenida sin la pregunta «¿para qué?» */
+.bienvenida-texto { font-size: 17px; line-height: 1.45; color: var(--gray-dark, #3B4452); margin: 8px 0 20px; }
+
+/* S49: «¿Lo quieres para arrendar?» dentro de Costos, por departamento */
+.arr-op { margin: 16px 0 8px; }
+.arr-op-sw span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.arr-op-sw small { font-size: 13px; color: var(--gray-semidark); }
+.arr-op-cuerpo { margin-top: 12px; padding: 14px; border: 1px solid var(--gray-semilight); border-radius: var(--radio-campo); background: var(--white); }
+.arr-op-cuerpo[hidden] { display: none; }
+.arr-op-barra { height: 8px; border-radius: 999px; background: var(--gray-light); overflow: hidden; margin: 8px 0 12px; }
+.arr-op-barra span { display: block; height: 100%; background: var(--green-normal); border-radius: 999px; }
+.arr-op-nota { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--gray-semidark); margin: 10px 0 0; }
+.arr-op-nota svg { flex: none; width: 16px; height: 16px; }

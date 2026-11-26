@@ -23,7 +23,7 @@
   var CLAVE_INVERSIONES = 'primer-peldano-inversiones';
 
   var estado = {
-    modo: 'arrendar',        // 'arrendar' o 'vivir'
+    modo: 'vivir',           // S49: modo único. Siempre 'vivir' (el código de arrendar queda apagado)
     pestana: 'conjunto',     // pestaña de Proyectos: 'conjunto' o 'financiamiento'
     compra: leerCompra(),    // { proyectoId, departamentoId } o null
     pestanaMis: null,        // pestaña de Mis proyectos: 'compra' o 'inversiones'
@@ -37,7 +37,7 @@
     ahorrado: 0,             // lo que lleva juntado (simulado)
     ahorroIniciado: false,   // si ya tocó "Empezar a ahorrar"
     meAlcanza: false,        // filtro "Me alcanza" de Proyectos
-    inversiones: leerInversiones(), // [{ id, proyectoId, montoUF, fecha, cuotasCobradas }]
+    inversiones: [], // S49: inversión escondida (lo guardado no se borra; antes: leerInversiones()) // [{ id, proyectoId, montoUF, fecha, cuotasCobradas }]
     introVista: false,       // S7-F6: si ya vio la introducción
     ahorroActual: null,      // S9: lo que tiene ahorrado hoy, en pesos
     caminoElegido: null,     // S9-F2: id del camino que eligió (ver CAMINOS en calculos.js)
@@ -94,13 +94,13 @@
   var CLAVE_ESTADO = 'primer-peldano-estado';
   var GUARDADOS = ['modo', 'sueldoPropio', 'sueldoPareja', 'arriendoActual', 'otrasCuotas', 'contrato',
     'ahorroMensual', 'tipoAhorro', 'ahorrado', 'ahorroIniciado', 'ahorroActual', 'caminoElegido', 'mesAhorro', 'racha', 'ultimoProtector', 'historialMeses', 'preguntasListas', 'rangoPrecio',
-    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto'];
-  var VALORES_POR_DEFECTO = { modo: 'arrendar', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
+    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos'];
+  var VALORES_POR_DEFECTO = { modo: 'vivir', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
     otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, grupoAvisoVisto: false,
     ahorroMensual: null, tipoAhorro: 'propio', ahorrado: 0, ahorroIniciado: false, meAlcanza: false,
     ahorroActual: null, caminoElegido: null, masBaratoTipo: null, masBaratoAjuste: null,
     mesAhorro: 0, racha: 0, ultimoProtector: null, historialMeses: [], preguntasListas: false, pregunta: 1, rangoPrecio: null, filtroRango: false,
-    avisosApagados: {}, cuotaAutomatica: false, parejaInvitada: false, regalos: [], listaRegalos: null, unidosGrupo: {}, avisosVistos: null, avatar: null, conQuien: null, modoElegido: false, quiereInvertir: false, ultimaVisita: null, novedades: [], pasos: {}, animosDados: null, animos: [], construido: null, favoritos: [], visita: {}, visitaVersion: 2, vecinos: {}, trabajo: '', arriendoElegido: null, mesContrato: null, visitas: {}, caminoPorModo: {}, presentacion: null, muro: {}, visitaGrupo: {} };
+    avisosApagados: {}, cuotaAutomatica: false, parejaInvitada: false, regalos: [], listaRegalos: null, unidosGrupo: {}, avisosVistos: null, avatar: null, conQuien: null, modoElegido: false, quiereInvertir: false, ultimaVisita: null, novedades: [], pasos: {}, animosDados: null, animos: [], construido: null, favoritos: [], visita: {}, visitaVersion: 2, vecinos: {}, trabajo: '', arriendoElegido: null, mesContrato: null, visitas: {}, caminoPorModo: {}, presentacion: null, muro: {}, visitaGrupo: {}, arriendoDeptos: {} };
 
   // Revisión del 12-nov: un estado nuevo (sin nada guardado) no traía visitas, muro, vecinos y otros datos,
   // y "Ver proyecto" se caía la primera vez. Se completa con los valores por defecto que falten.
@@ -335,7 +335,7 @@
     try {
       var g = JSON.parse(localStorage.getItem(CLAVE_ESTADO));
       if (!g || typeof g !== 'object') return;
-      if (g.modo === 'arrendar' || g.modo === 'vivir') estado.modo = g.modo;
+      estado.modo = 'vivir'; // S49: modo único; una partida vieja en arrendar pasa a vivir
       estado.sueldoPropio = montoValido(g.sueldoPropio);
       estado.sueldoPareja = montoValido(g.sueldoPareja);
       estado.arriendoActual = montoValido(g.arriendoActual);
@@ -398,6 +398,9 @@
         if (buscarProyecto(id) && Array.isArray(g.muro[id])) estado.muro[id] = g.muro[id].filter(function (m) { return typeof m === 'string'; }).map(function (m) { return m.slice(0, 140); }).slice(-10);
       });
       estado.visitaGrupo = {};
+      // S49: «¿Lo quieres para arrendar?», encendido por departamento (proyecto).
+      estado.arriendoDeptos = {};
+      if (g.arriendoDeptos && typeof g.arriendoDeptos === 'object') Object.keys(g.arriendoDeptos).forEach(function (id) { if (g.arriendoDeptos[id] === true) estado.arriendoDeptos[id] = true; });
       if (g.visitaGrupo && typeof g.visitaGrupo === 'object') Object.keys(g.visitaGrupo).forEach(function (id) { if (buscarProyecto(id) && g.visitaGrupo[id] === true) estado.visitaGrupo[id] = true; });
       estado.caminoPorModo = {};
       if (g.caminoPorModo && typeof g.caminoPorModo === 'object') ['vivir', 'arrendar'].forEach(function (m) {
@@ -1019,7 +1022,7 @@
     'dividendo': { termino: 'Dividendo', pregunta: '¿Qué es el dividendo?',
       texto: 'Es la cuota que pagas cada mes a Bci por el crédito hipotecario, con los seguros incluidos.' },
     'pie': { termino: 'Pie', pregunta: '¿Qué es el pie?',
-      texto: 'Es la parte del precio que pones tú: 10 % con garantía del Estado o en grupo, 20 % sin ayudas y 5 % con pie compartido (para arrendar). Además juntas los gastos de escritura.' },
+      texto: 'Es la parte del precio que pones tú: 10 % con garantía del Estado o en grupo, y 20 % sin ayudas. Además juntas los gastos de escritura.' },
     'tu-limite': { termino: 'Tu límite', pregunta: '¿Cuál es el límite?',
       texto: 'Lo que pagas al mes no puede pasar de 25 % de lo que ganan tú y tu pareja, y te tiene que quedar al menos 40 % para tus gastos del mes (comida, transporte, cuentas).' },
     'carga': { termino: 'Carga', pregunta: '¿Qué es la carga?',
@@ -1167,9 +1170,11 @@
     ['Comprar con otros', 'verde', 'i-grupo', ['compra-conjunto', 'meta-comun', 'comprador-respaldo', 'financiamiento-pie', 'participacion', 'cuenta-custodia']]
   ];
   function ayudaPorSecciones() {
-    var usados = [].concat.apply([], TEMAS_AYUDA.map(function (t) { return t[3]; }));
+    // S49: sin inversión ni pie compartido, estas palabras no se muestran.
+    var ocultas = ['financiamiento-pie', 'participacion', 'cuenta-custodia'];
+    var usados = [].concat.apply(ocultas, TEMAS_AYUDA.map(function (t) { return t[3]; }));
     var otros = Object.keys(GLOSARIO).filter(function (k) { return usados.indexOf(k) === -1; });
-    var temas = TEMAS_AYUDA.concat(otros.length ? [['Otras palabras', 'gris', 'i-info', otros]] : []);
+    var temas = TEMAS_AYUDA.map(function (t) { return [t[0], t[1], t[2], t[3].filter(function (k) { return ocultas.indexOf(k) === -1; })]; }).concat(otros.length ? [['Otras palabras', 'gris', 'i-info', otros]] : []);
     return '<section class="ayuda" aria-labelledby="titulo-ayuda">' +
       '<h1 class="h2" id="titulo-ayuda" tabindex="-1">Ayuda</h1><p class="texto-apoyo">Las palabras de tu compra, explicadas simple.</p>' +
       '<label class="ayuda-buscar">' + icono('i-buscar') + '<span class="oculto-visual">Buscar una palabra</span>' +
@@ -1608,8 +1613,6 @@
         '<h2 class="h4" id="titulo-que-sigue">¿Qué sigue?</h2>' +
         '<ul class="filas">' +
           '<li><a class="fila" href="#compra/dueno">' + icono('i-casa', 'icono-grande') + '<span><strong>Tu mes como dueño</strong><small>Dividendo, gastos comunes y lo que te queda</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
-          '<li><a class="fila" href="#departamentos/comparar">' + icono('i-sube', 'icono-grande') + '<span><strong>Comprar otro para arrendar</strong><small>En Comparar caminos, elige «Para arrendar»</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
-          '<li><a class="fila" href="#inversiones">' + icono('i-inversionistas', 'icono-grande') + '<span><strong>Invierte en el pie de otra persona</strong><small>Desde ' + formatoRedondeado(ufAPesos(INVERSION_MINIMA_UF)) + ', con renta de 6' + NBSP + '% al año</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
         '</ul></section>' : '') +
       (avisos.length
         ? '<section class="tarjeta bloque avisos" aria-labelledby="titulo-avisos">' +
@@ -1715,9 +1718,11 @@
   }
 
   function barraPreguntas(n) {
-    return '<div class="barra-preguntas" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="' + n +
-      '" aria-label="Pregunta ' + n + ' de 4">' +
-      [1, 2, 3, 4].map(function (i) { return '<span class="b' + i + (i <= n ? ' lleno' : '') + '"></span>'; }).join('') + '</div>';
+    // S49: sin la pregunta «¿para qué?», son 3 preguntas (la pantalla 1 es la bienvenida).
+    n = n - 1;
+    return '<div class="barra-preguntas" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="' + n +
+      '" aria-label="Pregunta ' + n + ' de 3">' +
+      [1, 2, 3].map(function (i) { return '<span class="b' + i + (i <= n ? ' lleno' : '') + '"></span>'; }).join('') + '</div>';
   }
 
   function textoPlazoMeses(n) { return n === 0 ? 'Ya lo tienes' : textoMeses(n); }
@@ -1757,7 +1762,7 @@
     var cabeza = function (titulo) {
       // S25: como el canvas: marca, barra de 4 colores Bci, "Pregunta N de 4" y el título.
       return '<header class="encabezado preguntas-cabeza"><p class="marca-intro"><img class="logo-bci logo-intro" src="logo_bci_negro.svg" alt="Bci" width="78" height="36"><span class="sep" aria-hidden="true">·</span>Primer Peldaño</p>' +
-        barraPreguntas(n) + '<p class="pregunta-n">Pregunta ' + n + ' de 4</p>' +
+        (n > 1 ? barraPreguntas(n) + '<p class="pregunta-n">Pregunta ' + (n - 1) + ' de 3</p>' : '') +
         '<h1 id="titulo-inicio" class="h2" tabindex="-1">' + titulo + '</h1></header>';
     };
     var atras = n > 1 ? '<p class="texto-centro"><button type="button" class="enlace" id="btn-atras-pregunta">Atrás</button></p>' : '';
@@ -1767,11 +1772,10 @@
         return '<button type="button" class="opcion-grande opcion-' + modo + '" role="radio" aria-checked="' + (estado.modoElegido && estado.modo === modo) + '" data-modo="' + modo + '">' +
           '<span class="opcion-circulo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + dibujo + '"/></svg></span><strong>' + texto + '</strong><small>' + sub + '</small></button>';
       };
-      c.innerHTML = cabeza('¿Para qué quieres tu departamento?') +
-        '<div class="opciones-grandes" role="radiogroup" aria-labelledby="titulo-inicio">' +
-          opcion('vivir', 'M3.5 10.5L12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z', 'Para vivir', 'Tu primera vivienda') +
-          opcion('arrendar', 'M4 17l6-6 4 4 6-7M15 8h5v5', 'Para arrendar', 'Inversión') +
-        '</div>' +
+      // S49 (Bárbara): modo único. Ya no se pregunta «para vivir o para arrendar»: la pantalla 1 es la bienvenida.
+      estado.modo = 'vivir'; estado.modoElegido = true;
+      c.innerHTML = cabeza('Tu primera vivienda, paso a paso') +
+        '<p class="bienvenida-texto">Responde 3 preguntas y te mostramos tus caminos para comprar, con tus números.</p>' +
         // S33-C8 (E8): saltar las preguntas con el perfil de la persona del estudio, con su avatar.
         '<button type="button" class="tarjeta perfil-ejemplo" id="btn-perfil-ejemplo">' + avatarSVG(AVATAR_EJEMPLO, 56, 'perfil-ejemplo-av') +
           '<span><strong>Usar el perfil de ejemplo</strong><small>28 años' + SEP + '$1,9 millones líquidos' + SEP + 'vive con su pareja y su hija de 2 años' + SEP + 'arrienda</small></span>' +
@@ -1788,7 +1792,6 @@
         });
       });
       $('btn-siguiente').addEventListener('click', function () {
-        if (!estado.modoElegido) { temblar(c.querySelector('.opciones-grandes')); return; }
         estado.pregunta = 2;
         renderPreguntas();
         $('titulo-inicio').focus();
@@ -3305,7 +3308,7 @@
       '<a href="#departamentos/caminos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Caminos</a>' +
       '<header class="encabezado">' +
         '<h1 id="titulo-proyectos" class="h2">' + (camino ? 'Elige tu departamento' : 'Departamentos') + '</h1>' +
-        '<p class="texto-apoyo">' + (camino ? CAMINOS[estado.caminoElegido].nombre : (arrendar ? 'Para arrendar' : 'Para vivir')) + SEP + visibles.length + (rango && soloCamino && estado.filtroRango ? ' en tu rango' : '') + '</p>' +
+        '<p class="texto-apoyo">' + (camino ? CAMINOS[estado.caminoElegido].nombre + SEP : '') + visibles.length + (rango && soloCamino && estado.filtroRango ? ' en tu rango' : '') + '</p>' +
       '</header>' +
       '<div class="controles-lista">' +
         (rango && soloCamino ? '<button type="button" class="chip chip-filtro" id="filtro-rango" aria-pressed="' + !!estado.filtroRango + '">' + textoRango(rango) + '</button>' : '') +
@@ -3407,8 +3410,6 @@
         (estado.modo === valor ? ' checked' : '') + '><label for="datos-' + valor + '">' + texto + '</label>';
     };
     var html = '<form id="form-datos" novalidate>' +
-      '<fieldset class="selector"><legend>¿Para qué quieres el departamento?</legend>' +
-        '<div class="selector-opciones">' + opcion('vivir', 'Para vivir') + opcion('arrendar', 'Para arrendar') + '</div></fieldset>' +
       campoDinero('datos-propio', 'Tu sueldo líquido', estado.sueldoPropio) +
       campoDinero('datos-pareja', estado.conQuien === 'familia' ? 'Sueldo de tu familiar codeudor' : estado.conQuien === 'pareja' ? 'Sueldo líquido de tu pareja' : 'Sueldo de quien complementa renta', estado.sueldoPareja) +
       // S31-D: complementar renta, con la regla de Bci (UF 39 entre los dos y UF 16 quien complementa).
@@ -3447,7 +3448,7 @@
         var okPropio = validarSueldo($('datos-propio'), propio, true);
         var okPareja = pareja === null || validarSueldo($('datos-pareja'), pareja, false);
         if (!okPropio || !okPareja) { var malo = !okPropio ? $('datos-propio') : $('datos-pareja'); temblar(malo); malo.focus(); return; }
-        var modo = document.querySelector('input[name="datos-modo"]:checked').value;
+        var modo = 'vivir'; // S49: modo único
         if (modo !== estado.modo) estado.caminoElegido = null;
         estado.modo = modo;
         estado.sueldoPropio = propio;
@@ -3814,7 +3815,44 @@
     rango.addEventListener('input', pintar);
     pintar();
   }
+  // S49 (Bárbara): «¿Lo quieres para arrendar?». Un interruptor por departamento, apagado por defecto.
+  // Encendido muestra lo que antes estaba en la pestaña «Ganancia»: arriendo estimado, cuánto cubre del dividendo,
+  // lo que te queda o pones y la rentabilidad. Solo informativo: la app no administra arriendos ni recibe pagos.
+  function arriendoOpcionalHtml(p, d, pd) {
+    if (!d || !d.arriendoEstimadoIA || !pd || !pd.dividendo) return '';
+    var on = !!(estado.arriendoDeptos && estado.arriendoDeptos[p.id]);
+    var bruto = d.arriendoEstimadoIA, neto = Math.round(arriendoNeto(bruto)), gastos = bruto - neto;
+    var div = pd.dividendo, queda = neto - div, cubre = Math.min(100, Math.round(neto / div * 100));
+    var rent = rentabilidad(bruto, pd.precioUF);
+    return '<section class="arr-op" aria-label="Arrendar este departamento">' +
+      '<button type="button" class="interruptor arr-op-sw" role="switch" aria-checked="' + on + '" data-arr-op="' + esc(p.id) + '" aria-controls="arr-op-' + esc(p.id) + '">' +
+        '<span><strong>¿Lo quieres para arrendar?</strong><small>Solo informativo</small></span>' +
+        '<span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span></button>' +
+      '<div class="arr-op-cuerpo" id="arr-op-' + esc(p.id) + '"' + (on ? '' : ' hidden') + '>' +
+        '<ul class="ga-lista">' +
+          '<li><span class="ga-punto arriendo" aria-hidden="true"></span><span>Arriendo estimado al mes</span><strong>' + formatoRedondeado(bruto) + '</strong></li>' +
+          '<li><span class="ga-punto gastos" aria-hidden="true"></span><span>Administración y un mes vacío al año</span><strong>−' + formatoRedondeado(gastos) + '</strong></li>' +
+          '<li><span class="ga-punto dividendo" aria-hidden="true"></span><span>Cubre de tu dividendo</span><strong>' + cubre + NBSP + '%</strong></li>' +
+        '</ul>' +
+        '<div class="arr-op-barra" aria-hidden="true"><span style="width:' + cubre + '%"></span></div>' +
+        '<div class="ga-total ' + (queda >= 0 ? 'positivo' : 'negativo') + '"><span>' + (queda >= 0 ? 'Te queda al mes' : 'Pones tú cada mes') + '</span><strong>' + formatoRedondeado(Math.abs(queda)) + '</strong></div>' +
+        '<div class="det-cifras ga-cifras"><div><small>Rentabilidad neta</small><strong>' + formatoPorcentaje(rent, 1) + '</strong><small>al año, sobre el precio</small></div></div>' +
+        '<p class="arr-op-nota">' + icono('i-info') + '<span>Es una estimación hecha por IA (demo). La app no administra arriendos ni recibe pagos.</span></p>' +
+      '</div></section>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-arr-op]') : null;
+    if (!b) return;
+    var id = b.dataset.arrOp, on = b.getAttribute('aria-checked') !== 'true';
+    estado.arriendoDeptos = Object.assign({}, estado.arriendoDeptos);
+    if (on) estado.arriendoDeptos[id] = true; else delete estado.arriendoDeptos[id];
+    guardarEstado();
+    b.setAttribute('aria-checked', String(on));
+    var c = document.getElementById('arr-op-' + id);
+    if (c) c.hidden = !on;
+  });
   function grupoInvertirHtml(p, ahorroGrupo) {
+    return ''; // S49: inversión escondida
     return '<a class="tarjeta fila grupo-posible" href="#compra/proyecto/' + esc(p.id) + '/grupo-invertir">' + icono('i-grupo', 'icono-grande') +
       '<span><strong>Si te unes a su grupo</strong><small>Podrías pagar ' + formatoRedondeado(ahorroGrupo) + ' menos</small></span>' +
       '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
@@ -4494,6 +4532,7 @@
               '' /* S45: las ayudas van en su propia pestaña */ +
               '<a class="tarjeta dueno-card" href="#compra/dueno/' + esc(p.id) + '"><span class="circulo-icono azul" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5L12 4l8.5 6.5V20H3.5zM9.5 20v-5h5v5"/></svg></span>' +
                 '<span><strong>Tu mes como dueño</strong><small>Dividendo, gastos comunes y lo que te queda para tus gastos</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>' +
+              arriendoOpcionalHtml(p, d, pd) +
               '' /* S43 (Bárbara): sin «Más opciones» ni «Ver detalle del crédito». */],
             ['ayudas', 'Ayudas', ayudasTabHtml(p, solo, caminoVista)],
             conjunto && (bloqueGrupo || !pd.on.respaldo) ? ['grupo', 'Grupo', (pd.on.respaldo ? '' : fichaGrupoHtml(p)) + bloqueGrupo + conoceGrupo] : null,
@@ -7879,7 +7918,7 @@
   }
   // 11-nov: cambiar entre vivir y arrendar desde Explorar. Cada modo recuerda su camino, así volver no lo borra.
   function cambiarModoExplorar(modo) {
-    if (modo === estado.modo || (modo !== 'vivir' && modo !== 'arrendar')) return;
+    if (modo === estado.modo || modo !== 'vivir') return; // S49: modo único
     estado.caminoPorModo = Object.assign({}, estado.caminoPorModo);
     estado.caminoPorModo[estado.modo] = estado.caminoElegido;
     var guardado = estado.caminoPorModo[modo];
@@ -7914,11 +7953,7 @@
     cont.innerHTML =
       '<header class="encabezado">' + MARCA + '<h1 id="titulo-caminos" class="h2">¿Qué quieres explorar?</h1>' +
         '</header>' +
-      // 11-nov: en Explorar se puede cambiar si el departamento es para vivir o para arrendar.
-      '<fieldset class="selector explorar-modo"><legend class="oculto-visual">¿Para qué es el departamento?</legend><div class="selector-opciones">' +
-        '<input type="radio" name="explorar-modo" id="explorar-vivir" value="vivir"' + (estado.modo === 'vivir' ? ' checked' : '') + '><label for="explorar-vivir">Para vivir</label>' +
-        '<input type="radio" name="explorar-modo" id="explorar-arrendar" value="arrendar"' + (estado.modo === 'arrendar' ? ' checked' : '') + '><label for="explorar-arrendar">Para arrendar</label>' +
-      '</div></fieldset>' +
+      // S49: modo único, sin selector «para vivir / para arrendar».
       cajaCaminos(ids, idParaTi, perfil) +
       (estado.modo === 'arrendar' && r.todaviaNo ? '<p class="texto-centro"><a class="enlace" href="#compra/caminos/cambia">Ver qué lo cambia</a></p>' : '') +
       '<div class="explorar-dos">' +
@@ -9262,10 +9297,7 @@
     cont.innerHTML =
       '<a href="#departamentos/caminos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Caminos</a>' + tabsDeptos('caminos') +
       '<header class="encabezado"><h1 id="titulo-caminos" class="h2" tabindex="-1">Compara tus caminos</h1></header>' +
-      '<fieldset class="selector explorar-modo"><legend class="oculto-visual">¿Para qué es el departamento?</legend><div class="selector-opciones">' +
-        '<input type="radio" name="explorar-modo" id="explorar-vivir" value="vivir"' + (arrendar ? '' : ' checked') + '><label for="explorar-vivir">Para vivir</label>' +
-        '<input type="radio" name="explorar-modo" id="explorar-arrendar" value="arrendar"' + (arrendar ? ' checked' : '') + '><label for="explorar-arrendar">Para arrendar</label>' +
-      '</div></fieldset>' +
+      // S49: modo único, sin selector «para vivir / para arrendar».
       barraCaminoAnterior() +
       (arrendar ? '<fieldset class="prioridades cr-prioridades preguntas-camino"><legend class="h5">¿Qué te importa más?</legend><div class="pc-opciones">' +
         prioridades.map(function (p, i) {
@@ -11080,7 +11112,7 @@
         '<li><a class="fila fila-avatar" href="#perfil/equipo">' + avatarSVG(estado.avatar, 48, 'fila-av') +
           '<span><strong>Tu avatar y tu equipo</strong><small>' + (estado.equipo.length ? textoEquipoPerfil() : (estado.avatar ? 'Cambiar' : 'Créalo')) + '</small></span>' +
           '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
-        fila('b', '', 'i-persona', 'Mis datos', (estado.modo === 'vivir' ? 'Para vivir' : 'Para arrendar') + (ingreso ? SEP + formatoPesos(ingreso) + ' al mes' : ''), 'btn-mis-datos') +
+        fila('b', '', 'i-persona', 'Mis datos', (ingreso ? formatoPesos(ingreso) + ' al mes' : 'Sueldo, ahorro y deudas'), /* S49: sin «Para vivir» */ 'btn-mis-datos') +
         fila('a', '#perfil/avisos', 'i-campana', 'Avisos', activos + ' de ' + TIPOS_AVISO.length + ' activos') +
         fila('b', '', 'i-buscar', 'Tus respuestas', estado.modo === 'vivir' ? (resumenRespuestas() || 'Sin responder') : estado.prioridad ? PRIORIDADES.filter(function (p) { return p[0] === estado.prioridad; })[0][1] : 'Sin elegir', 'btn-cambiar-prioridad-perfil') +
         fila('a', '#perfil/ayuda', 'i-ayuda', 'Ayuda', 'Qué significa cada término') +
@@ -11208,6 +11240,8 @@
       return r('proyectos', 'deptos', function () { vistaDeptos = null; renderDepartamentos(); });
     }
     if (p[0] === 'inversiones') {
+      // S49: inversión y pie compartido escondidos; la dirección vieja lleva a Perfil.
+      return r('perfil', 'perfil', function () { location.replace('#perfil'); });
       if (p[1] === 'como') return r('invertir-como', 'perfil', renderInvertirComo);
       if (p[1] && p[2] === 'invertir') return r('invertir', 'perfil', function () { renderInvertir(p[1]); });
       if (p[1]) return r('proyecto', 'perfil', function () { renderDetalle(p[1], 'inversiones'); });
