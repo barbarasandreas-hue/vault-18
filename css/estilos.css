@@ -5647,3 +5647,78 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .camt-reco:has(.camt-reco-foto) { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; gap: 0; }
 .camt-reco-foto { display: block; width: 100%; aspect-ratio: 320 / 130; object-fit: cover; background: #fff; }
 .camt-reco:has(.camt-reco-foto) .camt-reco-texto { padding: 12px 16px 14px; }
+
+/* S49 M9: sin camino, dos paradas vacías que laten donde van a aparecer tus pasos. */
+.metro-parada.por-venir { display: flex; flex-direction: column; align-items: center; }
+.cj-vacia { display: block; width: 40px; height: 40px; margin: 9px auto; border-radius: 50%; background: var(--white); border: 2.5px dashed var(--gray-semilight, #B0BEC5); position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .cj-vacia { animation: cj-vacia-late 1.8s ease-in-out infinite; }
+  .cj-vacia.b { animation-delay: .45s; }
+}
+@keyframes cj-vacia-late { 50% { transform: scale(1.07); border-color: var(--blue-40); } }
+
+/* S49 M10: Tu grupo como anillo de personas alrededor del edificio, girando muy lento. */
+.tg-anillo { position: relative; background: linear-gradient(var(--blue-20, #EAF1FA), var(--white)); padding: 8px 0 12px; overflow: hidden; }
+.tg-anillo.lleno { background: linear-gradient(#FFF6CC, var(--white)); }
+.tga-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tga-gira, .tga-p, .tga-v { transform-box: fill-box; }
+.tga-gira { transform-box: view-box; }
+.tga-p, .tga-v { transform-origin: center; cursor: pointer; }
+.tga-p:focus-visible, .tga-v:focus-visible { outline: 3px solid var(--blue-normal); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tga-gira { animation: tga-gira 60s linear infinite; }
+  .tga-gira .tga-p { animation: tga-gira 60s linear infinite reverse; }
+  .tga-gira .tga-v { animation: tga-gira 60s linear infinite reverse; }
+  .tga-v circle { animation: tga-late 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .tga-conf { animation: tga-cae 2.6s linear infinite; }
+}
+@keyframes tga-gira { to { transform: rotate(360deg); } }
+@keyframes tga-late { 50% { stroke: var(--blue-normal); } }
+@keyframes tga-cae { 0% { transform: translateY(-10px) rotate(0); opacity: 1; } 100% { transform: translateY(300px) rotate(360deg); opacity: 0; } }
+.tga-conf { position: absolute; top: -10px; width: 8px; height: 8px; border-radius: 2px; }
+.tga-meta { position: relative; margin: -4px auto 0; width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  background: var(--white); border-radius: 16px; padding: 6px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .1); font-size: 14px; color: var(--gray-dark); }
+.tga-meta strong { color: var(--blue-dark); font-size: 16px; }
+.tga-dcto { display: inline-flex; align-items: center; gap: 4px; background: var(--yellow-normal, #FFD100); color: #4A3B00; font-weight: 800; border-radius: 10px; padding: 2px 8px; }
+.tga-dcto .icono { width: 13px; height: 13px; }
+
+/* S49 M8: «Tu familia». Arriba, el abrazo: tú al centro, el anillo de tu familiar te rodea y Bci con tu pie por fuera. */
+.tf-abrazo { position: relative; background: linear-gradient(#EAF1FA, var(--white)); }
+.tf-svg { display: block; width: 100%; height: auto; }
+.tf-et { position: absolute; background: var(--white); border-radius: 12px; padding: 4px 10px; font-size: 13px; line-height: 1.25; color: var(--gray-dark); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); white-space: nowrap; }
+.tf-et b { display: block; font-size: 15px; }
+.tf-et.az b { color: var(--blue-dark); } .tf-et.ve b { color: var(--green-dark); } .tf-et.ro b { color: var(--red-dark, #B20913); }
+.tf-pega { transform: translateX(-50%); text-align: center; }
+.tf-corazon { position: absolute; width: 18px; height: 18px; color: var(--red-normal, #ED0C19); opacity: 0; }
+.tf-corazon svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .tf-corazon { animation: tf-sube 2.8s ease-in infinite; }
+  .tf-corazon.b { animation-delay: 1.4s; }
+}
+@media (prefers-reduced-motion: reduce) { .tf-corazon { opacity: 1; } .tf-corazon.b { display: none; } }
+@keyframes tf-sube { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -18px) scale(1); } }
+.tf-msg-tarjeta .tg-msg .tg-burbuja { max-width: none; flex: 1; }
+.tf-msg-tarjeta .tg-burbuja small { display: block; }
+.tf-rapidos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tf-linea { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0 4px; padding: 0; text-align: center; }
+.tf-linea::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 52px; height: 4px; background: var(--blue-20); border-radius: 4px; }
+.tf-linea li { list-style: none; position: relative; font-size: 13px; color: var(--gray-semidark, #546E7A); }
+.tf-linea strong { display: block; color: var(--gray-dark); font-size: 13px; }
+.tf-mon { height: 44px; display: flex; align-items: flex-end; justify-content: center; }
+.tf-mon .tg-av { width: 34px; height: 34px; } .tf-mon .tg-av svg { width: 30px; height: 30px; }
+.tf-punto { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--blue-normal); margin: 8px auto 6px; position: relative; z-index: 1; border: 3px solid var(--white); }
+.tf-linea li.hoy .tf-punto { background: var(--red-normal, #ED0C19); }
+.tf-hitos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; padding: 0; text-align: center; }
+.tf-hitos li { list-style: none; font-size: 13px; font-weight: 700; color: var(--gray-dark); }
+.tf-medalla { width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; border: 3px dashed var(--yellow-normal, #FFD100); background: #FFF6CC; display: grid; place-items: center; position: relative; }
+.tf-medalla > .icono { width: 26px; height: 26px; color: #8A6D00; }
+.tf-par { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); display: flex; }
+.tf-par span { width: 24px; height: 24px; border-radius: 50%; background: var(--white); overflow: hidden; margin: 0 -3px; border: 2px solid var(--white); display: grid; place-items: center; }
+.tf-par svg { width: 22px; height: 22px; }
+.tf-semaforo { display: flex; gap: 10px; align-items: center; margin: 4px 0 12px; }
+.tf-semaforo span { width: 22px; height: 22px; border-radius: 50%; background: var(--gray-light, #E2E8EA); }
+.tf-semaforo span.on { background: var(--green-normal); box-shadow: 0 0 0 4px var(--green-20); }
+.tf-semaforo b { margin-left: 6px; color: var(--green-dark); }
+.tarjeta.tf-sig { margin-top: 16px; }
+.tf-semaforo span { background: #CFD8DC; }
+.tf-semaforo span.on { background: var(--green-normal); }

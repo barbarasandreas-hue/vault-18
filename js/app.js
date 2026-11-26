@@ -94,9 +94,9 @@
   var CLAVE_ESTADO = 'primer-peldano-estado';
   var GUARDADOS = ['modo', 'sueldoPropio', 'sueldoPareja', 'arriendoActual', 'otrasCuotas', 'contrato',
     'ahorroMensual', 'tipoAhorro', 'ahorrado', 'ahorroIniciado', 'ahorroActual', 'caminoElegido', 'mesAhorro', 'racha', 'ultimoProtector', 'historialMeses', 'preguntasListas', 'rangoPrecio',
-    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo'];
+    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo', 'familiaVista'];
   var VALORES_POR_DEFECTO = { modo: 'vivir', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
-    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, grupoAvisoVisto: false,
+    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, grupoAvisoVisto: false, familiaVista: false,
     ahorroMensual: null, tipoAhorro: 'propio', ahorrado: 0, ahorroIniciado: false, meAlcanza: false,
     ahorroActual: null, caminoElegido: null, masBaratoTipo: null, masBaratoAjuste: null,
     mesAhorro: 0, racha: 0, ultimoProtector: null, historialMeses: [], preguntasListas: false, pregunta: 1, rangoPrecio: null, filtroRango: false,
@@ -488,6 +488,7 @@
       estado.votoGrupo = g.votoGrupo === 'si' || g.votoGrupo === 'no' ? g.votoGrupo : null;
       estado.voceroYo = g.voceroYo === true;
       estado.grupoAvisoVisto = g.grupoAvisoVisto === true;
+      estado.familiaVista = g.familiaVista === true;
       estado.respObra = ['si', 'terminado', 'igual'].indexOf(g.respObra) !== -1 ? g.respObra : null;
       estado.respFamilia = ['ahorros', 'apoyo', 'solo'].indexOf(g.respFamilia) !== -1 ? g.respFamilia : null;
       estado.misionesFestejo = typeof g.misionesFestejo === 'string' ? g.misionesFestejo.slice(0, 300) : '';
@@ -1462,10 +1463,135 @@
           (t[0] === 'grupo' && !estado.grupoAvisoVisto ? '<span class="tg-nuevo">Nuevo</span>' : '') + '</button>';
       }).join('') + '</div>';
   }
+  // S49 M8 (Bárbara): con la garantía de un familiar, una pestaña «Tu familia» junto a «Tu compra».
+  function enFamiliaCompra() { var c = CAMINOS[estado.caminoElegido]; return !!(c && c.familiar && estado.modo === 'vivir' && !esArriendo()); }
+  function selectorFamiliaHtml() {
+    return '<div class="pestanas tg-selector" role="tablist" aria-label="Tu compra o tu familia">' +
+      [['compra', 'Tu compra'], ['familia', 'Tu familia']].map(function (t) {
+        return '<button type="button" role="tab" data-vista-compra="' + t[0] + '" aria-selected="' + (vistaCompra === t[0]) + '">' + t[1] +
+          (t[0] === 'familia' && !estado.familiaVista ? '<span class="tg-nuevo">Nuevo</span>' : '') + '</button>';
+      }).join('') + '</div>';
+  }
+  // Quién te respalda: el primer familiar de Tu equipo (mamá, papá, abuela…); si no hay, «tu mamá».
+  var RELACIONES_RESPALDO = ['mamá', 'papá', 'abuela', 'abuelo', 'tía', 'tío', 'hermana', 'hermano'];
+  function familiarRespaldo() {
+    var m = miembrosCon(RELACIONES_RESPALDO)[0];
+    var rel = m ? m.relacion : 'mamá';
+    var fem = ['mamá', 'abuela', 'tía', 'hermana'].indexOf(rel) !== -1;
+    return { rel: rel, nombre: NOMBRE_RELACION[rel], corto: rel, fem: fem, ella: fem ? 'ella' : 'él', la: fem ? 'la' : 'lo',
+      av: m && m.avatar ? m.avatar : { piel: 1, pelo: 'melena', colorPelo: 5, ropa: 6, accesorios: ['lentes'] } };
+  }
+  function precioRespaldoUF() {
+    var p = proyectoCompra();
+    if (p) return departamentosDe(p.id)[0].listaUF;
+    return Math.min(3000, Math.max(1500, Math.round(listaMeta() / 100) * 100));
+  }
+  // El abrazo: tú al centro; el anillo de tu familiar te rodea y se abre donde está; afuera, Bci con tu pie.
+  function abrazoFamiliaHtml(fam, f, credito) {
+    var W = 345, H = 292, CX = 172, CY = 150, RM = 74, ANG = 228;
+    var arco = function (r, ini, fin, color, ancho) {
+      var a0 = (ini - 90) * Math.PI / 180, a1 = (fin - 90) * Math.PI / 180;
+      return '<path d="M' + (CX + r * Math.cos(a0)).toFixed(1) + ' ' + (CY + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (fin - ini > 180 ? 1 : 0) + ' 1 ' +
+        (CX + r * Math.cos(a1)).toFixed(1) + ' ' + (CY + r * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="' + color + '" stroke-width="' + ancho + '" stroke-linecap="round"/>';
+    };
+    var am = (ANG - 90) * Math.PI / 180, mx = CX + RM * Math.cos(am), my = CY + RM * Math.sin(am);
+    var cara = function (av, t, x, y, borde) {
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (t / 2 + 3) + '" fill="#FFFFFF" stroke="' + borde + '" stroke-width="3"/>' +
+        avatarSVG(av, t - 4).replace('<svg ', '<svg x="' + (x - t / 2 + 2).toFixed(1) + '" y="' + (y - t / 2 + 2).toFixed(1) + '" ');
+    };
+    var pc = function (v, tot) { return (v / tot * 100).toFixed(1) + '%'; };
+    var m = function (v) { return formatoRedondeado(v).replace(/\s*millones?$/, NBSP + 'M'); };
+    var corazon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.3 5c2 0 3.3 1.1 4.1 2.3h3.2C14.4 6.1 15.7 5 17.7 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+    return '<div class="tf-abrazo" role="img" aria-label="' + esc(fam.nombre) + ' te respalda con ' + formatoRedondeado(f.deposito) + '; tú pones ' + formatoRedondeado(f.pie) + ' y Bci presta ' + formatoRedondeado(credito) + '">' +
+      '<svg class="tf-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+        '<circle cx="' + CX + '" cy="' + CY + '" r="108" fill="none" stroke="#D4E3F5" stroke-width="16"/>' +
+        '<g class="tf-anillo tf-bci">' + arco(108, 20, 358, '#2772CC', 16) + '</g>' +
+        '<g class="tf-anillo tf-tu">' + arco(108, 2, 16, '#28892B', 16) + '</g>' +
+        '<g class="tf-anillo tf-fam">' + arco(RM, ANG + 24, ANG + 336, '#E00000', 7) + '</g>' +
+        cara(estado.avatar, 58, CX, CY, '#28892B') + cara(fam.av, 44, mx, my, '#E00000') +
+      '</svg>' +
+      '<span class="tf-corazon" style="left:' + pc(mx + 16, W) + ';top:' + pc(my - 30, H) + '">' + corazon + '</span>' +
+      '<span class="tf-corazon b" style="left:' + pc(mx + 22, W) + ';top:' + pc(my - 22, H) + '">' + corazon + '</span>' +
+      '<span class="tf-et ve" style="left:' + pc(222, W) + ';top:' + pc(10, H) + '"><b>' + m(f.pie) + '</b>tu pie</span>' +
+      '<span class="tf-et az" style="right:1%;top:' + pc(206, H) + '"><b>' + m(credito) + '</b>Bci presta</span>' +
+      '<span class="tf-et ro tf-pega" style="left:' + pc(mx - 4, W) + ';top:' + pc(my + 30, H) + '"><b>' + m(f.deposito) + '</b>' + fam.corto + ' te abraza</span>' +
+    '</div>';
+  }
+  function monedasSVG(n, op) {
+    var e = '';
+    for (var i = 0; i < n; i++) e += '<ellipse cx="14" cy="' + (40 - 6 * i) + '" rx="12" ry="4.5" fill="#FFD100" stroke="#C9A400" stroke-width="1.2"/>';
+    return '<svg width="28" height="44" viewBox="0 0 28 46" aria-hidden="true" style="opacity:' + op + '">' + e + '</svg>';
+  }
+  function tuFamiliaHtml() {
+    var fam = familiarRespaldo(), uf = precioRespaldoUF(), f = respaldoFamiliar(uf), credito = ufAPesos(uf * 0.95);
+    var anos = Math.max(1, Math.round(f.mesesLibera / 12)), mitad = Math.max(1, Math.round(anos / 2));
+    var nombre = fam.nombre, chico = nombre.charAt(0).toLowerCase() + nombre.slice(1);
+    var avFam = function (t) { return avatarSVG(fam.av, t); };
+    var fila = function (id, tinte, ic, titulo, detalle) {
+      return '<li><button type="button" class="tg-fila" data-familia-abrir="' + id + '"><span class="tg-ic ' + tinte + '" aria-hidden="true">' + icono(ic) + '</span>' +
+        '<span><strong>' + titulo + '</strong><small>' + detalle + '</small></span><span></span>' +
+        '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></button></li>';
+    };
+    var hito = function (ic, t) {
+      return '<li><span class="tf-medalla">' + icono(ic) + '<span class="tf-par"><span>' + avatarSVG(estado.avatar, 22) + '</span><span>' + avFam(22) + '</span></span></span>' + t + '</li>';
+    };
+    return '<section class="tarjeta tg-hero" aria-labelledby="tf-nombre">' + abrazoFamiliaHtml(fam, f, credito) +
+        '<div class="tg-hero-cuerpo"><div class="franja-bci" aria-hidden="true"></div>' +
+          '<div class="tg-nombre-fila"><h2 class="h4" id="tf-nombre">' + nombre + ' te respalda</h2></div>' +
+          '<p class="texto-apoyo">Por ' + fam.ella + ' juntas el 5' + NBSP + '%, no el 10' + NBSP + '%</p></div></section>' +
+      (estado.respaldoAceptado ? '' :
+        '<section class="tarjeta tf-sig tg-toca"><span class="chip tg-chip-toca">Te toca</span>' +
+          '<h2 class="h5">Cuéntale a ' + chico + '</h2>' +
+          '<p class="texto-apoyo"><small>' + (fam.fem ? 'Ella' : 'Él') + ' ve cuánto deja y lo máximo que arriesga antes de aceptar.</small></p>' +
+          '<a class="btn btn-primario btn-bloque" href="#compra/ficha/respaldo-familiar/familiar">Ver cómo lo vive ' + fam.ella + '</a></section>') +
+      '<section class="tarjeta tf-sig tf-msg-tarjeta" aria-label="Mensaje de ' + chico + '"><div class="tg-msg"><span class="tg-av tg-av-msg" style="--fondo:#FDE7E7" aria-hidden="true">' + avFam(30) + '</span>' +
+        '<span class="tg-burbuja"><small>' + nombre + SEP + 'hoy</small>Vi que pagaste tu cuota. ¡' + (fam.fem ? 'Orgullosa' : 'Orgulloso') + '!</span></div>' +
+        '<div class="tf-rapidos">' + [['gracias', 'Gracias, ' + fam.corto], ['foto', 'Mandarle una foto'], ['visita', 'Invitar' + fam.la + ' a la visita']].map(function (b) {
+          return '<button type="button" class="chip chip-filtro" data-familia-rapido="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div></section>' +
+      '<section class="tarjeta tf-sig" aria-labelledby="tf-gana"><h2 class="h5" id="tf-gana">Lo que gana ' + chico + '</h2>' +
+        '<p class="texto-apoyo"><small>Su dinero no se gasta: queda en Bci, gana intereses y le vuelve.</small></p>' +
+        '<ol class="tf-linea">' +
+          '<li class="hoy"><span class="tf-mon"><span class="tg-av" style="--fondo:#FDE7E7">' + avFam(30) + '</span></span><span class="tf-punto"></span><strong>Hoy</strong>deja ' + formatoRedondeado(f.deposito) + '</li>' +
+          '<li><span class="tf-mon">' + monedasSVG(5, 0.5) + '</span><span class="tf-punto"></span><strong>Firma</strong>queda en Bci</li>' +
+          '<li><span class="tf-mon">' + monedasSVG(6, 0.75) + '</span><span class="tf-punto"></span><strong>Año ' + mitad + '</strong>vuelve una parte</li>' +
+          '<li><span class="tf-mon">' + monedasSVG(7, 1) + '</span><span class="tf-punto"></span><strong>Año ' + anos + '</strong>todo + intereses</li>' +
+        '</ol></section>' +
+      '<section class="tarjeta tf-sig" aria-labelledby="tf-celebran"><h2 class="h5" id="tf-celebran">Celebran ' + (fam.fem ? 'juntas' : 'juntos') + '</h2>' +
+        '<ul class="tf-hitos">' + hito('i-documento', 'La firma') + hito('i-llave', 'Las llaves') + hito('i-check', '12 cuotas al día') + '</ul></section>' +
+      '<section class="tarjeta tf-sig tg-accesos" aria-label="Más de tu familia"><ul class="tg-filas">' +
+        fila('ve', 't-verde', 'i-ok', 'Lo que ve ' + chico, 'Solo si vas al día') +
+        fila('sumar', 't-amarillo', 'i-persona', 'Sumar a otro familiar', 'Dividir la garantía en dos') +
+        fila('reglas', 't-rojo', 'i-escudo', 'Reglas de la garantía', 'Arriesga hasta ' + formatoRedondeado(f.deposito)) +
+      '</ul></section>';
+  }
+  function enlazarTuFamilia(cont) {
+    var fam = familiarRespaldo(), chico = fam.nombre.charAt(0).toLowerCase() + fam.nombre.slice(1);
+    cont.querySelectorAll('[data-familia-rapido]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.familiaRapido;
+        toast(k === 'gracias' ? 'Le mandaste las gracias a ' + chico + '.' : k === 'foto' ? 'Le mandaste una foto de tu avance.' : 'Invitaste a ' + chico + ' a la visita.');
+      });
+    });
+    cont.querySelectorAll('[data-familia-abrir]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.familiaAbrir;
+        if (k === 'reglas') { location.hash = '#compra/ficha/respaldo-familiar/familiar'; return; }
+        if (k === 've') abrirHojaContenido('Lo que ve ' + chico,
+          '<div class="tf-semaforo" aria-hidden="true"><span class="on"></span><span></span><span></span><b>Vas al día</b></div>' +
+          '<p class="texto-apoyo">' + (fam.fem ? 'Ella' : 'Él') + ' ve solo este semáforo. No ve tu sueldo, tu saldo ni tus gastos.</p>' +
+          '<p class="texto-apoyo">Si te atrasas, le llega un aviso con tiempo para conversar antes de que Bci use su garantía.</p>', b);
+        else abrirHojaContenido('Sumar a otro familiar',
+          '<p class="texto-apoyo">Pueden dividir la garantía entre dos: cada uno deja el 5' + NBSP + '%. Así nadie deja tanto.</p>' +
+          '<p class="texto-apoyo">Primero agrégalo a Tu equipo, en Perfil.</p><div class="acciones"><a class="btn btn-secundario btn-bloque" href="#perfil/equipo">Ir a Tu equipo</a></div>', b);
+      });
+    });
+  }
   // S49 (Bárbara): cada grupo tiene su propio nombre, para que se sienta parte. El camino sigue siendo «Compra en grupo».
   function nombreGrupoBase(p) { return 'Grupo ' + p.comuna + (p.entregaEstimada ? ' ' + p.entregaEstimada.slice(0, 4) : ''); }
   function grupoCreado(p) { return !!(p && estado.miGrupo[p.id] && estado.miGrupo[p.id].creado); }
   function nombreMiGrupo(p) { return (estado.miGrupo[p.id] && estado.miGrupo[p.id].nombre) || nombreGrupoBase(p); }
+  // S49 M7 (Bárbara): en un grupo recién creado el descuento es una meta, no algo ganado.
+  function siLleganA(p) { return grupoCreado(p) ? ' si llegan a ' + (p.cupos || 10) : ''; }
   function estoyEnGrupoDe(p) { return !!(estado.compra && estado.compra.proyectoId === p.id && !compraSinGrupo(p)); }
   // M5a: en la pestaña Grupo del edificio, primero los grupos que ya existen; crear uno nuevo va al final.
   function gruposEdificioHtml(p) {
@@ -1559,6 +1685,59 @@
     var d = p.cierre ? diasEntre(hoyGrupo(), p.cierre) : 0;
     return { r: r, pagaron: pagaron, d: d, obra: PCT_OBRA[Math.max(0, Math.min(4, etapaObraHoy(p)))], semilla: semillaDe(p.id) };
   }
+  // S49 M10 (Bárbara): en vez de la foto, el edificio al centro y las personas del grupo en un anillo que gira
+  // muy lento a su alrededor (una vuelta por minuto). Los puestos vacíos laten; el anillo verde se llena con
+  // cada persona y, cuando el grupo se completa, se pone amarillo: el descuento es para todos.
+  function grupoAnilloHtml(p, r, x) {
+    var W = 353, H = 290, CX = 176, CY = 136, R = 108;
+    var total = Math.max(2, Math.min(12, r.cupos)), tomados = Math.min(total, r.cuposTomados);
+    var lleno = r.cuposTomados >= r.cupos, frac = tomados / total, col = lleno ? '#FFD100' : '#28892B';
+    var pct = Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '%';
+    var punto = function (i) { var a = (i / total * 360 - 90 + 180 / total) * Math.PI / 180; return [CX + R * Math.cos(a), CY + R * Math.sin(a)]; };
+    var arco = '';
+    if (frac >= 1) arco = '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="8"/>';
+    else if (frac > 0) {
+      var a1 = (frac * 360 - 90) * Math.PI / 180;
+      arco = '<path d="M' + CX + ' ' + (CY - R) + ' A' + R + ' ' + R + ' 0 ' + (frac > 0.5 ? 1 : 0) + ' 1 ' + (CX + R * Math.cos(a1)).toFixed(1) + ' ' + (CY + R * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/>';
+    }
+    var rayos = '', gente = '';
+    for (var i = 0; i < total; i++) {
+      var q = punto(i), px = q[0].toFixed(1), py = q[1].toFixed(1);
+      if (i < tomados) {
+        var yo = i === 0, t = yo ? 54 : 44, h = t / 2;
+        var av = yo ? estado.avatar : AVATARES_REGALO[(x.semilla + i - 1) % AVATARES_REGALO.length].av;
+        var fondo = yo ? '#FFFFFF' : AVATARES_REGALO[(x.semilla + i - 1) % AVATARES_REGALO.length].fondo;
+        var nombre = yo ? 'Tú' : APODOS_GRUPO[i % APODOS_GRUPO.length];
+        var pago = i < x.pagaron;
+        rayos += '<line x1="' + px + '" y1="' + py + '" x2="' + CX + '" y2="' + CY + '" stroke="' + (lleno ? '#C9A400' : '#7DAAE0') + '" stroke-width="2" stroke-dasharray="3 5"/>';
+        gente += '<g class="tga-p" role="button" tabindex="0" data-tga-persona="' + esc(nombre) + '" data-tga-pago="' + (pago ? 1 : 0) + '" aria-label="' + esc(nombre) + (pago ? ', pagó este mes' : '') + '">' +
+          '<circle cx="' + px + '" cy="' + py + '" r="' + (h + 3) + '" fill="' + fondo + '" stroke="' + (yo ? '#28892B' : '#FFFFFF') + '" stroke-width="3"/>' +
+          avatarSVG(av, t - 4).replace('<svg ', '<svg x="' + (q[0] - h + 2).toFixed(1) + '" y="' + (q[1] - h + 2).toFixed(1) + '" ') +
+          (pago ? '<g transform="translate(' + (q[0] + h - 4).toFixed(1) + ' ' + (q[1] + h - 4).toFixed(1) + ')"><circle r="9" fill="#28892B" stroke="#FFFFFF" stroke-width="2"/><path d="M-4 0.3 -1.2 3 4 -2.8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
+          (yo ? '<g transform="translate(' + px + ' ' + (q[1] - h - 8).toFixed(1) + ')"><rect x="-14" y="-9" width="28" height="18" rx="9" fill="#28892B"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Tú</text></g>' : '') +
+        '</g>';
+      } else {
+        gente += '<g class="tga-v" role="button" tabindex="0" data-tga-invitar aria-label="Puesto libre: invitar a alguien">' +
+          '<circle cx="' + px + '" cy="' + py + '" r="21" fill="#FFFFFF" stroke="#A9C7EB" stroke-width="2.5" stroke-dasharray="5 4"/>' +
+          '<path d="M' + (q[0] - 7).toFixed(1) + ' ' + py + 'h14M' + px + ' ' + (q[1] - 7).toFixed(1) + 'v14" stroke="#2772CC" stroke-width="2.6" stroke-linecap="round"/></g>';
+      }
+    }
+    var ven = '', x0 = CX - 35, y0 = CY - 42;
+    for (var f = 0; f < 5; f++) for (var k = 0; k < 3; k++) ven += '<rect x="' + (x0 + 9 + k * 19) + '" y="' + (y0 + 8 + f * 15) + '" width="13" height="9" rx="2" fill="' + ((f + k) % 3 === 0 ? '#FFD100' : '#A9C7EB') + '"/>';
+    var edificio = '<circle cx="' + CX + '" cy="' + CY + '" r="56" fill="#FFFFFF"/>' +
+      '<rect x="' + x0 + '" y="' + y0 + '" width="70" height="92" rx="4" fill="#2772CC"/><rect x="' + (x0 - 5) + '" y="' + (y0 - 6) + '" width="80" height="7" rx="3.5" fill="#1D5699"/>' + ven +
+      '<rect x="' + (CX - 8) + '" y="' + (y0 + 80) + '" width="16" height="12" rx="2" fill="#FFFFFF"/>';
+    var conf = lleno ? ['#2772CC', '#28892B', '#FFD100', '#E00000', '#2772CC', '#28892B', '#FFD100', '#E00000', '#2772CC', '#FFD100'].map(function (c, j) {
+      return '<span class="tga-conf" style="left:' + (6 + j * 9.5) + '%;background:' + c + ';animation-delay:' + (j * 0.27).toFixed(2) + 's"></span>'; }).join('') : '';
+    var meta = lleno
+      ? '<p class="tga-meta lleno"><span class="tga-dcto">' + icono('i-check') + pct + ' menos</span><strong>¡Lo lograron!</strong>para los ' + r.cupos + '</p>'
+      : '<p class="tga-meta"><strong>' + r.cuposTomados + ' de ' + r.cupos + '</strong>' + (r.cupos - r.cuposTomados === 1 ? 'falta 1' : 'faltan ' + (r.cupos - r.cuposTomados)) + ' para<span class="tga-dcto">' + icono('i-candado') + pct + ' menos</span></p>';
+    return '<div class="tg-anillo' + (lleno ? ' lleno' : '') + '" role="img" aria-label="' + r.cuposTomados + ' de ' + r.cupos + ' personas alrededor de ' + esc(p.nombre) + '">' +
+      '<svg class="tga-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="false">' +
+        '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="#E2E8EA" stroke-width="8"/>' +
+        '<g class="tga-gira" style="transform-origin:' + CX + 'px ' + CY + 'px">' + arco + rayos + gente + '</g>' + edificio +
+      '</svg>' + conf + meta + '</div>';
+  }
   function tuGrupoHtml(p) {
     var x = datosGrupo(p), r = x.r, foto = fotoEdificio(p);
     // S49: si creaste el grupo, por ahora estás solo: se invita antes de votar o conversar.
@@ -1578,7 +1757,7 @@
     var mios = estado.muro[p.id] || [];
     var ultimoMsg = mios.length ? 'Tú: ' + mios[mios.length - 1] : APODOS_GRUPO[1] + ': ' + MURO_BASE[MURO_BASE.length - 1];
     return '<section class="tarjeta tg-hero" aria-labelledby="tg-nombre">' +
-        (foto ? '<img class="tg-foto" src="' + foto + '" alt="' + esc(p.nombre) + ' (foto referencial)" loading="lazy" width="800" height="600">' : '<span class="tg-foto">' + fachada(p) + '</span>') +
+        grupoAnilloHtml(p, r, x) +
         '<div class="tg-hero-cuerpo"><div class="franja-bci" aria-hidden="true"></div>' +
           '<p class="tg-camino">Compra en grupo' + SEP + esc(p.nombre) + '</p>' +
           '<div class="tg-nombre-fila"><h2 class="h4" id="tg-nombre">' + esc(nombreMiGrupo(p)) + '</h2>' +
@@ -1589,7 +1768,6 @@
             '<li class="t-verde"><strong>' + x.pagaron + ' de ' + r.cuposTomados + '</strong>pagaron ' + MESES[Number(hoyDemo().split('-')[1]) - 1] + '</li>' +
             '<li class="t-amarillo"><strong>' + x.obra + NBSP + '%</strong>de la obra' + (p.entregaEstimada && mesesParaEntrega(p) > 0 ? '<small class="tg-termina">termina ' + fechaLlaves(0, p.entregaEstimada).replace(/^(\w{3})\w*\s+de\s+/, '$1 ') + '</small>' : '') + '</li>' +
           '</ul>' +
-          '<div class="tg-avs" aria-label="' + r.cuposTomados + ' personas en el grupo">' + avs + '</div>' +
           '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar>Invitar con un enlace</button>' +
           '<p class="tg-invitar-nota">El enlace lo envías tú; la app no lee tus contactos.</p></div>' +
       '</section>' +
@@ -1681,6 +1859,16 @@
   function enlazarTuGrupo(cont, p) {
     var bn = cont.querySelector('[data-grupo-nombre]'); if (bn) bn.addEventListener('click', function () { abrirNombreGrupo(p, bn); });
     var bi = cont.querySelector('[data-grupo-invitar]'); if (bi) bi.addEventListener('click', function () { invitarAlGrupo(p); });
+    // S49 M10: tocar a alguien del anillo dice quién es y si pagó; tocar un puesto libre invita.
+    cont.querySelectorAll('[data-tga-persona], [data-tga-invitar]').forEach(function (g) {
+      var accion = function () {
+        if (g.hasAttribute('data-tga-invitar')) { invitarAlGrupo(p); return; }
+        var n = g.getAttribute('data-tga-persona'), ok = g.getAttribute('data-tga-pago') === '1';
+        toast((n === 'Tú' ? 'Tú' : n) + (ok ? ': pagó su cuota este mes.' : ': aún no paga este mes.').replace(/^Tú: pagó su/, 'Tú: pagaste tu').replace(/^Tú: aún no paga/, 'Tú: aún no pagas'));
+      };
+      g.addEventListener('click', accion);
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); accion(); } });
+    });
     cont.querySelectorAll('[data-voto-grupo]').forEach(function (b) {
       b.addEventListener('click', function () {
         estado.votoGrupo = b.dataset.votoGrupo === 'cambiar' ? null : b.dataset.votoGrupo;
@@ -1708,14 +1896,15 @@
     var x = proximoPaso();
     var avisos = avisosIA(x);
     var conGrupo = x.paso < 4 && enGrupoCompra();
-    if (!conGrupo) vistaCompra = 'compra';
+    var conFamilia = !conGrupo && x.paso < 4 && enFamiliaCompra();
+    if ((!conGrupo && vistaCompra === 'grupo') || (!conFamilia && vistaCompra === 'familia')) vistaCompra = 'compra';
     var cabeza = '<header class="encabezado">' + FIGURAS +
         campana() + '<h1 id="titulo-inicio" class="h2" tabindex="-1">Tu compra</h1>' +
-        (conGrupo ? selectorGrupoHtml() : '') +
+        (conGrupo ? selectorGrupoHtml() : conFamilia ? selectorFamiliaHtml() : '') +
       '</header>';
     var enlazarSelector = function () {
       document.querySelectorAll('[data-vista-compra]').forEach(function (b) {
-        b.addEventListener('click', function () { vistaCompra = b.dataset.vistaCompra; if (vistaCompra === 'grupo' && !estado.grupoAvisoVisto) { estado.grupoAvisoVisto = true; guardarEstado(); } renderCamino(); var t = document.querySelector('[data-vista-compra="' + vistaCompra + '"]'); if (t) t.focus(); });
+        b.addEventListener('click', function () { vistaCompra = b.dataset.vistaCompra; if (vistaCompra === 'grupo' && !estado.grupoAvisoVisto) { estado.grupoAvisoVisto = true; guardarEstado(); } if (vistaCompra === 'familia' && !estado.familiaVista) { estado.familiaVista = true; guardarEstado(); } renderCamino(); var t = document.querySelector('[data-vista-compra="' + vistaCompra + '"]'); if (t) t.focus(); });
       });
     };
     var enlazarAviso = function () {
@@ -1728,6 +1917,11 @@
         });
       });
     };
+    if (conFamilia && vistaCompra === 'familia') {
+      $('inicio-principal').innerHTML = cabeza + tuFamiliaHtml();
+      enlazarSelector(); enlazarTuFamilia($('inicio-principal'));
+      return;
+    }
     if (conGrupo && vistaCompra === 'grupo') {
       $('inicio-principal').innerHTML = cabeza + tuGrupoHtml(x.p);
       enlazarSelector(); enlazarTuGrupo($('inicio-principal'), x.p);
@@ -2986,7 +3180,9 @@
     var hechos = h.terminado ? N - 1 : Math.max(0, h.indice - 1);
     var actualI = h.terminado ? N - 1 : h.indice - 1;
     var sinCamino = N <= 2 && !estado.caminoElegido;
-    var pct = function (i) { return ((i + 0.5) / N * 100).toFixed(2) + '%'; };
+    // S49 M9 (Bárbara): sin camino, dos paradas vacías que laten: ahí van a aparecer tus pasos.
+    var NV = sinCamino ? N + 2 : N;
+    var pct = function (i) { return ((i + 0.5) / NV * 100).toFixed(2) + '%'; };
     var paradas = h.hitos.map(function (x, i) {
       var ultimo = i === N - 1, actual = x.estado === 'actual';
       var dentro = actual ? avatarSVG(estado.avatar, 46, 'cj-av' + (celebra ? ' sube' : ''))
@@ -2995,15 +3191,20 @@
         '<button type="button" class="cj-parada ' + x.estado + '" data-cj-hito="' + x.id + '" aria-haspopup="dialog"' +
           ' aria-label="Paso ' + (i + 1) + ' de ' + N + ': ' + x.nombre + (x.estado === 'hecho' ? ', listo' : actual ? ', ahora' : '') + '">' + dentro + '</button>' +
         '<span class="metro-nombre" aria-hidden="true">' + (ultimo ? '¡Llaves!' : x.id === 'pie' && x.estado === 'hecho' ? 'Pie listo' : (CORTO_HITO[x.id] || x.nombre)) + '</span></li>';
-    }).join('');
+    });
+    if (sinCamino) {
+      var vacia = function (k) { return '<li class="metro-parada por-venir" aria-hidden="true"><span class="cj-vacia' + (k ? ' b' : '') + '"></span><span class="metro-nombre">&nbsp;</span></li>'; };
+      paradas.splice(paradas.length - 1, 0, vacia(0), vacia(1));
+    }
+    paradas = paradas.join('');
     var ahora = h.terminado ? '' : tarjetaSiguientePaso(true);
     return '<section class="camino-juego metro" aria-labelledby="titulo-recorrido">' +
       '<div class="camino-juego-cab"><h2 id="titulo-recorrido" class="h5">Tus pasos</h2><span>' + (h.terminado ? '¡Llegaste!' : !fotoPasos().caminoElegido && !fotoPasos().eligio ? 'Según tu camino' : listosDe(h) + ' de ' + N + ' listos') + '</span></div>' +
-      '<div class="metro-linea" style="--n:' + N + '">' +
+      '<div class="metro-linea" style="--n:' + NV + '">' +
         '<span class="metro-via" aria-hidden="true" style="left:' + pct(0) + ';right:' + pct(0) + '"><i style="width:' + (N > 1 ? (hechos / (N - 1) * 100).toFixed(1) : 0) + '%"></i></span>' +
-        '<ol class="metro-paradas" style="grid-template-columns:repeat(' + N + ',1fr)">' + paradas + '</ol>' +
+        '<ol class="metro-paradas" style="grid-template-columns:repeat(' + NV + ',1fr)">' + paradas + '</ol>' +
       '</div>' +
-      (sinCamino ? '<p class="camino-juego-nota">Tus pasos aparecen cuando eliges tu camino: cada camino tiene los suyos.</p>' : '') +
+      (sinCamino ? '<p class="camino-juego-nota">Aparecen al elegir tu camino.</p>' : '') +
       (celebra ? '<div class="escalon-celebra cj-celebra" role="status"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFFFF"/><path d="M6.5 12.5l3.6 3.6L17.5 8.8" fill="none" stroke="#28652B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '<span>¡Avanzaste un paso!<small>Sigue así: ya vas en el paso ' + Math.min(h.indice, N) + ' de ' + N + '.</small></span></div>' : '') +
       (ahora ? '<div class="metro-ahora" style="--x:' + pct(actualI) + '">' + conFechasEnAhora(ahora, sinCamino) + '</div>' : '') +
@@ -3246,7 +3447,30 @@
     if (!estado.preguntasListas) return renderPreguntas();
     if (!rangoActual()) { estado.pregunta = 4; return renderPreguntas(); }
     if (esArriendo()) return renderInicioArriendo();
+    if (estado.modo === 'vivir' && enFamiliaCompra()) return renderInicioFamilia(c);
+    if (vistaCompra === 'familia') vistaCompra = 'compra';
     if (estado.modo === 'vivir') renderTuCaminoVivir(); else renderTuCamino();
+  }
+  // S49 M8: sin departamento elegido, la garantía de un familiar también tiene su pestaña «Tu familia».
+  function renderInicioFamilia(c) {
+    var enlazar = function () {
+      c.querySelectorAll('[data-vista-compra]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          vistaCompra = b.dataset.vistaCompra;
+          if (vistaCompra === 'familia' && !estado.familiaVista) { estado.familiaVista = true; guardarEstado(); }
+          renderInicio(); window.scrollTo(0, 0);
+          var t = document.querySelector('[data-vista-compra="' + vistaCompra + '"]'); if (t) t.focus();
+        });
+      });
+    };
+    if (vistaCompra === 'familia') {
+      c.innerHTML = '<header class="encabezado">' + FIGURAS + campana() + '<h1 id="titulo-inicio" class="h2" tabindex="-1">Tu compra</h1>' + selectorFamiliaHtml() + '</header>' + tuFamiliaHtml();
+      enlazar(); enlazarTuFamilia(c);
+      return;
+    }
+    renderTuCaminoVivir();
+    var cab = c.querySelector('header.encabezado');
+    if (cab) { cab.insertAdjacentHTML('beforeend', selectorFamiliaHtml()); enlazar(); }
   }
 
   // ---------- Proyectos: el marketplace ----------
@@ -4057,7 +4281,7 @@
         (familiar ? '<span class="det-camino-chip">' + icono('i-grupo') + 'Con la garantía de un familiar</span>' : '') +
         '<p class="det-etq">Precio' + (o.enGrupo ? ' con descuento del grupo' : '') + '</p>' +
         '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(precioNum) + '</strong>' +
-          (o.enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + '</span>' : '') + '</div>' +
+          (o.enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
         '<p class="det-tuyo" id="det-llaves">' + icono('i-calendario') + '<span>' + (mFirma === null ? 'Todavía no te alcanza' : 'Firmas <strong>aprox. ' + fechaLlaves(mFirma, hoyDemo()) + '</strong>') + '</span></p>' +
         '<p class="det-freno">Lo arriendas en unos ' + formatoRedondeado(bruto) + ' al mes' + (conInv ? '' : SEP + (queda >= 0 ? 'te quedan ' + formatoRedondeado(queda) : 'pones ' + formatoRedondeado(-queda))) + '</p>' +
         (o.enGrupo ? cierreGrupoHtml(p, 'en-azul') : '') +
@@ -4654,7 +4878,7 @@
             (pd.on.respaldo ? '<span class="det-camino-chip">' + icono('i-grupo') + 'Con la garantía de un familiar</span>' : '') +
             '<p class="det-etq">Precio' + (enGrupo ? ' con descuento del grupo' : p.tipo === 'venta' && piezasValidas(piezasOn()).iva ? ' sin IVA' : '') + '</p>' +
             '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(pd.precioUF)) + '</strong>' +
-              (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + '</span>' : '') + '</div>' +
+              (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0])
               ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + icono('i-alcancia') + '<span>' + (ivaFueraDePlazo(pd)
                   ? 'Es sin IVA si firmas la promesa antes de dic 2027. Con tu fecha no alcanzas ese ahorro de <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong>. Si juntas más al mes, puede que sí.'

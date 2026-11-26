@@ -186,11 +186,12 @@ test('S39 3.1: Comparar con línea de tiempo y casillas para marcar dos', () => 
 test('S39 3.2: Tu grupo con foto, cifras, «Te toca», conversación, votaciones, vocero y reglas', () => {
   assert.match(app, /function tuGrupoHtml\(p\)/);
   assert.match(app, /data-vista-compra="/);
-  assert.match(app, /class="tg-foto"/);
+  // S49 M10 (Bárbara): la foto se reemplazó por el anillo de personas alrededor del edificio.
+  assert.match(app, /function grupoAnilloHtml\(p, r, x\)/);
   ['chat', 'votos', 'vocero', 'reglas'].forEach((k) => assert.match(app, new RegExp("fila\\('" + k + "'")));
   assert.match(app, /La fecha de firma y de llaves no se vota/);
   assert.match(app, /No compartas tu RUT, tu dirección ni datos de tu cuenta/);
-  assert.match(app, /'votoGrupo', 'voceroYo'(, 'grupoAvisoVisto')?(, 'arriendoDeptos')?(, 'miGrupo')?\]/);
+  assert.match(app, /'votoGrupo', 'voceroYo'(, 'grupoAvisoVisto')?(, 'arriendoDeptos')?(, 'miGrupo')?(, 'familiaVista')?\]/);
   assert.match(app, /enGrupoCompra\(\) \? '' : tuEdificioHtml\(s\)/);
   assert.match(app, /data-ir-grupo/);
 });
