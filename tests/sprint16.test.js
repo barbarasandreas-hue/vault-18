@@ -44,7 +44,8 @@ test('Avatar: sin género y sin valores sugeridos', () => {
   assert.deepStrictEqual(a.accesorios, ['lentes']);
   assert.strictEqual(a.mascota, '');
   // Un avatar nuevo parte vacío: nada elegido de antemano.
-  assert.deepStrictEqual(c.normalizarAvatar({}), { piel: null, pelo: null, colorPelo: null, ropa: null, accesorios: [], mascota: '' });
+  assert.deepStrictEqual(c.normalizarAvatar({}), { piel: null, pelo: null, colorPelo: null, ropa: null, accesorios: [], mascota: '', colorMascota: null });
   // Todos los peinados están disponibles para todos.
-  assert.deepStrictEqual(c.AVATAR_PELOS, ['corto', 'largo', 'moño', 'rizado', 'rapado', 'ondulado']);
+  assert.deepStrictEqual(c.AVATAR_PELOS, ['largo', 'ondulado', 'moño', 'melena', 'corto', 'rapado', 'afro']); // S49
+  assert.strictEqual(c.normalizarAvatar({ pelo: 'rizado' }).pelo, 'afro'); // S49: el rizado guardado pasa a afro
 });

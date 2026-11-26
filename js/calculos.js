@@ -1317,8 +1317,9 @@ function avisosDelMes(c) {
 
 // ---------- Sprint 16: avatar, tu equipo y la carrera a la puerta ----------
 // El avatar no tiene género: todos los peinados, colores y accesorios son para todos.
-var AVATAR_PELOS = ['corto', 'largo', 'moño', 'rizado', 'rapado', 'ondulado'];
-var AVATAR_ACCESORIOS = ['lentes', 'audifonos', 'mochila', 'gorro', 'planta'];
+// S49 (Bárbara): 7 peinados. Los que ya existían conservan su nombre; «rizado» pasa a «afro».
+var AVATAR_PELOS = ['largo', 'ondulado', 'moño', 'melena', 'corto', 'rapado', 'afro'];
+var AVATAR_ACCESORIOS = ['barba', 'lentes', 'audifonos', 'mochila', 'gorro', 'planta'];
 // Relaciones de Tu equipo. Se pueden repetir (dos mamás, dos papás…). La pareja es siempre "tu pareja".
 // 11-nov: también hijas, hijos y bebés.
 var RELACIONES_EQUIPO = ['pareja', 'hija', 'hijo', 'bebé', 'mamá', 'papá', 'hermana', 'hermano', 'abuela', 'abuelo', 'tía', 'tío', 'amiga', 'amigo', 'mascota'];
@@ -1330,11 +1331,12 @@ function normalizarAvatar(a) {
   function entero(v, max) { return Number.isInteger(v) && v >= 0 && v < max ? v : null; }
   return {
     piel: entero(a.piel, 5),
-    pelo: AVATAR_PELOS.indexOf(a.pelo) !== -1 ? a.pelo : null,
-    colorPelo: entero(a.colorPelo, 9),
+    pelo: a.pelo === 'rizado' ? 'afro' : AVATAR_PELOS.indexOf(a.pelo) !== -1 ? a.pelo : null,
+    colorPelo: entero(a.colorPelo, 10),
     ropa: entero(a.ropa, 9),
     accesorios: Array.isArray(a.accesorios) ? AVATAR_ACCESORIOS.filter(function (x) { return a.accesorios.indexOf(x) !== -1; }) : [],
-    mascota: a.mascota === 'perro' || a.mascota === 'gato' ? a.mascota : ''
+    mascota: a.mascota === 'perro' || a.mascota === 'gato' ? a.mascota : '',
+    colorMascota: entero(a.colorMascota, 7)
   };
 }
 
