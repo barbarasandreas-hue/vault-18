@@ -393,7 +393,7 @@ function sumarMes(ahorrado, ahorroMensual, meta) {
 
 // Mayor precio, en UF enteras hacia abajo, con un dividendo de 25 % o menos del ingreso (holgado).
 // Dividendo = crédito del modo (90 % vivir, 80 % arrendar) a la tasa de ejemplo con subsidio y 360 meses + seguros.
-// En modo vivir no pasa del tope del FOGAES (UF 4.500).
+// En modo vivir no pasa del tope del FOGAES (UF 6.000, SUPUESTOS.topeFogaesUF).
 function capacidadCompraUF(sueldoPropio, sueldoPareja, modo) {
   var ingreso = ingresoTotal(sueldoPropio, sueldoPareja);
   if (!ingreso || ingreso <= 0) return null;

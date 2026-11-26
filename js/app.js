@@ -3881,7 +3881,7 @@
         (o.enGrupo ? cierreGrupoHtml(p, 'en-azul') : '') +
       '</section>' +
       pestanasDetalle(p, [
-        ['numeros', 'Números', numeros],
+        ['numeros', 'Costos', numeros],
         ['ganancia', 'Ganancia', ganancia],
         o.grupo ? ['grupo', 'Grupo', o.grupo] : null,
         BARRIOS[p.comuna] ? ['barrio', 'Barrio', barrioSolo(p)] : null,
@@ -3904,7 +3904,7 @@
       var gCon = conAyuda('fogaesAgregado', true), gSin = conAyuda('fogaesAgregado', false);
       formas.push({ id: 'fogaes', sigla: 'FOGAES', nombre: 'Garantía del Estado', que: 'El Estado respalda tu crédito: Bci te presta hasta el 90' + NBSP + '% y juntas un pie del 10' + NBSP + '% (en vez del 20' + NBSP + '%).',
         juntas: gCon.meta - gSin.meta, pagas: gCon.dividendo - gSin.dividendo, incluido: !!(ps.fogaesAgregado || ps.simFogaes), enGrupo: !!pd.on.grupo,
-        req: [['Departamento nuevo, en primera venta', true], ['De hasta UF 6.000', precio <= 6000], ['Primera vez que la usas', null]],
+        req: [['Departamento nuevo, en primera venta', true], ['De hasta UF 6.000', precio <= 6000], ['Promesa firmada desde 2025', true], ['Primera vez que la usas', null]],
         enPasos: !!ps.fogaesAgregado, lista: !!ps.fogaesCalifica });
     }
     // Subsidio DS1: dinero del Estado para tu pie.
@@ -3919,9 +3919,9 @@
         ['Registro Social de Hogares', ps.rsh ? true : null], ['No tener otra vivienda', null]],
       enPasos: !!(conDS1 || ps.ds1Agregado || ps.ds1Postulado || ps.rsh), lista: !!ps.ds1Postulado });
     // 20-nov (Bárbara): el subsidio a la tasa no se da por sentado: depende de los cupos cuando Bci apruebe tu crédito.
-    formas.push({ id: 'tasa', sigla: '%', nombre: 'Subsidio a la tasa', que: 'Baja la tasa de tu crédito en un departamento nuevo. No es seguro: depende de los cupos que queden cuando Bci apruebe tu crédito.',
+    formas.push({ id: 'tasa', sigla: '%', nombre: 'Subsidio a la tasa', que: 'Baja la tasa de tu crédito hasta 0,6 puntos en un departamento nuevo. No es seguro: depende de los cupos que queden cuando Bci apruebe tu crédito. Se pide hasta el 31 de mayo de 2028.',
       juntas: 0, pagas: conAyuda('tasaAgregado', true).dividendo - conAyuda('tasaAgregado', false).dividendo, soloPagas: true, incluido: !!(ps.tasaAgregado || ps.simTasa),
-      req: [['Departamento nuevo, en primera venta', true], ['De hasta UF 4.000', precio <= 4000], ['Que queden cupos', null]],
+      req: [['Departamento nuevo, en primera venta', true], ['De hasta UF 6.000', precio <= 6000], ['Promesa firmada desde 2025', true], ['Que queden cupos', null]],
       enPasos: !!ps.tasaAgregado, lista: !!ps.tasaPedido });
     // S43 (Bárbara): el DS19 como ayuda. Es el subsidio para sectores medios usado en proyectos DS19; solo sirve en esos edificios.
     if (estado.modo === 'vivir') formas.push({ id: 'ds19', sigla: 'DS19', nombre: 'Subsidio DS19', sinEfecto: true,
@@ -4156,7 +4156,7 @@
   // S43 (Bárbara, maqueta 17): la lista de ayudas y, al tocar una, qué es en simple y los pasos para conseguirla.
   var AYUDA_VISTA = {
     fogaes: { tinte: 'azul', ic: 'i-escudo',
-      que: 'El banco normalmente te presta el 80' + NBSP + '% del precio. Con esta garantía, <strong>el Estado respalda una parte de tu crédito</strong> y Bci te presta hasta el 90' + NBSP + '%. Así juntas menos pie.',
+      que: 'El banco normalmente te presta el 80' + NBSP + '% del precio. Con esta garantía, <strong>el Estado respalda una parte de tu crédito</strong> y Bci te presta hasta el 90' + NBSP + '%. Así juntas menos pie. El Estado garantiza hasta el 60' + NBSP + '% del valor de la vivienda y se pide hasta el 31 de mayo de 2028.',
       pasos: function (f, ps) { return [['i-llave', 'Departamento nuevo, hasta UF 6.000', 'En primera venta', f.req[0][1] === true && f.req[1][1] === true],
         ['i-documento', 'Confirma que es tu primera compra', 'La garantía se usa una sola vez', !!ps.fogaesCalifica],
         ['i-banco', 'Pídela al pedir tu crédito', 'Bci la solicita por ti', false]]; } },
@@ -4174,8 +4174,8 @@
         ['i-grupo', 'Declara a todo tu grupo familiar', '40 puntos por cada integrante y más por menores de 5 años'],
         ['i-documento', 'Si no sales, vuelve a postular', 'Cada llamado en que no te seleccionan suma 20 puntos']] },
     tasa: { tinte: 'amarillo', ic: 'i-sube',
-      que: 'El Estado paga una parte de los intereses de tu crédito: <strong>baja la tasa y pagas menos al mes</strong>. Es para departamentos nuevos de hasta UF 4.000 y depende de los cupos que queden.',
-      pasos: function (f) { return [['i-casa', 'Departamento nuevo, hasta UF 4.000', 'En primera venta', f.req[0][1] === true && f.req[1][1] === true],
+      que: 'El Estado paga una parte de los intereses de tu crédito: <strong>baja la tasa hasta 0,6 puntos y pagas menos al mes</strong>. Es para departamentos nuevos de hasta UF 6.000, depende de los cupos que queden y se pide hasta el 31 de mayo de 2028.',
+      pasos: function (f) { return [['i-casa', 'Departamento nuevo, hasta UF 6.000', 'En primera venta', f.req[0][1] === true && f.req[1][1] === true],
         ['i-banco', 'Pídelo cuando Bci apruebe tu crédito', 'Bci revisa si quedan cupos', false],
         ['i-calendario', 'Se aplica a tu dividendo', 'Desde la primera cuota', false]]; } },
     ds19: { tinte: 'azul', ic: 'i-casa',
@@ -4485,7 +4485,7 @@
                 '<p class="det-freno">' + FRENO[pd.freno] + '</p>') +
             (conjunto && !pd.on.respaldo ? cierreLineaHtml(p) : '') + '</section>' +
           pestanasDetalle(p, [
-            ['numeros', 'Números',
+            ['numeros', 'Costos',
               (pd.on.respaldo ? garantiaFamiliarDetalle(pd) : '') +
               '<div class="det-cifras"><div><small>Juntas antes de firmar</small><strong>' + formatoRedondeado(pd.meta) + '</strong><small>' + (pd.on.respaldo ? 'pie del 5' + NBSP + '% y gastos' : 'pie y gastos') + '</small></div>' +
                 '<div><small>Dividendo al mes</small><strong>' + formatoRedondeado(pd.dividendo) + '</strong><small>' + (pd.on.respaldo ? 'crédito del 95' + NBSP + '%' : 'con seguros' + SEP + ufDecimales(pd.dividendo / SUPUESTOS.uf, 2)) + '</small></div></div>' +
@@ -8523,7 +8523,7 @@
         '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(u.listaUF)) + '</strong></div>' +
         (vivir ? '<p class="det-tuyo" id="usado-llaves">' + icono('i-calendario') + '<span>' + (!isFinite(meses) || meses === null ? 'Todavía no te alcanza' : meses === 0 ? 'Ya tienes lo que se junta antes de firmar' : 'Recibirías tus llaves <strong>aprox. ' + fechaLlaves(meses + MESES_SI_A_LLAVES, hoyDemo()) + '</strong>') + '</span></p>' : '<p class="oculto-visual" id="usado-llaves">Precio</p>') + '</section>' +
       (vivir ? pestanasDetalle(u, [
-          ['numeros', 'Números', '<div class="det-cifras"><div><small>Pie (20' + NBSP + '%)</small><strong>' + formatoRedondeado(pie) + '</strong><small>más ' + formatoRedondeado(gastos) + ' de gastos</small></div>' +
+          ['numeros', 'Costos', '<div class="det-cifras"><div><small>Pie (20' + NBSP + '%)</small><strong>' + formatoRedondeado(pie) + '</strong><small>más ' + formatoRedondeado(gastos) + ' de gastos</small></div>' +
             '<div><small>Dividendo al mes</small><strong>' + formatoRedondeado(dividendo) + '</strong><small>con seguros' + SEP + ufDecimales(dividendo / SUPUESTOS.uf, 2) + '</small></div></div>' +
           '<p class="det-subsidio">' + icono('i-info') + '<span>Bci presta el 80' + NBSP + '% a 30 años. Un usado no tiene subsidio a la tasa ni garantía del Estado, por eso el pie es más alto.</span></p>' + '<p class="det-subsidio">' + icono('i-alcancia') + '<span>Juntas <strong>' + formatoRedondeado(meta) + '</strong> antes de firmar.</span></p>'],
           BARRIOS[u.comuna] ? ['barrio', 'Barrio', barrioSolo(u)] : null,
@@ -8747,7 +8747,7 @@
           '<span class="det-ahorras">' + formatoRedondeado(a.aporte) + ' va a tu pie</span></div>' +
         '<p class="det-tuyo" id="ao-tuyo">' + icono('i-calendario') + '<span>' + (a.cumple ? 'Sería tuyo <strong>aprox. ' + fechaLlaves(a.mesesTuyo, hoy) + '</strong>' + SEP + (m0 ? 'te mudas en ' + textoMeses(m0) : 'te mudas ya') : a.razon) + '</span></p></section>' +
       pestanasDetalle(u, [
-        ['numeros', 'Números',
+        ['numeros', 'Costos',
           '<div class="det-cifras"><div><small>Para entrar, el 5' + NBSP + '%</small><strong>' + formatoRedondeado(a.entrada) + '</strong><small>en tu cuenta de vivienda</small></div>' +
             '<div><small>Precio de compra</small><strong>' + formatoRedondeado(ufAPesos(u.listaUF)) + '</strong><small>' + formatoUF(u.listaUF) + ' fijo</small></div></div>' +
           '<ul class="detalle-filas">' +
