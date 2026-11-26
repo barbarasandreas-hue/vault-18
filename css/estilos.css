@@ -5629,3 +5629,7 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .tg-invitar { margin-top: 14px; }
 .tg-invitar-nota { font-size: 12px; color: var(--gray-semidark); text-align: center; margin: 6px 0 0; }
 .tg-nombre-fila h2 { font-weight: 700; }
+
+/* S49 (Bárbara): avisos más chicos, del ancho de su texto */
+.toast { width: max-content; max-width: min(440px, calc(100% - 32px)); padding: 10px 16px; font-size: 15px; line-height: 1.35; text-align: center; }
+.toast.con-accion:not([hidden]) { text-align: left; }

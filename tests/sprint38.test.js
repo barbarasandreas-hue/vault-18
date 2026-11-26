@@ -78,7 +78,7 @@ test('Misiones: la frase dice que no hay orden fijo y que se empieza por la que 
 
 test('Misiones: al completarlas todas hay festejo (confeti y mensaje), una vez por conjunto', () => {
   assert.match(app, /function festejarMisiones\(ms\)/);
-  assert.match(app, /¡Completaste todas tus misiones!/);
+  assert.match(app, /¡Completaste (todas )?tus misiones!/);
   assert.match(app, /'usadoElegido', 'misionesFestejo'/);
 });
 

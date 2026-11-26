@@ -1475,7 +1475,7 @@
         cerrarHoja(false);
         var elegir = !estoyEnGrupoDe(p) && (document.getElementById('btn-llevar') || document.getElementById('btn-comprar'));
         if (elegir) elegir.click(); else { var y = window.scrollY; mostrar(); window.scrollTo(0, y); }
-        toast('Creaste «' + nombre + '». Invita a otras personas: faltan ' + (minimo - 1) + ' para el descuento.');
+        toast('Creaste «' + nombre + '». ¡Invita a otros!');
       });
       $('cg-nombre').focus();
     });
@@ -1501,7 +1501,7 @@
     var url = location.href.split('#')[0] + '#departamentos/' + encodeURIComponent(p.id);
     var texto = 'Únete a «' + nombreMiGrupo(p) + '», mi grupo de compra en ' + p.nombre + ', en Primer Peldaño.';
     if (navigator.share) { navigator.share({ title: nombreMiGrupo(p), text: texto, url: url }).catch(function () {}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto + ' ' + url).then(function () { toast('Copiamos el enlace. Mándalo a quien quieras.'); }, function () { toast('No se pudo copiar el enlace.'); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto + ' ' + url).then(function () { toast('Enlace copiado.'); }, function () { toast('No se pudo copiar el enlace.'); });
     else toast('No se pudo copiar el enlace.');
   }
   document.addEventListener('click', function (ev) {
@@ -1510,7 +1510,7 @@
     var b = t.closest('[data-grupo-unirme]');
     if (b) {
       var el = document.getElementById('btn-llevar') || document.getElementById('btn-comprar');
-      if (el) el.click(); else toast('Para unirte, elige un departamento de este edificio.');
+      if (el) el.click(); else toast('Elige un departamento para unirte.');
       return;
     }
     b = t.closest('[data-grupo-crear]');
@@ -1627,7 +1627,7 @@
         return '<button type="button" class="chip chip-filtro tg-q" data-proponer="' + t + '">' + t + '</button>'; }).join('') + '</div>' +
       '<p class="ficha-grupo-nota">' + icono('i-info') + 'La fecha de firma y de llaves no se vota: depende de cuándo la inmobiliaria entregue el edificio.</p>', boton, function (hoja) {
         hoja.querySelectorAll('[data-voto-hoja]').forEach(function (b) { b.addEventListener('click', function () { estado.votoGrupo = b.dataset.votoHoja; guardarEstado(); mostrar(); abrirVotosGrupo(p, boton); toast('Tu voto quedó guardado.'); }); });
-        hoja.querySelectorAll('[data-proponer]').forEach(function (b) { b.addEventListener('click', function () { toast('Propusiste: ' + b.dataset.proponer.toLowerCase() + '. El grupo tiene 3 días para votar.'); }); });
+        hoja.querySelectorAll('[data-proponer]').forEach(function (b) { b.addEventListener('click', function () { toast('Propuesta enviada al grupo.'); }); });
       });
   }
   function abrirVoceroGrupo(p, boton) {
@@ -1809,8 +1809,8 @@
     void t.offsetWidth;
     t.classList.add('toast-entra');
     clearTimeout(temporizadorToast);
-    // 3,5 s para lo corto y 5 s para lo que se demora en leer.
-    temporizadorToast = setTimeout(function () { t.hidden = true; }, texto.length > 40 ? 5000 : 3500);
+    // S49 (Bárbara): más cortos y menos tiempo en pantalla: 2,5 s lo corto y 3,5 s lo más largo.
+    temporizadorToast = setTimeout(function () { t.hidden = true; }, texto.length > 40 ? 3500 : 2500);
   }
   // S32-B4: un aviso con un botón (Deshacer). Dura un poco más para alcanzar a tocarlo.
   function toastAccion(texto, accion, fn) {
@@ -1822,7 +1822,7 @@
     b.addEventListener('click', function () { clearTimeout(temporizadorToast); t.hidden = true; t.classList.remove('con-accion'); fn(); });
     t.appendChild(b);
     clearTimeout(temporizadorToast);
-    temporizadorToast = setTimeout(function () { t.hidden = true; t.classList.remove('con-accion'); }, 6000);
+    temporizadorToast = setTimeout(function () { t.hidden = true; t.classList.remove('con-accion'); }, 4500);
   }
 
   function barraPreguntas(n) {
@@ -1859,7 +1859,7 @@
     guardarEstado();
     renderInicio();
     window.scrollTo(0, 0);
-    toast('Usas el perfil de ejemplo: pareja con una hija, $1,9 millones líquidos, arriendan y juntan $300 mil al mes. Lo cambias en Perfil › Mis datos.');
+    toast('Usas el perfil de ejemplo.');
     $('titulo-inicio').focus();
   }
   function renderPreguntas() {
@@ -3020,7 +3020,7 @@
     guardarEstado();
     setTimeout(function () {
       confeti();
-      toast('¡Completaste todas tus misiones! Cada una te acercó a tu departamento.');
+      toast('¡Completaste tus misiones!');
     }, 400);
   }
   // S33-C2: las misiones en una sola tarjeta ordenada: lo que vence primero arriba y dos más.
@@ -3576,7 +3576,7 @@
         recalcularPostulacion();
         cerrarHoja(false);
         mostrar();
-        toast('Guardado. Todo se recalculó con tus datos.');
+        toast('Guardado. Se recalculó todo.');
       });
     });
   }
@@ -5548,7 +5548,7 @@
       '</section>';
     $('btn-avanzar-tiempo').addEventListener('click', function () {
       guardarCompra(Object.assign({}, estado.compra, { respuestaLista: true }));
-      toast('Pasaron 3 días hábiles: llegó la respuesta de Bci.');
+      toast('Llegó la respuesta de Bci.');
       renderMiCompra();
       window.scrollTo(0, 0);
     });
@@ -6491,7 +6491,7 @@
       var ck = hoja.querySelector('#salir-entiendo'), si = hoja.querySelector('#btn-salir-grupo-si');
       ck.addEventListener('change', function () { si.disabled = !ck.checked; });
       hoja.querySelector('#btn-salir-grupo-no').addEventListener('click', function () { cerrarHoja(true); });
-      si.addEventListener('click', function () { cerrarHoja(false); vistaCompra = 'compra'; guardarCompra(null); location.hash = '#compra'; mostrar(); toast('Saliste del grupo. Tu ahorro sigue en tu cuenta.'); });
+      si.addEventListener('click', function () { cerrarHoja(false); vistaCompra = 'compra'; guardarCompra(null); location.hash = '#compra'; mostrar(); toast('Saliste del grupo. Tu ahorro sigue ahí.'); });
     }, { confirmacion: true });
   }
   document.addEventListener('click', function (ev) {
@@ -7568,7 +7568,7 @@
     rm.addEventListener('change', function () {
       estado.ahorroMensual = Number(rm.value);
       guardarEstado();
-      toast('Listo: juntas ' + formatoRedondeado(estado.ahorroMensual) + ' al mes. Tu fecha se actualizó en Tu compra.');
+      toast('Listo: juntas ' + formatoRedondeado(estado.ahorroMensual) + ' al mes.');
     });
   }
   // S33-C4: en grupo, cómo va tu grupo con sus cuotas y en qué etapa está la obra de verdad.
@@ -10335,7 +10335,7 @@
       registro.recordarme = Number($('btn-recordarme').dataset.meses);
       guardarRegistro();
       $('btn-recordarme').remove();
-      toast('Listo: te recordamos tu meta cada mes.');
+      toast('Te recordamos tu meta cada mes.');
     });
     if ($('btn-ver-estudios')) $('btn-ver-estudios').addEventListener('click', function () {
       estado.masBaratoTipo = 'estudio';
@@ -10545,15 +10545,15 @@
       $('cf-acepto').addEventListener('change', function () { $('btn-acepto-respaldo').setAttribute('aria-disabled', this.checked ? 'false' : 'true'); });
       $('btn-acepto-respaldo').addEventListener('click', function () {
         if (!$('cf-acepto').checked) { toast('Marca la casilla para aceptar.'); return; }
-        estado.respaldoAceptado = true; guardarEstado(); renderRespaldo(cont); toast('Quedaste como respaldo. Es una simulación.');
+        estado.respaldoAceptado = true; guardarEstado(); renderRespaldo(cont); toast('Quedaste como respaldo.');
       });
     }
     $('btn-enviar-enlace').addEventListener('click', function () {
       var url = enlaceRespaldo(), texto = 'Mira cómo me podrías ayudar con el pie de mi departamento, sin regalarme el dinero:';
       if (navigator.share) { navigator.share({ title: 'Garantía de un familiar', text: texto, url: url }).catch(function () {}); return; }
-      var listo = function () { toast('Enlace copiado. Pégalo en un mensaje.'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(listo, function () { toast('Copia el enlace de arriba y mándaselo.'); });
-      else toast('Copia el enlace de arriba y mándaselo.');
+      var listo = function () { toast('Enlace copiado.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(listo, function () { toast('Copia el enlace de arriba.'); });
+      else toast('Copia el enlace de arriba.');
     });
     if ($('btn-me-interesa')) $('btn-me-interesa').addEventListener('click', function () {
       registro.meInteresa.push(id);
@@ -10951,7 +10951,7 @@
       creandoLista = false;
       guardarEstado();
       renderTu5(p, d);
-      toast('Tu lista está lista. Comparte el enlace.');
+      toast('Tu lista está lista.');
     });
     if ($('btn-enlace-regalo')) $('btn-enlace-regalo').addEventListener('click', function () { toast('Enlace copiado.'); });
     if ($('btn-compartir')) $('btn-compartir').addEventListener('click', function () { toast('Enlace del proyecto copiado.'); });
