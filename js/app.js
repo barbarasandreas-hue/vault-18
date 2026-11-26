@@ -9096,7 +9096,10 @@
       '<circle cx="226" cy="62" r="12" fill="#FFE300"/><circle cx="250" cy="50" r="12" fill="#FFE933"/>' +
       '<path d="M220 62h12M244 50h12" stroke="#736600" stroke-width="3" stroke-linecap="round"/>';
   };
+  // S49 (Bárbara): ilustraciones nuevas de los caminos (hechas con IA en el estilo de la app; fotos/caminos/).
+  var FOTO_CAMINO = { 'individual-vivir': 'fotos/caminos/individual-vivir.webp', 'arriendo-opcion': 'fotos/caminos/arriendo-opcion.webp', 'grupo-vivir': 'fotos/caminos/grupo-vivir.webp', 'familiar-vivir': 'fotos/caminos/familiar-vivir.webp' };
   function ilustracionCamino(id, clase) {
+    if (FOTO_CAMINO[id]) return '<img class="ilustracion-camino ilustracion-foto ' + (clase || '') + '" src="' + FOTO_CAMINO[id] + '" alt="" width="960" height="390" loading="lazy" decoding="async">';
     var d = DIBUJO_CAMINO[id];
     if (!d) return '';
     return '<svg class="ilustracion-camino ' + (clase || '') + '" viewBox="0 0 320 130" aria-hidden="true" focusable="false">' +
