@@ -5856,3 +5856,5 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .mg-mini { width: 40px; height: 40px; flex: none; }
 .mg-tx { flex: 1; min-width: 0; } .mg-tx b { display: block; font-size: 15px; } .mg-tx small { color: var(--gray-semidark); font-size: 13px; }
 .tg-id-dato .tg-cambiar { font-size: 13px; padding: 0; min-height: 0; vertical-align: baseline; }
+/* S49: sonidos. El detalle del interruptor va en su propia línea. */
+#sw-sonidos small { display: block; font-size: 13px; color: var(--gray-semidark); margin-top: 2px; }
