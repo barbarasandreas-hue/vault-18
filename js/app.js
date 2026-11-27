@@ -439,7 +439,11 @@
       estado.miGrupo = {};
       if (g.miGrupo && typeof g.miGrupo === 'object') Object.keys(g.miGrupo).forEach(function (id) {
         var m = g.miGrupo[id];
-        if (buscarProyecto(id) && m && typeof m.nombre === 'string' && m.nombre.trim()) estado.miGrupo[id] = { nombre: m.nombre.trim().slice(0, 40), creado: m.creado === true };
+        if (buscarProyecto(id) && m && typeof m.nombre === 'string' && m.nombre.trim()) estado.miGrupo[id] = { nombre: m.nombre.trim().slice(0, 40), creado: m.creado === true,
+          emblema: ['casa', 'llave', 'sol', 'cerro', 'corazon', 'estrella', 'hoja', 'huella'].indexOf(m.emblema) !== -1 ? m.emblema : undefined,
+          color: ['azul', 'verde', 'amarillo', 'rojo'].indexOf(m.color) !== -1 ? m.color : undefined,
+          lema: typeof m.lema === 'string' ? m.lema.trim().slice(0, 40) : undefined,
+          unidos: Number.isInteger(m.unidos) && m.unidos > 0 && m.unidos <= 20 ? m.unidos : 0 };
       });
       estado.arriendoDeptos = {};
       if (g.arriendoDeptos && typeof g.arriendoDeptos === 'object') Object.keys(g.arriendoDeptos).forEach(function (id) { if (g.arriendoDeptos[id] === true) estado.arriendoDeptos[id] = true; });
@@ -1586,10 +1590,357 @@
       });
     });
   }
+  // ===== S49 R7 (Bárbara, 26-nov): identidad propia de cada grupo =====
+  // Cada grupo trae un nombre, un emblema, un color de Bci y un lema; quien está en el grupo los puede cambiar.
+  var COLORES_GRUPO = { azul: '#2772CC', verde: '#28892B', amarillo: '#F2B600', rojo: '#E0202B' };
+  var EMBLEMAS_GRUPO = {
+    casa: { r: 1, d: '<path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/>' },
+    llave: { r: 0, d: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>' },
+    sol: { r: 0, d: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' },
+    cerro: { r: 1, d: '<path d="M2.5 19 9 8l4 6 2.5-3.5L21.5 19z"/>' },
+    corazon: { r: 1, d: '<path d="M12 20s-7-4.4-8.8-8.5C1.9 8.4 3.8 5 7 5c2 0 3.4 1.2 5 3 1.6-1.8 3-3 5-3 3.2 0 5.1 3.4 3.8 6.5C19 15.6 12 20 12 20z"/>' },
+    estrella: { r: 1, d: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>' },
+    hoja: { r: 1, d: '<path d="M5 19C5 10 10 5 20 4c0 9-5 15-14 15z"/>' },
+    huella: { r: 1, d: '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8.5 17.5c0-3 2-5 4-5s4 2 4 5c0 1.6-1.5 2.3-4 2.3s-4-.7-4-2.3z"/>' }
+  };
+  var NOMBRE_EMBLEMA = { casa: 'Casa', llave: 'Llave', sol: 'Sol', cerro: 'Cerro', corazon: 'Corazón', estrella: 'Estrella', hoja: 'Hoja', huella: 'Huella' };
+  // Nombre, emblema, color y lema con que parte el grupo de cada edificio.
+  var IDENTIDAD_GRUPO = {
+    'mirador-independencia': ['Los del Mirador', 'sol', 'amarillo', 'Mirando lejos, llegando juntos'],
+    'parque-quinta-normal': ['Vecinos del Parque', 'hoja', 'verde', 'Del arriendo a lo nuestro'],
+    'portal-estacion': ['Próxima Parada', 'llave', 'azul', 'Última estación: la casa propia'],
+    'altos-recoleta': ['Los de Arriba', 'cerro', 'rojo', 'Peldaño a peldaño'],
+    'nodo-estacion': ['Nodo Común', 'estrella', 'azul', 'Cada uno lo suyo, todos juntos'],
+    'vista-independencia': ['Buena Vista', 'sol', 'rojo', 'Lo que vemos va a ser nuestro'],
+    'pasaje-recoleta': ['El Pasaje', 'casa', 'amarillo', 'Pocos, pero firmes'],
+    'terrazas-quinta': ['La Terraza', 'corazon', 'rojo', 'El primer asado, en la terraza'],
+    'andes-estacion': ['Cordillera', 'cerro', 'azul', 'Con la cordillera de testigo'],
+    'cumbres-quinta': ['Cumbre Poniente', 'estrella', 'verde', 'Subimos juntos'],
+    'mapocho-recoleta': ['Ribera Norte', 'hoja', 'azul', 'Río arriba, sin soltarnos'],
+    'plaza-nunoa': ['La Plaza', 'casa', 'verde', 'Nos vemos en la plaza'],
+    'santa-lucia-centro': ['Corazón del Centro', 'corazon', 'verde', 'Del centro, con todo'],
+    'gran-avenida-sm': ['Gran Avenida', 'llave', 'amarillo', 'Paradero final: la llave'],
+    'quilin-macul': ['Los del Quilín', 'huella', 'verde', 'Con perro y todo'],
+    'vicuna-florida': ['Vicuña Sur', 'estrella', 'rojo', 'Al sur, a lo propio']
+  };
+  function identidadBase(p) {
+    var b = IDENTIDAD_GRUPO[p.id] || ['Grupo ' + p.comuna, 'casa', 'azul', ''];
+    return { nombre: b[0], emblema: b[1], color: b[2], lema: b[3] };
+  }
+  // La identidad de tu grupo: la del edificio, o la del grupo que creaste, con lo que hayas cambiado.
+  function identidadMia(p) {
+    var m = estado.miGrupo[p.id] || {};
+    var base = m.creado ? { nombre: 'Grupo nuevo', emblema: 'estrella', color: 'azul', lema: '' } : identidadBase(p);
+    return {
+      nombre: m.nombre || base.nombre,
+      emblema: EMBLEMAS_GRUPO[m.emblema] ? m.emblema : base.emblema,
+      color: COLORES_GRUPO[m.color] ? m.color : base.color,
+      lema: typeof m.lema === 'string' ? m.lema : base.lema
+    };
+  }
+  function emblemaSVG(id, color, tam, gris) {
+    var e = EMBLEMAS_GRUPO[id] || EMBLEMAS_GRUPO.casa, c = gris ? '#90A4AE' : (COLORES_GRUPO[color] || color || '#2772CC');
+    var trazo = e.r ? 'fill="#fff"' : 'fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+    return '<svg class="emblema-grupo" width="' + tam + '" height="' + tam + '" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="' + c + '" stroke="#fff" stroke-width="3"/>' +
+      '<g transform="translate(12 12)" ' + trazo + '>' + e.d + '</g></svg>';
+  }
+  // Datos del anillo de tu grupo (en el grupo que creaste, solo tú y quienes se unieron después).
+  function datosAnillo(p) {
+    var x = datosGrupo(p), r = x.r, m = estado.miGrupo[p.id] || {};
+    if (grupoCreado(p)) {
+      var min = p.cupos || 10;
+      r = Object.assign({}, r, { cuposTomados: Math.min(min, 1 + (m.unidos || 0)), cupos: min });
+      x.pagaron = Math.min(1, x.pagaron);
+    }
+    return { r: r, x: x };
+  }
+  // Logros del grupo: medallas doradas por constancia, nunca por montos.
+  function logrosGrupoHtml(r, x) {
+    var lleno = r.cuposTomados >= r.cupos;
+    var L = [
+      ['i-grupo', 'Los primeros 3', r.cuposTomados >= 3],
+      ['estrella', 'Mitad del grupo', r.cuposTomados * 2 >= r.cupos],
+      ['i-check', MESES[Number(hoyDemo().split('-')[1]) - 1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' al 100' + NBSP + '%', r.cuposTomados > 1 && x.pagaron >= r.cuposTomados],
+      ['casa', 'Grupo completo', lleno]
+    ];
+    var ic = function (k) {
+      if (k === 'estrella' || k === 'casa') return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' + EMBLEMAS_GRUPO[k].d + '</svg>';
+      return icono(k);
+    };
+    var candado = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+    return '<h3 class="h5 tg-logros-t">Logros del grupo</h3><ul class="tg-logros">' + L.map(function (l) {
+      return '<li class="' + (l[2] ? 'si' : 'no') + '"><span class="tg-medalla">' + (l[2] ? ic(l[0]) : candado) + '</span>' + l[1] +
+        '<span class="oculto-visual">' + (l[2] ? ': logrado' : ': todavía no') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function abrirIdentidadGrupo(p, boton) {
+    var id = identidadMia(p);
+    var html = '<form id="form-identidad" class="ig" novalidate>' +
+      '<div class="ig-prev" id="ig-prev" style="--gc:' + COLORES_GRUPO[id.color] + '"></div>' +
+      '<div class="campo"><label for="ig-nombre">Nombre</label><div class="campo-caja"><input id="ig-nombre" type="text" maxlength="40" autocomplete="off" value="' + esc(id.nombre) + '"></div></div>' +
+      '<fieldset class="ig-set"><legend>Emblema</legend><div class="ig-emblemas">' + Object.keys(EMBLEMAS_GRUPO).map(function (k) {
+        return '<label class="ig-emb"><input type="radio" name="ig-emb" value="' + k + '"' + (k === id.emblema ? ' checked' : '') + '><span>' + emblemaSVG(k, id.color, 40) + '</span><span class="oculto-visual">' + NOMBRE_EMBLEMA[k] + '</span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<fieldset class="ig-set"><legend>Color</legend><div class="ig-colores">' + Object.keys(COLORES_GRUPO).map(function (k) {
+        return '<label class="ig-color"><input type="radio" name="ig-color" value="' + k + '"' + (k === id.color ? ' checked' : '') + '><span style="--c:' + COLORES_GRUPO[k] + '"></span><span class="oculto-visual">' + k + '</span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<div class="campo"><label for="ig-lema">Lema <small>(opcional)</small></label><div class="campo-caja"><input id="ig-lema" type="text" maxlength="40" autocomplete="off" value="' + esc(id.lema) + '" placeholder="Ej.: Del arriendo a lo nuestro"></div></div>' +
+      '<p class="ig-nota">' + icono('i-grupo') + '<span>Lo ven todas las personas del grupo. Si alguien propone otro nombre, el grupo vota.</span></p>' +
+      '<button type="submit" class="btn btn-primario btn-bloque">Guardar</button></form>';
+    abrirHojaContenido('La identidad de tu grupo', html, boton, function (hoja) {
+      var leer = function () {
+        var e = hoja.querySelector('input[name="ig-emb"]:checked'), c = hoja.querySelector('input[name="ig-color"]:checked');
+        return { nombre: $('ig-nombre').value.trim().replace(/\s+/g, ' ').slice(0, 40), emblema: e ? e.value : id.emblema, color: c ? c.value : id.color, lema: $('ig-lema').value.trim().replace(/\s+/g, ' ').slice(0, 40) };
+      };
+      var pintar = function () {
+        var v = leer();
+        $('ig-prev').style.setProperty('--gc', COLORES_GRUPO[v.color]);
+        $('ig-prev').innerHTML = emblemaSVG(v.emblema, v.color, 56) + '<span><strong>' + esc(v.nombre || 'Sin nombre') + '</strong>' + (v.lema ? '<em>«' + esc(v.lema) + '»</em>' : '') + '</span>';
+        hoja.querySelectorAll('.ig-emb').forEach(function (l) { var k = l.querySelector('input').value; l.querySelector('span').innerHTML = emblemaSVG(k, v.color, 40, k !== v.emblema); });
+      };
+      hoja.addEventListener('input', pintar); hoja.addEventListener('change', pintar); pintar();
+      $('form-identidad').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var v = leer();
+        if (!v.nombre) { temblar($('ig-nombre')); $('ig-nombre').focus(); return; }
+        var m = estado.miGrupo[p.id] || {};
+        estado.miGrupo = Object.assign({}, estado.miGrupo);
+        estado.miGrupo[p.id] = { nombre: v.nombre, creado: m.creado === true, emblema: v.emblema, color: v.color, lema: v.lema, unidos: m.unidos || 0 };
+        guardarEstado(); cerrarHoja(false); mostrar();
+        toast('Tu grupo ahora es «' + v.nombre + '».');
+      });
+    });
+  }
+
+  // ===== S49 R1 y R2: compartir el grupo en redes y la invitación que llega =====
+  var compartirNombre = '', compartirEdificio = false; // lo que se muestra: tu nombre y el edificio solo si tú quieres
+  function qrSVG(semilla) {
+    var s = '<svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><rect width="25" height="25" fill="#fff"/>', n = semilla || 7;
+    var azar = function () { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+    for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) {
+      var ojo = (x < 7 && y < 7) || (x > 17 && y < 7) || (x < 7 && y > 17), on;
+      if (ojo) { var xx = x > 17 ? x - 18 : x, yy = y > 17 ? y - 18 : y; on = xx === 0 || xx === 6 || yy === 0 || yy === 6 || (xx >= 2 && xx <= 4 && yy >= 2 && yy <= 4); }
+      else on = azar() < 0.45;
+      if (on) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#1F2A30"/>';
+    }
+    return s + '</svg>';
+  }
+  function historiaGrupoHtml(p) {
+    var id = identidadMia(p), d = datosAnillo(p), libres = Math.max(0, d.r.cupos - d.r.cuposTomados);
+    return '<div class="cg-historia" role="img" aria-label="Historia de ' + esc(id.nombre) + ': ' + d.r.cuposTomados + ' de ' + d.r.cupos + ' personas">' +
+      '<span class="cg-top"><img src="logo_bci_negro.svg" alt="" width="34" height="16">Primer Peldaño</span><span class="cg-dur">10 s</span>' +
+      emblemaSVG(id.emblema, id.color, 56) +
+      '<strong class="cg-nombre">' + esc(id.nombre) + '</strong>' +
+      '<span class="cg-lema">' + (id.lema ? '«' + esc(id.lema) + '»' : 'Compramos juntos · cada uno lo suyo') + '</span>' +
+      (compartirEdificio ? '<span class="cg-lema">' + esc(p.nombre) + SEP + esc(p.comuna) + '</span>' : '') +
+      '<div class="cg-anillo">' + grupoAnilloHtml(p, d.r, d.x, { quieto: true }) + '</div>' +
+      '<div class="cg-pie"><span class="cg-qr">' + qrSVG(p.id.length * 37) + '</span><span><b>' + (libres ? '¿Te sumas? ' + (libres === 1 ? 'Queda 1 puesto' : 'Quedan ' + libres + ' puestos') : '¡Grupo completo!') + '</b>' +
+        '<small>' + (compartirNombre ? esc(compartirNombre) + ' te invita' : 'Escanea o toca el enlace') + '</small></span></div></div>';
+  }
+  function abrirCompartirGrupo(p, boton) {
+    var REDES = [
+      ['historia', 'Historia', '#C13584', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'],
+      ['video', 'Video', '#1F2A30', '<path d="M8 5v14l11-7z"/>'],
+      ['whatsapp', 'WhatsApp', '#25A244', '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>'],
+      ['copiar', 'Copiar enlace', '#2772CC', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>']
+    ];
+    var html = '<div class="cg-prev" id="cg-prev">' + historiaGrupoHtml(p) + '</div>' +
+      '<div class="cg-redes">' + REDES.map(function (r) {
+        return '<button type="button" data-compartir="' + r[0] + '"><span class="cg-red" style="background:' + r[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[3] + '</svg></span>' + r[1] + '</button>';
+      }).join('') + '</div>' +
+      '<h3 class="h5 cg-muestra-t">Qué se muestra</h3><ul class="cg-muestra">' +
+        '<li><span>Nombre y avance del grupo<small>Siempre</small></span><span class="cg-fijo">' + icono('i-check') + '</span></li>' +
+        '<li><label for="cg-tu-nombre">Tu nombre<small>Opcional</small></label>' +
+          '<input id="cg-tu-nombre" class="cg-input" type="text" maxlength="24" autocomplete="given-name" placeholder="Ej.: Bárbara" value="' + esc(compartirNombre) + '"></li>' +
+        '<li><label for="cg-edificio">El edificio y la comuna</label><input id="cg-edificio" type="checkbox" role="switch" class="interruptor"' + (compartirEdificio ? ' checked' : '') + '></li></ul>' +
+      '<p class="cg-nota">' + icono('i-escudo') + '<span>Nunca se muestran montos ni tu ahorro. La app no lee tus contactos: el enlace lo envías tú.</span></p>' +
+      '<button type="button" class="btn btn-secundario btn-bloque" id="cg-ver-inv">Ver cómo llega la invitación</button>';
+    abrirHojaContenido('Comparte tu grupo', html, boton, function (hoja) {
+      var repintar = function () { $('cg-prev').innerHTML = historiaGrupoHtml(p); };
+      $('cg-tu-nombre').addEventListener('input', function () { compartirNombre = this.value.trim().slice(0, 24); repintar(); });
+      $('cg-edificio').addEventListener('change', function () { compartirEdificio = this.checked; repintar(); });
+      hoja.querySelectorAll('[data-compartir]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.dataset.compartir;
+          if (k === 'whatsapp') { invitarAlGrupo(p); return; }
+          if (k === 'copiar') {
+            var url = location.href.split('#')[0] + '#departamentos/' + encodeURIComponent(p.id);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast('Enlace copiado.'); }, function () { toast('No se pudo copiar el enlace.'); });
+            else toast('No se pudo copiar el enlace.');
+            return;
+          }
+          toast(k === 'historia' ? 'Tu historia quedó lista para subir (simulación).' : 'Tu video de 10 s quedó listo (simulación).');
+        });
+      });
+      $('cg-ver-inv').addEventListener('click', function () { abrirInvitacion(p, boton); });
+    });
+  }
+  // Lo que ve quien abre el enlace. En el prototipo, «Unirme» simula que alguien se suma a tu grupo.
+  function abrirInvitacion(p, boton) {
+    var id = identidadMia(p), d = datosAnillo(p), libres = Math.max(0, d.r.cupos - d.r.cuposTomados);
+    var x = datosGrupo(p), cierre = p.cierre ? fechaCorta(p.cierre) : '';
+    var html = '<div class="inv">' +
+      '<div class="inv-quien"><span class="inv-av">' + avatarSVG(estado.avatar, 40) + '</span><p><strong>' + (compartirNombre ? esc(compartirNombre) + ' te invita' : 'Te invitan a sumarte') + '</strong><small>a su grupo de compra</small></p></div>' +
+      '<section class="tarjeta tg-hero inv-tarjeta" style="--gc:' + COLORES_GRUPO[id.color] + '">' + grupoAnilloHtml(p, d.r, d.x, { invitado: true }) +
+        '<div class="tg-hero-cuerpo"><div class="tg-id">' + emblemaSVG(id.emblema, id.color, 56) + '<span><strong class="tg-id-nombre">' + esc(id.nombre) + '</strong>' +
+          (id.lema ? '<em class="tg-id-lema">«' + esc(id.lema) + '»</em>' : '') + '<small class="tg-id-dato">' + esc(p.nombre) + '</small></span></div>' +
+          '<ul class="tg-stats"><li class="t-azul"><strong>' + (libres ? 'Tu puesto' : 'Completo') + '</strong>' + (libres ? 'está libre' : 'sin puestos') + '</li>' +
+            '<li class="t-verde"><strong>' + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '%</strong>menos si llegan a ' + d.r.cupos + '</li>' +
+            '<li class="t-amarillo"><strong>' + (cierre || '—') + '</strong>' + (x.d > 0 ? 'cierra el grupo' : 'ya cerró') + '</li></ul>' +
+          (libres ? '<button type="button" class="btn btn-primario btn-bloque" id="inv-unirme">Unirme a ' + esc(id.nombre) + '</button>' : '') +
+          '<p class="inv-letra">Sin costo hasta el cierre' + SEP + 'cada uno firma su promesa y su crédito</p></div></section>' +
+      '<p class="inv-sim">' + icono('i-info') + '<span>Simulación: así la ve quien recibe tu enlace. Al tocar «Unirme», se suma una persona a tu grupo.</span></p></div>';
+    abrirHojaContenido('Así llega tu invitación', html, boton, function () {
+      if ($('inv-unirme')) $('inv-unirme').addEventListener('click', function () { cerrarHoja(false); sumarAlGrupo(p); });
+    });
+  }
+  function sumarAlGrupo(p) {
+    var d = datosAnillo(p), id = identidadMia(p);
+    if (d.r.cuposTomados >= d.r.cupos) { toast('El grupo ya está completo.'); return; }
+    if (grupoCreado(p)) {
+      var m = estado.miGrupo[p.id] || {};
+      estado.miGrupo = Object.assign({}, estado.miGrupo);
+      estado.miGrupo[p.id] = Object.assign({}, m, { unidos: (m.unidos || 0) + 1 });
+    } else estado.unidosGrupo[p.id] = (estado.unidosGrupo[p.id] || 0) + 1;
+    guardarEstado();
+    vistaCompra = 'grupo';
+    if (location.hash !== '#compra') location.hash = '#compra'; else mostrar();
+    var completo = datosAnillo(p).r.cuposTomados >= d.r.cupos;
+    setTimeout(function () { if (completo) celebrarGrupo(p); else toast('Se unió alguien a «' + id.nombre + '».'); }, 350);
+  }
+
+  // ===== S49 R3: celebración en vivo, a todos a la vez, cuando el grupo se completa =====
+  function celebrarGrupo(p) {
+    var id = identidadMia(p), d = datosAnillo(p), viejo = document.getElementById('fiesta-grupo');
+    if (viejo) viejo.remove();
+    var avs = '<span style="--f:#fff">' + avatarSVG(estado.avatar, 34) + '</span>';
+    for (var i = 1; i < Math.min(d.r.cupos, 10); i++) { var a = AVATARES_REGALO[(d.x.semilla + i - 1) % AVATARES_REGALO.length]; avs += '<span style="--f:' + a.fondo + '">' + avatarSVG(a.av, 34) + '</span>'; }
+    var conf = ['#2772CC', '#28892B', '#FFD100', '#ED0C19', '#2772CC', '#28892B', '#FFD100', '#ED0C19', '#2772CC', '#FFD100', '#28892B', '#ED0C19'].map(function (c, j) {
+      return '<span class="fg-conf" style="left:' + (4 + j * 8) + '%;background:' + c + ';animation-delay:' + (j * 0.19).toFixed(2) + 's"></span>'; }).join('');
+    var pct = Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '%';
+    var cont = document.createElement('div');
+    cont.id = 'fiesta-grupo'; cont.className = 'fiesta-grupo';
+    cont.innerHTML = '<div class="fg-velo" data-fg-cerrar></div>' +
+      '<div class="fg-aviso" role="status"><span class="fg-ic"><img src="logo_bci_negro.svg" alt="" width="28" height="13"></span><div><b>Primer Peldaño <span>ahora</span></b>' +
+        '<p>¡«' + esc(id.nombre) + '» se completó! Los ' + d.r.cupos + ' tienen ' + pct + ' menos.</p></div></div>' +
+      '<div class="fg-hoja" role="dialog" aria-modal="true" aria-labelledby="fg-titulo">' + conf +
+        '<span class="fg-dcto">' + icono('i-check') + pct + ' menos para los ' + d.r.cupos + '</span>' +
+        '<h2 id="fg-titulo" tabindex="-1">¡Lo lograron!</h2><p>Llegó la persona que faltaba. A todo el grupo le llegó este aviso al mismo tiempo.</p>' +
+        '<div class="fg-avs" aria-hidden="true">' + avs + '</div>' +
+        '<div class="fg-btns"><button type="button" class="btn btn-primario btn-bloque" data-fg="compartir">Compartir el logro</button>' +
+        '<button type="button" class="btn btn-secundario btn-bloque" data-fg="aplauso">Mandar un aplauso al grupo</button></div></div>';
+    document.body.appendChild(cont);
+    if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+    var cerrar = function () { cont.remove(); document.removeEventListener('keydown', esc1); };
+    var esc1 = function (e) { if (e.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', esc1);
+    cont.querySelector('[data-fg-cerrar]').addEventListener('click', cerrar);
+    cont.querySelector('[data-fg="aplauso"]').addEventListener('click', function () { cerrar(); toast('Le mandaste un aplauso a «' + id.nombre + '».'); });
+    cont.querySelector('[data-fg="compartir"]').addEventListener('click', function () { cerrar(); abrirCompartirGrupo(p, null); });
+    $('fg-titulo').focus();
+  }
+
+  // ===== S49 R6: mapa de grupos formándose =====
+  // Mapa ilustrado (no es un mapa real): cada comuna con grupos late; al tocarla se ven sus grupos.
+  var POS_COMUNA = { 'Recoleta': [232, 92], 'Independencia': [164, 104], 'Quinta Normal': [88, 150], 'Santiago': [192, 188], 'Estación Central': [100, 236],
+    'Ñuñoa': [282, 222], 'San Miguel': [186, 290], 'Macul': [272, 300], 'La Florida': [286, 388] };
+  var mapaFiltro = 'todos', mapaComuna = null;
+  function gruposMapa(filtro) {
+    var hoy = hoyGrupo(), meta = listaMeta();
+    return PROYECTOS.filter(function (p) {
+      if (p.tipo !== 'conjunto' || !POS_COMUNA[p.comuna]) return false;
+      if (filtro === 'pronto') { var dd = p.cierre ? diasEntre(hoy, p.cierre) : -1; return dd >= 0 && dd <= 45; }
+      if (filtro === 'precio') { var uf = departamentosDe(p.id)[0].listaUF; return Math.abs(uf - meta) <= meta * 0.15; }
+      return true;
+    });
+  }
+  function edificioMini(color) {
+    var v = '';
+    for (var f = 0; f < 3; f++) for (var k = 0; k < 3; k++) v += '<rect x="' + (8 + k * 5) + '" y="' + (7 + f * 5) + '" width="3" height="3" rx=".6" fill="' + ((f + k) % 3 === 0 ? '#FFD100' : '#D4E3F5') + '"/>';
+    return '<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="4" width="20" height="23" rx="2" fill="' + color + '"/><rect x="3" y="3" width="24" height="3" rx="1.5" fill="#1D5699"/>' + v + '<rect x="12.5" y="22" width="5" height="5" fill="#fff"/></svg>';
+  }
+  function fondoMapa(y0, alto) {
+    var s = '<svg class="mg-fondo" viewBox="0 ' + y0 + ' 360 ' + alto + '" aria-hidden="true"><rect y="' + y0 + '" width="360" height="' + alto + '" fill="#EEF3F8"/>';
+    [[20, 40, 110, 90], [140, 30, 70, 70], [215, 20, 120, 60], [20, 170, 120, 110], [150, 130, 90, 80], [250, 130, 95, 70], [150, 230, 90, 100], [250, 240, 95, 100], [40, 300, 100, 120], [230, 350, 120, 85]].forEach(function (m) {
+      s += '<rect x="' + m[0] + '" y="' + m[1] + '" width="' + m[2] + '" height="' + m[3] + '" rx="18" fill="#E2EAF3"/>'; });
+    return s + '<path d="M232 58c14-16 46-14 60 0 10 10 4 30-14 34-22 5-58-12-46-34z" fill="#D4EAD5"/>' +
+      '<path d="M0 128 C60 120 100 136 150 124 S250 92 360 70" fill="none" stroke="#A9C7EB" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M0 206 L360 200" stroke="#fff" stroke-width="7"/><path d="M200 0 L196 440" stroke="#fff" stroke-width="5"/><path d="M0 330 L360 316" stroke="#fff" stroke-width="5"/><path d="M262 120 L300 440" stroke="#fff" stroke-width="4"/></svg>';
+  }
+  function pinesMapa(grupos, y0, alto, conNombre, sel) {
+    var por = {};
+    grupos.forEach(function (p) { por[p.comuna] = (por[p.comuna] || 0) + 1 + (grupoCreado(p) ? 1 : 0); });
+    var mia = estado.compra && buscarProyecto(estado.compra.proyectoId);
+    return Object.keys(por).map(function (c, i) {
+      var q = POS_COMUNA[c], y = (q[1] - y0) / alto * 100;
+      if (y < 4 || y > 96) return '';
+      var tuya = mia && mia.comuna === c, cls = 'mg-pin' + (c === sel ? ' sel' : '') + (conNombre ? '' : ' chico');
+      var dentro = '<span class="mg-bola" style="--d:' + (i * 0.37 % 2).toFixed(2) + 's">' + edificioMini(tuya ? '#28892B' : '#2772CC') + '<span class="mg-n">' + por[c] + '</span></span>' + (conNombre ? '<span class="mg-nom">' + c + '</span>' : '');
+      return conNombre
+        ? '<button type="button" class="' + cls + '" data-mg-comuna="' + esc(c) + '" style="left:' + (q[0] / 3.6).toFixed(1) + '%;top:' + y.toFixed(1) + '%" aria-pressed="' + (c === sel) + '" aria-label="' + c + ': ' + plural(por[c], 'grupo', 'grupos') + (tuya ? ', aquí está el tuyo' : '') + '">' + dentro + '</button>'
+        : '<span class="' + cls + '" style="left:' + (q[0] / 3.6).toFixed(1) + '%;top:' + y.toFixed(1) + '%" aria-hidden="true">' + dentro + '</span>';
+    }).join('');
+  }
+  function miniAnillo(t, c) {
+    var fr = Math.min(1, t / c), a = (fr * 360 - 90) * Math.PI / 180;
+    return '<svg class="mg-mini" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#E2E8EA" stroke-width="5"/>' +
+      (fr >= 1 ? '<circle cx="20" cy="20" r="16" fill="none" stroke="#28892B" stroke-width="5"/>' :
+      '<path d="M20 4 A16 16 0 ' + (fr > 0.5 ? 1 : 0) + ' 1 ' + (20 + 16 * Math.cos(a)).toFixed(1) + ' ' + (20 + 16 * Math.sin(a)).toFixed(1) + '" fill="none" stroke="#28892B" stroke-width="5" stroke-linecap="round"/>') +
+      '<text x="20" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D5699">' + t + '/' + c + '</text></svg>';
+  }
+  function tarjetaMapaGruposHtml() {
+    var g = gruposMapa('todos');
+    if (!g.length) return '';
+    var comunas = {}; g.forEach(function (p) { comunas[p.comuna] = 1; });
+    var n = g.length + g.filter(grupoCreado).length;
+    var dias = Math.min.apply(null, g.map(function (p) { return (p.grupo && p.grupo.unidoHaceDias) || 3; }));
+    return '<section class="tarjeta mg-tarjeta" aria-labelledby="mg-titulo"><div class="mg-cab"><h2 class="h5" id="mg-titulo">Grupos formándose ahora</h2>' +
+      '<button type="button" class="enlace" id="btn-mapa-grupos" aria-haspopup="dialog">Ver mapa ›</button></div>' +
+      '<div class="mg-mapa mg-mapa-chico">' + fondoMapa(70, 300) + pinesMapa(g, 70, 300, false) + '</div>' +
+      '<p class="mg-pie"><span><strong>' + plural(n, 'grupo', 'grupos') + '</strong> en ' + plural(Object.keys(comunas).length, 'comuna', 'comunas') + '</span><span>Último: hace ' + plural(dias, 'día', 'días') + '</span></p></section>';
+  }
+  function abrirMapaGrupos(boton) {
+    var mia = estado.compra && buscarProyecto(estado.compra.proyectoId);
+    if (!mapaComuna) mapaComuna = mia && POS_COMUNA[mia.comuna] ? mia.comuna : 'Quinta Normal';
+    var cuerpo = function () {
+      var g = gruposMapa(mapaFiltro), deAca = g.filter(function (p) { return p.comuna === mapaComuna; });
+      var filas = [];
+      deAca.forEach(function (p) {
+        var r = resumen(p), idb = identidadBase(p), esMio = estoyEnGrupoDe(p) && !grupoCreado(p);
+        filas.push([p, esMio ? identidadMia(p) : idb, r.cuposTomados, p.cupos, esMio]);
+        if (grupoCreado(p)) filas.push([p, identidadMia(p), datosAnillo(p).r.cuposTomados, p.cupos, estoyEnGrupoDe(p)]);
+      });
+      return '<div class="mg-filtros" role="group" aria-label="Filtrar grupos">' + [['todos', 'Todos'], ['precio', 'Cerca de tu precio'], ['pronto', 'Cierran pronto']].map(function (f) {
+          return '<button type="button" class="chip chip-filtro" data-mg-filtro="' + f[0] + '" aria-pressed="' + (mapaFiltro === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="mg-mapa mg-mapa-grande">' + fondoMapa(0, 440) + pinesMapa(g, 0, 440, true, mapaComuna) + '</div>' +
+        '<section class="mg-sel" aria-live="polite"><h3>' + esc(mapaComuna) + '</h3>' +
+          (filas.length ? '<p class="mg-sub">' + plural(filas.length, 'grupo', 'grupos') + (mia && mia.comuna === mapaComuna ? SEP + 'el tuyo está aquí' : '') + '</p><ul class="mg-lista">' + filas.map(function (f) {
+            var p = f[0], idf = f[1], faltan = Math.max(0, f[3] - f[2]);
+            return '<li>' + miniAnillo(f[2], f[3]) + emblemaSVG(idf.emblema, idf.color, 30) + '<span class="mg-tx"><b>' + esc(idf.nombre) + '</b><small>' + (faltan ? 'faltan ' + faltan : 'completo') + (p.cierre ? SEP + 'cierra ' + fechaCorta(p.cierre).replace(/ de (\w{3})\w*$/, ' $1') : '') + '</small></span>' +
+              (f[4] ? '<button type="button" class="btn btn-primario btn-sm" data-mg-ir="grupo">Tu grupo</button>' : '<button type="button" class="btn btn-secundario btn-sm" data-mg-ir="' + esc(p.id) + '">Ver</button>') + '</li>';
+          }).join('') + '</ul>' : '<p class="mg-sub">Sin grupos con este filtro.</p>') + '</section>';
+    };
+    abrirHojaContenido('Grupos formándose', '<p class="texto-apoyo">Los edificios laten donde se está uniendo gente.</p><div id="mg-cuerpo">' + cuerpo() + '</div>', boton, function (hoja) {
+      hoja.addEventListener('click', function (e) {
+        var t = e.target.closest && e.target.closest('[data-mg-comuna],[data-mg-filtro],[data-mg-ir]');
+        if (!t) return;
+        if (t.dataset.mgIr) {
+          cerrarHoja(false);
+          if (t.dataset.mgIr === 'grupo') { vistaCompra = 'grupo'; if (location.hash !== '#compra') location.hash = '#compra'; else mostrar(); }
+          else location.hash = '#departamentos/' + encodeURIComponent(t.dataset.mgIr);
+          return;
+        }
+        if (t.dataset.mgComuna) mapaComuna = t.dataset.mgComuna; else mapaFiltro = t.dataset.mgFiltro;
+        $('mg-cuerpo').innerHTML = cuerpo();
+        var foco = hoja.querySelector(t.dataset.mgComuna ? '[data-mg-comuna="' + t.dataset.mgComuna + '"]' : '[data-mg-filtro="' + t.dataset.mgFiltro + '"]');
+        if (foco) foco.focus();
+      });
+    });
+  }
   // S49 (Bárbara): cada grupo tiene su propio nombre, para que se sienta parte. El camino sigue siendo «Compra en grupo».
-  function nombreGrupoBase(p) { return 'Grupo ' + p.comuna + (p.entregaEstimada ? ' ' + p.entregaEstimada.slice(0, 4) : ''); }
+  function nombreGrupoBase(p) { return identidadBase(p).nombre; }
   function grupoCreado(p) { return !!(p && estado.miGrupo[p.id] && estado.miGrupo[p.id].creado); }
-  function nombreMiGrupo(p) { return (estado.miGrupo[p.id] && estado.miGrupo[p.id].nombre) || nombreGrupoBase(p); }
+  function nombreMiGrupo(p) { return identidadMia(p).nombre; }
   // S49 M7 (Bárbara): en un grupo recién creado el descuento es una meta, no algo ganado.
   function siLleganA(p) { return grupoCreado(p) ? ' si llegan a ' + (p.cupos || 10) : ''; }
   function estoyEnGrupoDe(p) { return !!(estado.compra && estado.compra.proyectoId === p.id && !compraSinGrupo(p)); }
@@ -1598,15 +1949,15 @@
     if (!p || p.tipo !== 'conjunto') return '';
     var r = resumen(p), creado = grupoCreado(p), mio = estoyEnGrupoDe(p), cerrado = grupoCerrado(p);
     var minimo = p.cupos || 10, cierre = p.cierre ? fechaCorta(p.cierre) : '';
-    var tarjeta = function (nombre, tomados, accion) {
-      return '<li class="ge-grupo"><div class="ge-cab"><strong>' + esc(nombre) + '</strong>' + accion + '</div>' +
+    var tarjeta = function (nombre, tomados, accion, idt) {
+      return '<li class="ge-grupo"><div class="ge-cab">' + (idt ? emblemaSVG(idt.emblema, idt.color, 30) : '') + '<strong>' + esc(nombre) + '</strong>' + accion + '</div>' +
         '<small>' + tomados + ' de ' + minimo + ' personas' + (cierre ? SEP + (cerrado ? 'cerró el ' : 'cierra el ') + cierre : '') + '</small>' +
         '<span class="ge-barra" aria-hidden="true"><span style="width:' + Math.min(100, Math.round(tomados / minimo * 100)) + '%"></span></span></li>';
     };
     var chipTuyo = '<span class="ge-tuyo">' + icono('i-check') + 'Tu grupo</span>';
     var lista = tarjeta(mio && !creado ? nombreMiGrupo(p) : nombreGrupoBase(p), r.cuposTomados,
-      mio && !creado ? chipTuyo : cerrado || creado ? '' : '<button type="button" class="btn btn-primario btn-sm" data-grupo-unirme="' + esc(p.id) + '">Unirme</button>');
-    if (creado) lista += tarjeta(nombreMiGrupo(p), 1, chipTuyo);
+      mio && !creado ? chipTuyo : cerrado || creado ? '' : '<button type="button" class="btn btn-primario btn-sm" data-grupo-unirme="' + esc(p.id) + '">Unirme</button>', mio && !creado ? identidadMia(p) : identidadBase(p));
+    if (creado) lista += tarjeta(nombreMiGrupo(p), datosAnillo(p).r.cuposTomados, chipTuyo, identidadMia(p));
     return '<section class="ge" aria-labelledby="ge-titulo"><h3 class="h5" id="ge-titulo">Grupos en este edificio</h3>' +
       '<p class="ge-sub">El descuento lo da la inmobiliaria cuando un grupo llega a ' + minimo + ' personas.</p>' +
       '<ul class="ge-lista">' + lista + '</ul>' +
@@ -1632,7 +1983,7 @@
         var nombre = $('cg-nombre').value.trim().replace(/\s+/g, ' ').slice(0, 40);
         if (!nombre) { temblar($('cg-nombre')); $('cg-nombre').focus(); return; }
         estado.miGrupo = Object.assign({}, estado.miGrupo);
-        estado.miGrupo[p.id] = { nombre: nombre, creado: true };
+        estado.miGrupo[p.id] = { nombre: nombre, creado: true, emblema: 'estrella', color: 'azul', lema: '', unidos: 0 };
         guardarEstado();
         cerrarHoja(false);
         var elegir = !estoyEnGrupoDe(p) && (document.getElementById('btn-llevar') || document.getElementById('btn-comprar'));
@@ -1688,7 +2039,8 @@
   // S49 M10 (Bárbara): en vez de la foto, el edificio al centro y las personas del grupo en un anillo que gira
   // muy lento a su alrededor (una vuelta por minuto). Los puestos vacíos laten; el anillo verde se llena con
   // cada persona y, cuando el grupo se completa, se pone amarillo: el descuento es para todos.
-  function grupoAnilloHtml(p, r, x) {
+  function grupoAnilloHtml(p, r, x, op) {
+    op = op || {};
     var W = 353, H = 290, CX = 176, CY = 136, R = 108;
     var total = Math.max(2, Math.min(12, r.cupos)), tomados = Math.min(total, r.cuposTomados);
     var lleno = r.cuposTomados >= r.cupos, frac = tomados / total, col = lleno ? '#FFD100' : '#28892B';
@@ -1714,11 +2066,13 @@
           '<circle cx="' + px + '" cy="' + py + '" r="' + (h + 3) + '" fill="' + fondo + '" stroke="' + (yo ? '#28892B' : '#FFFFFF') + '" stroke-width="3"/>' +
           avatarSVG(av, t - 4).replace('<svg ', '<svg x="' + (q[0] - h + 2).toFixed(1) + '" y="' + (q[1] - h + 2).toFixed(1) + '" ') +
           (pago ? '<g transform="translate(' + (q[0] + h - 4).toFixed(1) + ' ' + (q[1] + h - 4).toFixed(1) + ')"><circle r="9" fill="#28892B" stroke="#FFFFFF" stroke-width="2"/><path d="M-4 0.3 -1.2 3 4 -2.8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
-          (yo ? '<g transform="translate(' + px + ' ' + (q[1] - h - 8).toFixed(1) + ')"><rect x="-14" y="-9" width="28" height="18" rx="9" fill="#28892B"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Tú</text></g>' : '') +
+          (yo && !op.invitado ? '<g transform="translate(' + px + ' ' + (q[1] - h - 8).toFixed(1) + ')"><rect x="-14" y="-9" width="28" height="18" rx="9" fill="#28892B"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Tú</text></g>' : '') +
         '</g>';
       } else {
-        gente += '<g class="tga-v" role="button" tabindex="0" data-tga-invitar aria-label="Puesto libre: invitar a alguien">' +
-          '<circle cx="' + px + '" cy="' + py + '" r="21" fill="#FFFFFF" stroke="#A9C7EB" stroke-width="2.5" stroke-dasharray="5 4"/>' +
+        var tuPuesto = op.invitado && i === tomados;
+        gente += '<g class="tga-v' + (tuPuesto ? ' tga-tuyo' : '') + '"' + (op.invitado || op.quieto ? '' : ' role="button" tabindex="0" data-tga-invitar') + ' aria-label="' + (tuPuesto ? 'Tu puesto' : 'Puesto libre: invitar a alguien') + '">' +
+          '<circle cx="' + px + '" cy="' + py + '" r="21" fill="' + (tuPuesto ? '#E8F5E9' : '#FFFFFF') + '" stroke="' + (tuPuesto ? '#28892B' : '#A9C7EB') + '" stroke-width="' + (tuPuesto ? 3.5 : 2.5) + '" stroke-dasharray="5 4"/>' +
+          (tuPuesto ? '<g transform="translate(' + px + ' ' + (q[1] - 33).toFixed(1) + ')"><rect x="-37" y="-10" width="74" height="20" rx="10" fill="#28892B"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Tu puesto</text></g>' : '') +
           '<path d="M' + (q[0] - 7).toFixed(1) + ' ' + py + 'h14M' + px + ' ' + (q[1] - 7).toFixed(1) + 'v14" stroke="#2772CC" stroke-width="2.6" stroke-linecap="round"/></g>';
       }
     }
@@ -1727,22 +2081,25 @@
     var edificio = '<circle cx="' + CX + '" cy="' + CY + '" r="56" fill="#FFFFFF"/>' +
       '<rect x="' + x0 + '" y="' + y0 + '" width="70" height="92" rx="4" fill="#2772CC"/><rect x="' + (x0 - 5) + '" y="' + (y0 - 6) + '" width="80" height="7" rx="3.5" fill="#1D5699"/>' + ven +
       '<rect x="' + (CX - 8) + '" y="' + (y0 + 80) + '" width="16" height="12" rx="2" fill="#FFFFFF"/>';
+    // S49 R7: la bandera del grupo, con su emblema y su color, sobre el techo.
+    var idg = identidadMia(p), emb = EMBLEMAS_GRUPO[idg.emblema];
+    edificio += '<g class="tga-bandera" transform="translate(' + (CX - 11) + ' ' + (y0 - 39) + ')"><path d="M3 2v31" stroke="#37474F" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M4 3h28l-5 9 5 9H4z" fill="' + COLORES_GRUPO[idg.color] + '"/><g transform="translate(9 5) scale(.55)" ' + (emb.r ? 'fill="#FFFFFF"' : 'fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"') + '>' + emb.d + '</g></g>';
     var conf = lleno ? ['#2772CC', '#28892B', '#FFD100', '#E00000', '#2772CC', '#28892B', '#FFD100', '#E00000', '#2772CC', '#FFD100'].map(function (c, j) {
       return '<span class="tga-conf" style="left:' + (6 + j * 9.5) + '%;background:' + c + ';animation-delay:' + (j * 0.27).toFixed(2) + 's"></span>'; }).join('') : '';
     var meta = lleno
       ? '<p class="tga-meta lleno"><span class="tga-dcto">' + icono('i-check') + pct + ' menos</span><strong>¡Lo lograron!</strong>para los ' + r.cupos + '</p>'
       : '<p class="tga-meta"><strong>' + r.cuposTomados + ' de ' + r.cupos + '</strong>' + (r.cupos - r.cuposTomados === 1 ? 'falta 1' : 'faltan ' + (r.cupos - r.cuposTomados)) + ' para<span class="tga-dcto">' + icono('i-candado') + pct + ' menos</span></p>';
-    return '<div class="tg-anillo' + (lleno ? ' lleno' : '') + '" role="img" aria-label="' + r.cuposTomados + ' de ' + r.cupos + ' personas alrededor de ' + esc(p.nombre) + '">' +
+    return '<div class="tg-anillo' + (lleno ? ' lleno' : '') + (op.quieto ? ' quieto' : '') + '" role="img" aria-label="' + r.cuposTomados + ' de ' + r.cupos + ' personas alrededor de ' + esc(p.nombre) + '">' +
       '<svg class="tga-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="false">' +
         '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="#E2E8EA" stroke-width="8"/>' +
         '<g class="tga-gira" style="transform-origin:' + CX + 'px ' + CY + 'px">' + arco + rayos + gente + '</g>' + edificio +
       '</svg>' + conf + meta + '</div>';
   }
   function tuGrupoHtml(p) {
-    var x = datosGrupo(p), r = x.r, foto = fotoEdificio(p);
-    // S49: si creaste el grupo, por ahora estás solo: se invita antes de votar o conversar.
+    var da = datosAnillo(p), x = da.x, r = da.r, idg = identidadMia(p);
+    // S49: si creaste el grupo, por ahora estás solo (o con quienes se unieron): se invita antes de votar o conversar.
     var propio = grupoCreado(p), minimo = p.cupos || 10;
-    if (propio) { r = Object.assign({}, r, { cuposTomados: 1, cupos: minimo }); x.pagaron = Math.min(1, x.pagaron); }
     var otros = Math.max(0, r.cuposTomados - 1), vacios = Math.max(0, Math.min(8, r.cupos) - r.cuposTomados);
     var avs = '<span class="tg-av tg-yo" title="Tú">' + avatarSVG(estado.avatar, 32) + '</span>';
     for (var i = 0; i < Math.min(otros, 7); i++) { var a = AVATARES_REGALO[(x.semilla + i) % AVATARES_REGALO.length]; avs += '<span class="tg-av" style="--fondo:' + a.fondo + '">' + avatarSVG(a.av, 32) + '</span>'; }
@@ -1756,19 +2113,22 @@
     };
     var mios = estado.muro[p.id] || [];
     var ultimoMsg = mios.length ? 'Tú: ' + mios[mios.length - 1] : APODOS_GRUPO[1] + ': ' + MURO_BASE[MURO_BASE.length - 1];
-    return '<section class="tarjeta tg-hero" aria-labelledby="tg-nombre">' +
+    return '<section class="tarjeta tg-hero tg-con-id" aria-labelledby="tg-nombre" style="--gc:' + COLORES_GRUPO[idg.color] + '">' +
         grupoAnilloHtml(p, r, x) +
         '<div class="tg-hero-cuerpo"><div class="franja-bci" aria-hidden="true"></div>' +
           '<p class="tg-camino">Compra en grupo' + SEP + esc(p.nombre) + '</p>' +
-          '<div class="tg-nombre-fila"><h2 class="h4" id="tg-nombre">' + esc(nombreMiGrupo(p)) + '</h2>' +
-            '<button type="button" class="enlace tg-cambiar" data-grupo-nombre aria-haspopup="dialog">Cambiar<span class="oculto-visual"> el nombre del grupo</span></button></div>' +
+          '<div class="tg-id">' + emblemaSVG(idg.emblema, idg.color, 56) + '<span><h2 class="h4 tg-id-nombre" id="tg-nombre">' + esc(idg.nombre) + '</h2>' +
+            (idg.lema ? '<em class="tg-id-lema">«' + esc(idg.lema) + '»</em>' : '') +
+            '<small class="tg-id-dato">' + plural(r.cuposTomados, 'persona', 'personas') + SEP +
+            '<button type="button" class="enlace tg-cambiar" data-grupo-nombre aria-haspopup="dialog">Cambiar<span class="oculto-visual"> la identidad del grupo</span></button></small></span></div>' +
           '<p class="texto-apoyo">' + (x.d > 0 ? 'Cierra el ' + fechaCorta(p.cierre) + SEP + 'quedan ' + plural(x.d, 'día', 'días') : 'El grupo ya cerró') + '</p>' +
           '<ul class="tg-stats">' +
             '<li class="t-azul"><strong>' + r.cuposTomados + ' de ' + r.cupos + '</strong>personas</li>' +
             '<li class="t-verde"><strong>' + x.pagaron + ' de ' + r.cuposTomados + '</strong>pagaron ' + MESES[Number(hoyDemo().split('-')[1]) - 1] + '</li>' +
             '<li class="t-amarillo"><strong>' + x.obra + NBSP + '%</strong>de la obra' + (p.entregaEstimada && mesesParaEntrega(p) > 0 ? '<small class="tg-termina">termina ' + fechaLlaves(0, p.entregaEstimada).replace(/^(\w{3})\w*\s+de\s+/, '$1 ') + '</small>' : '') + '</li>' +
           '</ul>' +
-          '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar>Invitar con un enlace</button>' +
+          logrosGrupoHtml(r, x) +
+          '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar aria-haspopup="dialog">Compartir tu grupo</button>' +
           '<p class="tg-invitar-nota">El enlace lo envías tú; la app no lee tus contactos.</p></div>' +
       '</section>' +
       (propio ? '<section class="tarjeta tg-toca" aria-labelledby="tg-propio-t"><span class="chip tg-chip-toca">Grupo nuevo</span>' +
@@ -1857,12 +2217,12 @@
       });
   }
   function enlazarTuGrupo(cont, p) {
-    var bn = cont.querySelector('[data-grupo-nombre]'); if (bn) bn.addEventListener('click', function () { abrirNombreGrupo(p, bn); });
-    var bi = cont.querySelector('[data-grupo-invitar]'); if (bi) bi.addEventListener('click', function () { invitarAlGrupo(p); });
+    var bn = cont.querySelector('[data-grupo-nombre]'); if (bn) bn.addEventListener('click', function () { abrirIdentidadGrupo(p, bn); });
+    var bi = cont.querySelector('[data-grupo-invitar]'); if (bi) bi.addEventListener('click', function () { abrirCompartirGrupo(p, bi); });
     // S49 M10: tocar a alguien del anillo dice quién es y si pagó; tocar un puesto libre invita.
     cont.querySelectorAll('[data-tga-persona], [data-tga-invitar]').forEach(function (g) {
       var accion = function () {
-        if (g.hasAttribute('data-tga-invitar')) { invitarAlGrupo(p); return; }
+        if (g.hasAttribute('data-tga-invitar')) { abrirCompartirGrupo(p, g); return; }
         var n = g.getAttribute('data-tga-persona'), ok = g.getAttribute('data-tga-pago') === '1';
         toast((n === 'Tú' ? 'Tú' : n) + (ok ? ': pagó su cuota este mes.' : ': aún no paga este mes.').replace(/^Tú: pagó su/, 'Tú: pagaste tu').replace(/^Tú: aún no paga/, 'Tú: aún no pagas'));
       };
@@ -10246,6 +10606,7 @@
         '<button type="button" class="btn-filtro-ic" id="btn-deptos-filtros" aria-haspopup="dialog" aria-label="Filtros' + (n ? ', ' + n + ' puestos' : '') + '">' + icono('i-filtro') + (n ? '<span class="btn-filtro-n" aria-hidden="true">' + n + '</span>' : '') + '</button></div>' + tabsDeptos('edificios') +
         '</header>' +
       bannerCaminoHtml(cam) +
+      (cam === 'todos' || /grupo/.test(cam) ? tarjetaMapaGruposHtml() : '') +
       (filtrosDeptos.ds19 || filtrosDeptos.sinIva ? '<p class="filtro-activo"><button type="button" class="chip chip-filtro" id="btn-quitar-ds19" aria-pressed="true">' + (filtrosDeptos.ds19 ? 'Solo proyectos DS19' : 'Solo sin IVA') + ' <span aria-hidden="true">✕</span><span class="oculto-visual">: quitar</span></button></p>' : '') +
       (lista.length
         ? '<ul class="lista-proyectos lista-deptos" id="lista-proyectos">' + lista.map(tarjetaDepto).join('') + '</ul>'
@@ -10266,6 +10627,7 @@
       });
     });
     if ($('btn-deptos-filtros')) $('btn-deptos-filtros').addEventListener('click', function () { abrirFiltrosDeptos($('btn-deptos-filtros')); });
+    if ($('btn-mapa-grupos')) $('btn-mapa-grupos').addEventListener('click', function () { abrirMapaGrupos($('btn-mapa-grupos')); });
     if ($('btn-quitar-ds19')) $('btn-quitar-ds19').addEventListener('click', function () { filtrosDeptos.ds19 = false; filtrosDeptos.sinIva = false; renderDepartamentos(); $('titulo-proyectos').focus(); });
     if ($('btn-deptos-limpiar')) $('btn-deptos-limpiar').addEventListener('click', function () {
       filtrosDeptos = { comuna: null, rango: true, dormitorios: null, estado: null, orden: 'antes', favoritos: false, ds19: false, sinIva: false };
