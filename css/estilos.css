@@ -5865,3 +5865,8 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .pie-cuota-mes .pie-si-juntas.dentro { box-shadow: none !important; border-radius: 0 !important; background: transparent; padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--gray-semilight) !important; }
 .pie-cuota-mes .delta-plazo:empty { display: none; }
 .pie-cuota-mes .pie-tuyo, .pie-cuota-mes .pt-fila { flex-wrap: wrap; row-gap: 2px; }
+
+/* S50: rasgos del camino en una línea con puntos, no en cuadros pastel */
+.fc-rasgos-linea { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; font-weight: 600; color: var(--gray-dark); }
+.fc-rasgos-linea li { display: inline-flex; align-items: center; gap: 6px; }
+.fc-rasgos-linea li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cf, var(--blue)); flex: none; }

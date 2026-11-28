@@ -9727,15 +9727,10 @@
     var f = FICHA_CORTA[id];
     if (!f) return '';
     // Mismo fin, mismo color: las llaves o la mudanza en azul y el pie o la entrada en verde, igual que «Con tus números».
-    var fijo = { 'i-llave': 't-azul', 'i-alcancia': 't-verde' };
-    var usados = f[1].map(function (r) { return fijo[r[0]]; }).filter(Boolean);
-    var libres = TINTES_3.filter(function (t) { return usados.indexOf(t) === -1; });
-    // S45 (Bárbara): mismo orden que «Con tus números»: primero el pie (verde), luego las llaves (azul), luego el resto.
-    var orden = { 't-verde': 0, 't-azul': 1 };
-    return '<ul class="tiles-3 fc-rasgos">' + f[1].map(function (r, i) {
-      return { r: r, t: fijo[r[0]] || libres.shift() || 't-azul', i: i };
-    }).sort(function (a, b) { return ((a.t in orden ? orden[a.t] : 2) - (b.t in orden ? orden[b.t] : 2)) || (a.i - b.i); }).map(function (o) {
-      return '<li class="tile ' + o.t + '"><span class="tile-ic" aria-hidden="true">' + icono(o.r[0]) + '</span>' + (o.r[1] === 'GRUPO' ? PCT_GRUPO() : o.r[1]) + '</li>';
+    // S50 (Bárbara): los rasgos pasan a una línea de texto con puntos de color, para que no se repitan los cuadros pastel de «Con tus números».
+    var peso = { 'i-alcancia': 0, 'i-llave': 1 };
+    return '<ul class="fc-rasgos fc-rasgos-linea">' + f[1].map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return ((a.r[0] in peso ? peso[a.r[0]] : 2) - (b.r[0] in peso ? peso[b.r[0]] : 2)) || (a.i - b.i); }).map(function (o) { var r = o.r;
+      return '<li>' + (r[1] === 'GRUPO' ? PCT_GRUPO() : r[1]) + '</li>';
     }).join('') + '</ul>';
   }
   function pasosFilaHtml(id) {
