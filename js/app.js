@@ -5497,7 +5497,7 @@
               (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0])
               ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + icono('i-alcancia') + '<span>' + (ivaFueraDePlazo(pd)
-                  ? 'Sin IVA ahorrarías <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> si firmas antes de dic 2027. Ahorrando más al mes, llegas.'
+                  ? 'Con tu ahorro actual no alcanzas a firmar antes de dic 2027, así que pagarías el IVA: <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong>. Ahorrando más al mes, lo evitas.'
                   : piezasValidas(piezasOn()).iva
                   ? 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) / (1 - SUPUESTOS_PIEZAS.bajaIVA) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> (ya va en el precio)'
                   : 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> si firmas la promesa antes de dic 2027') + '</span></p>' : '') +
