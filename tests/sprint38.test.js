@@ -140,7 +140,7 @@ const datos = fs.readFileSync(path.join(__dirname, '..', 'js', 'datos.js'), 'utf
 test('S39 2.1: detalle con reglas del grupo en 4 tarjetitas dentro de «Grupo» y «Más opciones»', () => {
   assert.match(app, /regla\('t-azul', 'i-grupo'/);
   assert.match(app, /regla\('t-rojo', 'i-ok', 'Sales gratis'/);
-  assert.match(app, /\['grupo', 'Grupo', \(pd\.on\.respaldo \? '' : (gruposEdificioHtml\(p\) \+ )?fichaGrupoHtml\(p\)\)/);
+  assert.match(app, /\['grupo', 'Grupo', pd\.on\.respaldo \? bloqueGrupo \+ conoceGrupo : grupoPestanaHtml\(p\)/);
   assert.doesNotMatch(app, /<details class="tarjeta mas-opciones"><summary>Más opciones/); // S43: se eliminó
   assert.match(app, /Recibes tus llaves en <strong>' \+ g\.fecha \+ '<\/strong>, todos el mismo día/);
 });

@@ -5938,3 +5938,16 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .det-eyebrow { display: block; font-size: 12px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--gray-semidark); margin-bottom: 2px; }
 
 .hm-burbuja .hm-invita { display: inline-block; margin-top: 4px; font-weight: 800; white-space: nowrap; }
+
+/* S50 (Bárbara): pestaña Grupo del edificio = círculo + lo importante */
+.gp-hero { margin-top: 4px; }
+.gp-hero .tg-anillo { padding-top: 14px; }
+.gp-hero .tg-hero-cuerpo { padding: 12px 16px 18px; }
+.gp-hero h3 { margin: 0 0 10px; text-align: center; }
+.gp-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gp-datos li { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-20, #EAF1FA); color: var(--blue-dark, #1D5699); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 14px; }
+.gp-datos li span { display: inline-flex; width: 18px; height: 18px; }
+.gp-datos li svg { width: 18px; height: 18px; }
+.gp-nota { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--text-secondary, #4A5A60); }
+.gp-nota svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
+.gp-hero .btn { margin-top: 14px; }

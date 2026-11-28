@@ -1944,54 +1944,19 @@
   // S49 M7 (Bárbara): en un grupo recién creado el descuento es una meta, no algo ganado.
   function siLleganA(p) { return grupoCreado(p) ? ' si llegan a ' + (p.cupos || 10) : ''; }
   function estoyEnGrupoDe(p) { return !!(estado.compra && estado.compra.proyectoId === p.id && !compraSinGrupo(p)); }
-  // M5a: en la pestaña Grupo del edificio, primero los grupos que ya existen; crear uno nuevo va al final.
-  function gruposEdificioHtml(p) {
+  // S50 (Bárbara): la pestaña Grupo del edificio usa el mismo círculo que Tu grupo, con solo lo importante.
+  // Ya no se crean grupos nuevos: el edificio tiene su grupo y se entra a él.
+  function grupoPestanaHtml(p) {
     if (!p || p.tipo !== 'conjunto') return '';
-    var r = resumen(p), creado = grupoCreado(p), mio = estoyEnGrupoDe(p), cerrado = grupoCerrado(p);
-    var minimo = p.cupos || 10, cierre = p.cierre ? fechaCorta(p.cierre) : '';
-    var tarjeta = function (nombre, tomados, accion, idt) {
-      return '<li class="ge-grupo"><div class="ge-cab">' + (idt ? emblemaSVG(idt.emblema, idt.color, 30) : '') + '<strong>' + esc(nombre) + '</strong>' + accion + '</div>' +
-        '<small>' + tomados + ' de ' + minimo + ' personas' + (cierre ? SEP + (cerrado ? 'cerró el ' : 'cierra el ') + cierre : '') + '</small>' +
-        '<span class="ge-barra" aria-hidden="true"><span style="width:' + Math.min(100, Math.round(tomados / minimo * 100)) + '%"></span></span></li>';
-    };
-    var chipTuyo = '<span class="ge-tuyo">' + icono('i-check') + 'Tu grupo</span>';
-    var lista = tarjeta(mio && !creado ? nombreMiGrupo(p) : nombreGrupoBase(p), r.cuposTomados,
-      mio && !creado ? chipTuyo : cerrado || creado ? '' : '<button type="button" class="btn btn-primario btn-sm" data-grupo-unirme="' + esc(p.id) + '">Unirme</button>', mio && !creado ? identidadMia(p) : identidadBase(p));
-    if (creado) lista += tarjeta(nombreMiGrupo(p), datosAnillo(p).r.cuposTomados, chipTuyo, identidadMia(p));
-    return '<section class="ge" aria-labelledby="ge-titulo"><h3 class="h5" id="ge-titulo">Grupos en este edificio</h3>' +
-      '<p class="ge-sub">El descuento lo da la inmobiliaria cuando un grupo llega a ' + minimo + ' personas.</p>' +
-      '<ul class="ge-lista">' + lista + '</ul>' +
-      (!creado && !cerrado ? '<button type="button" class="ge-crear" data-grupo-crear="' + esc(p.id) + '" aria-haspopup="dialog"><strong>+ Crear un grupo nuevo</strong><small>Necesita ' + minimo + ' personas' + (cierre ? ' antes del ' + cierre : '') + '</small></button>' : '') +
-    '</section>';
-  }
-  // M5b: crear un grupo. Quien lo crea pone el nombre e invita; no administra dinero de nadie.
-  function abrirCrearGrupo(p, boton) {
-    var minimo = p.cupos || 10;
-    var html = '<form id="form-crear-grupo" class="cg" novalidate>' +
-      '<p class="texto-apoyo">' + esc(p.nombre) + '</p>' +
-      '<div class="campo"><label for="cg-nombre">Nombre del grupo</label><div class="campo-caja"><input id="cg-nombre" type="text" maxlength="40" autocomplete="off" placeholder="Ej.: Los del piso 6"></div>' +
-        '<p class="campo-ayuda">Ideas: el edificio, la comuna o algo de ustedes.</p></div>' +
-      '<ul class="cg-reglas">' +
-        '<li><span>Mínimo para el descuento</span><strong>' + minimo + ' personas</strong></li>' +
-        (p.cierre ? '<li><span>Cierre</span><strong>' + formatoFecha(p.cierre) + '</strong></li>' : '') +
-        '<li><span>Fondo común</span><strong>No hay</strong></li></ul>' +
-      '<p class="cg-nota">' + icono('i-escudo') + '<span>El mínimo y el cierre los fija el proyecto. Cada persona firma su promesa y su crédito. Si no llegan a ' + minimo + ', se unen a otro grupo del edificio o el grupo se cierra sin costo.</span></p>' +
-      '<button type="submit" class="btn btn-primario btn-bloque">Crear grupo</button></form>';
-    abrirHojaContenido('Crear un grupo', html, boton, function () {
-      $('form-crear-grupo').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var nombre = $('cg-nombre').value.trim().replace(/\s+/g, ' ').slice(0, 40);
-        if (!nombre) { temblar($('cg-nombre')); $('cg-nombre').focus(); return; }
-        estado.miGrupo = Object.assign({}, estado.miGrupo);
-        estado.miGrupo[p.id] = { nombre: nombre, creado: true, emblema: 'estrella', color: 'azul', lema: '', unidos: 0 };
-        guardarEstado();
-        cerrarHoja(false);
-        var elegir = !estoyEnGrupoDe(p) && (document.getElementById('btn-llevar') || document.getElementById('btn-comprar'));
-        if (elegir) elegir.click(); else { var y = window.scrollY; mostrar(); window.scrollTo(0, y); }
-        toast('Creaste «' + nombre + '». ¡Invita a otros!');
-      });
-      $('cg-nombre').focus();
-    });
+    var da = datosAnillo(p), r = da.r, x = da.x, mio = estoyEnGrupoDe(p), cerrado = grupoCerrado(p);
+    var id = mio ? identidadMia(p) : identidadBase(p);
+    var dato = function (ic, txt) { return '<li><span aria-hidden="true">' + icono(ic) + '</span>' + txt + '</li>'; };
+    return '<section class="tarjeta tg-hero gp-hero" style="--gc:' + COLORES_GRUPO[id.color || 'azul'] + '" aria-labelledby="gp-titulo">' +
+      grupoAnilloHtml(p, r, x, mio ? {} : { invitado: true }) +
+      '<div class="tg-hero-cuerpo"><h3 class="h5" id="gp-titulo">' + esc(mio ? nombreMiGrupo(p) : nombreGrupoBase(p)) + '</h3>' +
+      (p.cierre ? '<ul class="gp-datos">' + dato('i-calendario', (cerrado ? 'Cerró el ' : 'Cierra el ') + '<strong>' + fechaCorta(p.cierre) + '</strong>') + '</ul>' : '') +
+      '<p class="gp-nota">' + icono('i-escudo') + '<span>Cada uno con su crédito. Sin fondo común. Si no llegan, sales gratis.</span></p>' +
+      '</div></section>';
   }
   function abrirNombreGrupo(p, boton) {
     var html = '<form id="form-nombre-grupo" novalidate><div class="campo"><label for="ng-nombre">Nombre del grupo</label><div class="campo-caja">' +
@@ -2026,8 +1991,6 @@
       if (el) el.click(); else toast('Elige un departamento para unirte.');
       return;
     }
-    b = t.closest('[data-grupo-crear]');
-    if (b) { var pc = buscarProyecto(b.dataset.grupoCrear); if (pc) abrirCrearGrupo(pc, b); }
   });
   function datosGrupo(p) {
     var r = resumen(p), g = p.grupo || {};
@@ -5281,7 +5244,7 @@
               arriendoOpcionalHtml(p, d, pd) +
               '' /* S43 (Bárbara): sin «Más opciones» ni «Ver detalle del crédito». */],
             ['ayudas', 'Ayudas', ayudasTabHtml(p, solo, caminoVista)],
-            conjunto && (bloqueGrupo || !pd.on.respaldo) ? ['grupo', 'Grupo', (pd.on.respaldo ? '' : gruposEdificioHtml(p) + fichaGrupoHtml(p)) + bloqueGrupo + conoceGrupo] : null,
+            conjunto && (bloqueGrupo || !pd.on.respaldo) ? ['grupo', 'Grupo', pd.on.respaldo ? bloqueGrupo + conoceGrupo : grupoPestanaHtml(p)] : null,
             BARRIOS[p.comuna] ? ['barrio', 'Barrio', barrioSolo(p)] : null,
             ['visita', 'Visita', visitaHtml(p)]
           ]) +
