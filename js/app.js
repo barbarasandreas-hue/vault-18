@@ -2411,8 +2411,13 @@
       '<strong>' + nombre + '</strong><span class="chip">Pie al ' + pct + NBSP + '%</span></div>';
   }
   function susPiesHtml(avTu, avElla) {
-    var s = fotoPasos(), tuyo = s.numeros && s.cuentaVivienda ? avanceObraDe(s) : avanceObra(35, 100, true);
-    return '<section class="tarjeta aa-sec"><h2 class="h5">Su pie en obra</h2><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(avanceObra(55, 100, true), avElla, esc(APODOS_GRUPO[4])) + '</div></section>';
+    // El tuyo es tu avance real. El de la otra persona es siempre parecido al tuyo, pero nunca igual.
+    var s = fotoPasos(), real = s.numeros && s.meta > 0 ? Math.min(1, Math.max(0, s.ahorrado / s.meta)) : 0;
+    var tuyo = avanceObra(real * 100, 100, real > 0);
+    var pt = Math.round(real * 100), pe = pt + Math.max(3, Math.round(pt * 0.12));
+    if (pe > 97) pe = Math.max(1, pt - Math.max(3, Math.round(pt * 0.08)));
+    var suyo = avanceObra(pe, 100, true);
+    return '<section class="tarjeta aa-sec"><h2 class="h5">Su pie en obra</h2><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(suyo, avElla, esc(APODOS_GRUPO[4])) + '</div></section>';
   }
   function ahorrarConAlguienHtml() {
     var hoy = Number(hoyDemo().split('-')[1]), k, cab = '<tr><td></td>';
