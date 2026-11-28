@@ -77,6 +77,7 @@
     respaldoAceptado: false, // 23-nov: el familiar aceptó ser el respaldo (pantalla de consentimiento, simulada)
     votoGrupo: null,         // S39 3.2: tu voto en la votación abierta del grupo: 'si' o 'no' (simulado)
     voceroYo: false,         // S39 3.2: te ofreciste como vocero del grupo (simulado)
+    retoGrupo: null,         // S50: { id: 'dos' | 'constancia' | 'barrio', fase: 'votando' | 'activo' | 'cumplido' } (simulado)
     respObra: null,          // S39 2.5: «¿Te sirve un departamento en construcción?»: 'si', 'terminado' o 'igual'
     respFamilia: null,       // S39 2.5: «¿Tu familia te puede apoyar?»: 'ahorros', 'apoyo' o 'solo'
     misionesFestejo: '',     // 23-nov: las misiones que ya se festejaron completas (ids ordenados), para no repetir el festejo
@@ -94,9 +95,9 @@
   var CLAVE_ESTADO = 'primer-peldano-estado';
   var GUARDADOS = ['modo', 'sueldoPropio', 'sueldoPareja', 'arriendoActual', 'otrasCuotas', 'contrato',
     'ahorroMensual', 'tipoAhorro', 'ahorrado', 'ahorroIniciado', 'ahorroActual', 'caminoElegido', 'mesAhorro', 'racha', 'ultimoProtector', 'historialMeses', 'preguntasListas', 'rangoPrecio',
-    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo', 'familiaVista'];
+    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'retoGrupo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo', 'familiaVista'];
   var VALORES_POR_DEFECTO = { modo: 'vivir', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
-    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, grupoAvisoVisto: false, familiaVista: false,
+    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, retoGrupo: null, grupoAvisoVisto: false, familiaVista: false,
     ahorroMensual: null, tipoAhorro: 'propio', ahorrado: 0, ahorroIniciado: false, meAlcanza: false,
     ahorroActual: null, caminoElegido: null, masBaratoTipo: null, masBaratoAjuste: null,
     mesAhorro: 0, racha: 0, ultimoProtector: null, historialMeses: [], preguntasListas: false, pregunta: 1, rangoPrecio: null, filtroRango: false,
@@ -491,6 +492,7 @@
       estado.respaldoAceptado = g.respaldoAceptado === true;
       estado.votoGrupo = g.votoGrupo === 'si' || g.votoGrupo === 'no' ? g.votoGrupo : null;
       estado.voceroYo = g.voceroYo === true;
+      estado.retoGrupo = g.retoGrupo && ['dos', 'constancia', 'barrio'].indexOf(g.retoGrupo.id) !== -1 && ['votando', 'activo', 'cumplido'].indexOf(g.retoGrupo.fase) !== -1 ? { id: g.retoGrupo.id, fase: g.retoGrupo.fase } : null;
       estado.grupoAvisoVisto = g.grupoAvisoVisto === true;
       estado.familiaVista = g.familiaVista === true;
       estado.respObra = ['si', 'terminado', 'igual'].indexOf(g.respObra) !== -1 ? g.respObra : null;
@@ -902,7 +904,7 @@
           (yo ? '<strong>' + esc(yo.trabajo) + '</strong><small>' + esc(yo.hogar) + '</small><small class="presentacion-motivo">“' + esc(yo.motivo) + '”</small>' : '<strong>Tú</strong><small>Preséntate si quieres</small>') +
           '<button type="button" class="enlace" data-presentarme="' + esc(p.id) + '" aria-haspopup="dialog">' + (yo ? 'Editar' : 'Presentarme') + '</button></li>' : '') +
       '</ul>' +
-      (!miembro ? '<p class="vecinos-nota"><small>Al unirte podrás presentarte, escribir en el muro del grupo y sumarte a la visita a la obra.</small></p>' : '' +
+      (!miembro ? '<p class="vecinos-nota"><small>Al unirte podrás conversar con el grupo, presentarte y sumarte a la visita a la obra.</small></p>' : '' +
       '<p class="vecinos-nota"><small>Nadie ve tu teléfono, tu sueldo ni tus pagos.</small></p>' +
       // Visita a la obra en grupo.
       '<div class="grupo-visita">' + icono('i-calendario', 'icono-grande') + '<span><strong>Visita a la obra en grupo</strong>' +
@@ -1914,10 +1916,13 @@
               (f[4] ? '<button type="button" class="btn btn-primario btn-sm" data-mg-ir="grupo">Tu grupo</button>' : '<button type="button" class="btn btn-secundario btn-sm" data-mg-ir="' + esc(p.id) + '">Ver</button>') + '</li>';
           }).join('') + '</ul>' : '<p class="mg-sub">Sin grupos con este filtro.</p>') + '</section>';
     };
-    abrirHojaContenido('Grupos formándose', '<p class="texto-apoyo">Los edificios laten donde se está uniendo gente.</p><div id="mg-cuerpo">' + cuerpo() + '</div>', boton, function (hoja) {
+    abrirHojaContenido('Grupos formándose', '<p class="texto-apoyo">Los edificios laten donde se está uniendo gente.</p><div id="mg-cuerpo">' + cuerpo() + '</div>' +
+      '<button type="button" class="tarjeta mg-compraron" data-mg-compraron><span class="mgc-ems" aria-hidden="true">' + ['altos-recoleta', 'andes-estacion', 'mirador-independencia'].map(function (k) { var i = identidadBase(buscarProyecto(k)); return emblemaSVG(i.emblema, i.color, 34); }).join('') + '</span>' +
+        '<span class="mgc-t"><strong>Ver cómo compraron otros grupos</strong><small>Su recorrido y lo que les funcionó</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></button>', boton, function (hoja) {
       hoja.addEventListener('click', function (e) {
-        var t = e.target.closest && e.target.closest('[data-mg-comuna],[data-mg-filtro],[data-mg-ir]');
+        var t = e.target.closest && e.target.closest('[data-mg-comuna],[data-mg-filtro],[data-mg-ir],[data-mg-compraron]');
         if (!t) return;
+        if (t.hasAttribute('data-mg-compraron')) { abrirCompraronGrupos(t); return; }
         if (t.dataset.mgIr) {
           cerrarHoja(false);
           if (t.dataset.mgIr === 'grupo') { vistaCompra = 'grupo'; if (location.hash !== '#compra') location.hash = '#compra'; else mostrar(); }
@@ -2077,6 +2082,7 @@
         '<span><strong>' + titulo + '</strong><small>' + detalle + '</small></span>' + (badge ? '<span class="tg-badge" aria-label="' + badge + ' nuevos">' + badge + '</span>' : '<span></span>') +
         '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></button></li>';
     };
+    var abiertas = (voto ? 0 : 1) + (estado.retoGrupo && estado.retoGrupo.fase === 'votando' ? 1 : 0);
     var mios = estado.muro[p.id] || [];
     var ultimoMsg = mios.length ? 'Tú: ' + mios[mios.length - 1] : APODOS_GRUPO[1] + ': ' + MURO_BASE[MURO_BASE.length - 1];
     return '<section class="tarjeta tg-hero tg-con-id" aria-labelledby="tg-nombre" style="--gc:' + COLORES_GRUPO[idg.color] + '">' +
@@ -2106,10 +2112,11 @@
           '<h2 class="h5" id="tg-toca-titulo">¿Alargar el cierre hasta el 15 de febrero?</h2>' +
           '<p class="texto-apoyo"><small>Propuesta de ' + APODOS_GRUPO[1] + ', para sumar a más personas' + SEP + '2 a favor</small></p>' +
           '<div class="tg-voto-btns"><button type="button" class="btn btn-primario" data-voto-grupo="si">A favor</button><button type="button" class="btn btn-secundario" data-voto-grupo="no">En contra</button></div></section>') +
+      (propio ? '' : constanciaGrupoHtml(p, r, x)) +
       '<section class="tarjeta tg-accesos" aria-label="Más de tu grupo"><ul class="tg-filas">' +
         (propio ? '' : fila('chat', 't-azul', 'i-grupo', 'Conversación', esc(ultimoMsg).slice(0, 48) + '…', mios.length ? 0 : 2) +
-        fila('votos', 't-amarillo', 'i-ok', 'Votaciones', (voto ? '' : '1 abierta' + SEP) + '2 cerradas', 0) +
-        fila('vocero', 't-verde', 'i-persona', 'Vocero', (estado.voceroYo ? 'Te ofreciste como vocero' : APODOS_GRUPO[0] + SEP + '3 de 4 votos'), 0)) +
+        fila('votos', 't-amarillo', 'i-ok', 'Votaciones', (abiertas ? plural(abiertas, 'abierta', 'abiertas') + SEP : '') + (estado.retoGrupo && estado.retoGrupo.fase !== 'votando' ? '3' : '2') + ' cerradas', 0) +
+        fila('retos', 't-azul', 'i-grupo', 'Retos de grupo', retoDetalleFila(), 0)) +
         fila('reglas', 't-rojo', 'i-documento', 'Reglas del grupo', (p.cupos || 10) + ' personas' + SEP + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos' + SEP + 'sales gratis', 0) +
       '</ul></section>' +
       // S50 (Bárbara): los logros no son lo principal de Tu grupo; van al final, más discretos.
@@ -2157,18 +2164,173 @@
     var nv = 4; // las 4 personas que votan en este ejemplo
     var vf = Math.min(nv, 2 + (voto === 'si' ? 1 : 0)), vc = voto === 'no' ? 1 : 0, vx = Math.max(0, nv - vf - vc);
     abrirHojaContenido('Votaciones',
-      '<section class="tarjeta tg-toca"><span class="chip tg-chip-toca">' + (voto ? 'Abierta' : 'Te toca') + SEP + 'cierra en 3 días</span><h3 class="h5">¿Alargar el cierre hasta el 15 de febrero?</h3>' +
+      retoVotoHtml(p) + '<section class="tarjeta tg-toca"><span class="chip tg-chip-toca">' + (voto ? 'Abierta' : 'Te toca') + SEP + 'cierra en 3 días</span><h3 class="h5">¿Alargar el cierre hasta el 15 de febrero?</h3>' +
         '<p class="texto-apoyo"><small>Propuesta de ' + APODOS_GRUPO[1] + '. ' + (voto ? 'Votaste ' + (voto === 'si' ? 'a favor.' : 'en contra.') : 'Aún no votas.') + '</small></p>' + barraVotosHtml(vf, vc, vx) +
         '<div class="tg-voto-btns"><button type="button" class="btn ' + (voto === 'si' ? 'btn-primario' : 'btn-secundario') + '" data-voto-hoja="si">A favor</button><button type="button" class="btn ' + (voto === 'no' ? 'btn-primario' : 'btn-secundario') + '" data-voto-hoja="no">En contra</button></div></section>' +
-      '<h3 class="h5">Cerradas</h3><ul class="tg-filas tg-cerradas">' +
+      '<h3 class="h5">Cerradas</h3><ul class="tg-filas tg-cerradas">' + retoCerradoHtml() +
         '<li><span class="tg-ic t-verde" aria-hidden="true">' + icono('i-calendario') + '</span><span><strong>Visita a la obra el sábado a las 11:00</strong><small>Aprobada' + SEP + '4 de 4</small>' + segVotos(4, 4) + '</span></li>' +
         '<li><span class="tg-ic t-azul" aria-hidden="true">' + icono('i-persona') + '</span><span><strong>' + APODOS_GRUPO[0] + ' como vocera</strong><small>Aprobada' + SEP + '3 de 4</small>' + segVotos(3, 4) + '</span></li>' +
       '</ul>' +
-      '<h3 class="h5">Proponer un cambio</h3><div class="tg-rapidos">' + ['Alargar el cierre de cupos', 'Fijar una visita a la obra', 'Cambiar de vocero'].map(function (t) {
+      '<h3 class="h5">Proponer un cambio</h3><div class="tg-rapidos"><button type="button" class="chip chip-filtro tg-q" data-proponer-reto>Entrar a un reto de grupo</button>' + ['Alargar el cierre de cupos', 'Fijar una visita a la obra', 'Cambiar de vocero'].map(function (t) {
         return '<button type="button" class="chip chip-filtro tg-q" data-proponer="' + t + '">' + t + '</button>'; }).join('') + '</div>' +
       '<p class="ficha-grupo-nota">' + icono('i-info') + 'La fecha de firma y de llaves no se vota: depende de cuándo la inmobiliaria entregue el edificio.</p>', boton, function (hoja) {
         hoja.querySelectorAll('[data-voto-hoja]').forEach(function (b) { b.addEventListener('click', function () { estado.votoGrupo = b.dataset.votoHoja; guardarEstado(); mostrar(); abrirVotosGrupo(p, boton); toast('Tu voto quedó guardado.'); }); });
         hoja.querySelectorAll('[data-proponer]').forEach(function (b) { b.addEventListener('click', function () { toast('Propuesta enviada al grupo.'); }); });
+        hoja.querySelectorAll('[data-proponer-reto]').forEach(function (b) { b.addEventListener('click', function () { abrirRetosGrupo(p, boton); }); });
+        hoja.querySelectorAll('[data-reto-simular]').forEach(function (b) { b.addEventListener('click', function () {
+          if (estado.retoGrupo) estado.retoGrupo = { id: estado.retoGrupo.id, fase: 'activo' };
+          guardarEstado(); mostrar(); abrirVotosGrupo(p, boton); toast('El grupo aprobó el reto (3 de 4 votos).');
+        }); });
+      });
+  }
+  // ===== S50 (Bárbara, 28-nov): constancia del grupo, retos de grupo y «Así compraron otros grupos» =====
+  // Los beneficios de los retos son un EJEMPLO del prototipo: Bci todavía no los ofrece y hay que validarlos con el banco.
+  var RETOS_GRUPO = {
+    dos: { nombre: 'De a dos', titulo: 'Reto de a dos', ic: 'i-grupo', meses: 3, lograr: '3 meses con todas las cuotas al día', apoyo: 'Los dos grupos, cada uno con su cuota',
+      gana: 'Gastos del crédito con 50' + NBSP + '% de descuento', chip: 'Gastos del crédito −50' + NBSP + '%', ganaApoyo: 'Se aplica al firmar tu crédito en Bci' },
+    constancia: { nombre: 'Constancia', titulo: 'Reto de constancia', ic: 'i-escalera', meses: 6, lograr: '6 meses con todas las cuotas al día', apoyo: 'Solo tu grupo, cada uno con su cuota',
+      gana: 'Respuesta más rápida a tu preaprobación', chip: 'Preaprobación más rápida', ganaApoyo: 'Bci responde antes cuando pides tu crédito' },
+    barrio: { nombre: 'Del barrio', titulo: 'Reto del barrio', ic: 'i-casa', meses: 3, lograr: '3 meses con los 3 grupos al día', apoyo: 'Tu grupo y 2 grupos de tu comuna',
+      gana: 'Tasación cubierta', chip: 'Tasación cubierta', ganaApoyo: 'Bci cubre la tasación de tu departamento' }
+  };
+  // Con quién se juega: «De a dos» con el grupo más cercano (misma comuna primero); «Del barrio» con dos; «Constancia» solo.
+  function gruposDelReto(p, id) {
+    var otros = PROYECTOS.filter(function (q) { return q.tipo === 'conjunto' && q.id !== p.id; });
+    otros.sort(function (a, b) { return (b.comuna === p.comuna ? 1 : 0) - (a.comuna === p.comuna ? 1 : 0); });
+    return id === 'dos' ? [p].concat(otros.slice(0, 1)) : id === 'barrio' ? [p].concat(otros.slice(0, 2)) : [p];
+  }
+  function retoQuien(p, id) {
+    var gs = gruposDelReto(p, id);
+    return id === 'dos' ? 'Tu grupo y ' + esc(identidadBase(gs[1]).nombre) : id === 'barrio' ? 'Tu grupo y 2 más de ' + esc(p.comuna) : 'Solo tu grupo' + SEP + '6 meses al día';
+  }
+  function fotoFondo(q) { var f = fotoEdificio(q); return f ? ' style="background-image:url(\'' + f + '\')"' : ''; }
+  function fotosRetoHtml(p, id) {
+    var gs = gruposDelReto(p, id);
+    return '<div class="rg-fotos">' + gs.map(function (q, i) {
+      var idq = i === 0 ? identidadMia(p) : identidadBase(q);
+      return '<span class="rg-foto"' + fotoFondo(q) + '>' + emblemaSVG(idq.emblema, idq.color, 28) + '<b>' + (i === 0 ? 'Tu grupo' : esc(idq.nombre)) + '</b></span>';
+    }).join('<span class="rg-mas" aria-hidden="true">+</span>') + '</div>';
+  }
+  function retoDetalleFila() {
+    var r = estado.retoGrupo;
+    if (!r) return 'Elige uno y propónselo al grupo';
+    return RETOS_GRUPO[r.id].nombre + SEP + (r.fase === 'votando' ? 'en votación' : r.fase === 'activo' ? 'en marcha' : 'cumplido');
+  }
+  // En Votaciones, el reto propuesto se vota como cualquier otro cambio.
+  function retoVotoHtml(p) {
+    var r = estado.retoGrupo;
+    if (!r || r.fase !== 'votando') return '';
+    var gs = gruposDelReto(p, r.id), d = RETOS_GRUPO[r.id];
+    return '<section class="tarjeta tg-toca"><span class="chip tg-chip-toca">Abierta' + SEP + 'cierra en 3 días</span>' +
+      '<h3 class="h5">¿Entramos al reto ' + (r.id === 'dos' ? 'de a dos con ' + esc(identidadBase(gs[1]).nombre) : esc(d.nombre)) + '?</h3>' +
+      '<p class="texto-apoyo"><small>Propuesta tuya. Si el grupo dice que sí, empieza el reto.</small></p>' + barraVotosHtml(1, 0, 3) +
+      '<button type="button" class="enlace" data-reto-simular="aprobar">Simular que el grupo vota a favor</button></section>';
+  }
+  function retoCerradoHtml() {
+    var r = estado.retoGrupo;
+    if (!r || r.fase === 'votando') return '';
+    return '<li><span class="tg-ic t-azul" aria-hidden="true">' + icono('i-grupo') + '</span><span><strong>Entrar al reto ' + esc(RETOS_GRUPO[r.id].nombre) + '</strong><small>Aprobada' + SEP + '3 de 4</small>' + segVotos(3, 4) + '</span></li>';
+  }
+  // «Mira cómo ahorra tu grupo»: quién pagó cada mes, sin montos. Datos de ejemplo.
+  function constanciaGrupoHtml(p, r, x) {
+    var hoy = Number(hoyDemo().split('-')[1]), mes = MESES[hoy - 1], i, k;
+    var cab = '<tr><td></td>';
+    for (k = 5; k >= 0; k--) { var m = MESES[(hoy - 1 - k + 12) % 12]; cab += '<th scope="col"' + (k === 0 ? ' class="cg-ahora"' : '') + '>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</th>'; }
+    cab += '</tr>';
+    var filas = '';
+    for (i = 0; i < r.cuposTomados; i++) {
+      var yo = i === 0, a = AVATARES_REGALO[(x.semilla + i - 1 + AVATARES_REGALO.length) % AVATARES_REGALO.length], nombre = yo ? 'Tú' : APODOS_GRUPO[i % APODOS_GRUPO.length];
+      filas += '<tr><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (yo ? '' : ' style="--fondo:' + a.fondo + '"') + '>' + avatarSVG(yo ? estado.avatar : a.av, 26) + '</span>' + nombre + '</th>';
+      for (k = 0; k < 6; k++) {
+        var ok = k < 5 || i < x.pagaron;
+        filas += '<td' + (k === 5 ? ' class="cg-ahora"' : '') + '>' + (ok ? '<span class="cg-ok" role="img" aria-label="Pagó">' + icono('i-check') + '</span>' : '<span class="cg-falta" role="img" aria-label="Aún no paga"></span>') + '</td>';
+      }
+      filas += '</tr>';
+    }
+    return '<details class="tarjeta gp-sec gp-det cg"><summary><span class="cg-tit">Mira cómo ahorra tu grupo<small>' + x.pagaron + ' de ' + r.cuposTomados + ' pagaron ' + mes + '</small></span>' +
+      '<svg class="plegable-flecha" aria-hidden="true"><use href="#i-flecha"/></svg></summary>' +
+      '<div class="cg-cuerpo"><table class="cg-tabla"><caption class="oculto-visual">Quién pagó cada mes</caption>' + cab + filas + '</table>' +
+      '<p class="cg-nota">Ves quién pagó, no cuánto. Datos de ejemplo del prototipo.</p></div></details>';
+  }
+  function abrirRetosGrupo(p, boton, ver) {
+    var st = estado.retoGrupo, id = st ? st.id : ver, d = id ? RETOS_GRUPO[id] : null;
+    var nota = '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo, por validar con Bci.</p>';
+    var dato = function (ic, etq, valor, apoyo, cls) {
+      return '<div class="rg-dato' + (cls ? ' ' + cls : '') + '"><span class="rg-dic" aria-hidden="true">' + icono(ic) + '</span><span><small class="rg-etq">' + etq + '</small><strong>' + valor + '</strong><small>' + apoyo + '</small></span></div>';
+    };
+    var titulo, cuerpo, elegido = 'dos';
+    if (!id) {
+      titulo = 'Retos de grupo';
+      cuerpo = '<p class="texto-apoyo">Elige un reto y propónselo a tu grupo.</p><div class="rg-lista" role="radiogroup" aria-label="Retos de grupo">' +
+        Object.keys(RETOS_GRUPO).map(function (k, i) {
+          var q = RETOS_GRUPO[k];
+          return '<button type="button" class="rg-reto' + (i === 0 ? ' sel' : '') + '" role="radio" aria-checked="' + (i === 0) + '" data-reto="' + k + '"><span class="rg-dic" aria-hidden="true">' + icono(q.ic) + '</span>' +
+            '<span class="rg-tx"><strong>' + q.nombre + '</strong><small>' + retoQuien(p, k) + '</small><span class="rg-gana">' + q.chip + '</span></span><span class="rg-radio" aria-hidden="true"></span></button>';
+        }).join('') + '</div><button type="button" class="btn btn-primario btn-bloque" id="rg-ver">Ver el reto</button>' + nota;
+    } else if (!st || st.fase === 'votando') {
+      titulo = d.titulo;
+      cuerpo = '<section class="tarjeta rg-card">' + fotosRetoHtml(p, id) +
+          dato('i-calendario', 'Qué hay que lograr', d.lograr, d.apoyo) + dato('i-banco', 'Qué ganan', d.gana, d.ganaApoyo, 'rg-gana-fila') + '</section>' +
+        '<section class="tarjeta rg-card"><h3 class="h5">Cómo funciona</h3><ol class="rg-pasos">' +
+          '<li><span class="rg-n" aria-hidden="true">1</span><span><strong>Tu grupo vota</strong><small>Entran si la mayoría dice que sí</small></span></li>' +
+          '<li><span class="rg-n" aria-hidden="true">2</span><span><strong>Cada uno paga su cuota</strong><small>Se ve quién va al día, no cuánto</small></span></li>' +
+          '<li><span class="rg-n" aria-hidden="true">3</span><span><strong>Si cumplen, ganan</strong><small>Es en equipo: nadie queda último</small></span></li></ol></section>' +
+        (st ? '<button type="button" class="btn btn-primario btn-bloque" id="rg-votos">Ir a Votaciones</button><p class="cg-nota rg-nota">Tu grupo está votando este reto.</p>'
+            : '<button type="button" class="btn btn-primario btn-bloque" id="rg-proponer">Proponer al grupo</button><p class="cg-nota rg-nota"><button type="button" class="enlace" id="rg-otros">Ver otros retos</button></p>') + nota;
+    } else if (st.fase === 'activo') {
+      var tot = 0, pag = 0;
+      gruposDelReto(p, id).forEach(function (q, i) { var rq = resumen(q); tot += rq.cuposTomados; pag += i === 0 ? datosAnillo(p).x.pagaron : datosGrupo(q).pagaron; });
+      titulo = d.titulo;
+      cuerpo = '<section class="tarjeta rg-card">' + fotosRetoHtml(p, id) + '<p class="rg-mes"><span class="chip">Mes 1 de ' + d.meses + '</span></p>' +
+          '<p class="rg-num"><strong>' + pag + ' de ' + tot + '</strong><span>al día este mes</span></p>' +
+          '<div class="rg-barra" role="img" aria-label="' + pag + ' de ' + tot + ' personas al día"><span style="width:' + Math.round(pag / Math.max(1, tot) * 100) + '%"></span></div></section>' +
+        '<section class="tarjeta rg-card rg-premio">' + dato('i-candado', 'Al cumplir ' + d.meses + ' meses', d.gana, d.ganaApoyo, 'rg-gana-fila') + '</section>' +
+        '<button type="button" class="btn btn-primario btn-bloque" id="rg-animo">Mandar ánimo</button>' +
+        '<p class="cg-nota rg-nota"><button type="button" class="enlace" id="rg-cumplir">Simular que cumplen el reto</button></p>' + nota;
+    } else {
+      titulo = d.titulo;
+      cuerpo = '<section class="tarjeta rg-card rg-cumplido"><span class="rg-check" aria-hidden="true">' + icono('i-check') + '</span><h3 class="h4">¡Reto cumplido!</h3><p class="texto-apoyo">Tu grupo pagó ' + d.meses + ' meses al día.</p></section>' +
+        '<section class="tarjeta rg-card rg-premio"><span class="chip">Tu beneficio</span>' + dato('i-banco', '', d.gana, d.ganaApoyo, 'rg-gana-fila') + '</section>' +
+        '<button type="button" class="btn btn-primario btn-bloque" id="rg-beneficio">Ver mi beneficio</button>' +
+        '<p class="cg-nota rg-nota"><button type="button" class="enlace" id="rg-otro">Elegir otro reto</button></p>' + nota;
+    }
+    abrirHojaContenido(titulo, cuerpo, boton, function (hoja) {
+      var q = function (s) { return hoja.querySelector(s); };
+      hoja.querySelectorAll('[data-reto]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          elegido = b.dataset.reto;
+          hoja.querySelectorAll('[data-reto]').forEach(function (o) { var on = o === b; o.classList.toggle('sel', on); o.setAttribute('aria-checked', on ? 'true' : 'false'); });
+        });
+      });
+      if (q('#rg-ver')) q('#rg-ver').addEventListener('click', function () { abrirRetosGrupo(p, boton, elegido); });
+      if (q('#rg-otros')) q('#rg-otros').addEventListener('click', function () { abrirRetosGrupo(p, boton); });
+      if (q('#rg-proponer')) q('#rg-proponer').addEventListener('click', function () {
+        estado.retoGrupo = { id: id, fase: 'votando' }; guardarEstado(); mostrar(); abrirVotosGrupo(p, boton); toast('Propuesta enviada al grupo.');
+      });
+      if (q('#rg-votos')) q('#rg-votos').addEventListener('click', function () { abrirVotosGrupo(p, boton); });
+      if (q('#rg-animo')) q('#rg-animo').addEventListener('click', function () { toast('Mandaste ánimo. Les llega como grupo, sin nombres ni montos.'); });
+      if (q('#rg-cumplir')) q('#rg-cumplir').addEventListener('click', function () { estado.retoGrupo = { id: id, fase: 'cumplido' }; guardarEstado(); mostrar(); abrirRetosGrupo(p, boton); });
+      if (q('#rg-beneficio')) q('#rg-beneficio').addEventListener('click', function () { cerrarHoja(false); toast('Tu beneficio se aplicará al firmar tu crédito en Bci (ejemplo del prototipo).'); });
+      if (q('#rg-otro')) q('#rg-otro').addEventListener('click', function () { estado.retoGrupo = null; guardarEstado(); mostrar(); abrirRetosGrupo(p, boton); });
+    });
+  }
+  // «Así compraron otros grupos»: grupos que ya firmaron, su recorrido y lo que les funcionó. Ejemplo del prototipo.
+  function abrirCompraronGrupos(boton) {
+    var g = buscarProyecto('altos-recoleta'), id = identidadBase(g);
+    var paso = function (n, t, f) { return '<li><span class="cc-n" aria-hidden="true">' + n + '</span><span><strong>' + t + '</strong><small>' + f + '</small></span></li>'; };
+    var tip = function (ic, t) { return '<li><span aria-hidden="true">' + icono(ic) + '</span>' + t + '</li>'; };
+    var otros = [['andes-estacion', 'Preaprobados'], ['cumbres-quinta', 'Cerró el grupo'], ['mirador-independencia', 'Se completó']].map(function (o) {
+      var q = buscarProyecto(o[0]), iq = identidadBase(q);
+      return '<li><span class="cc-mini"' + fotoFondo(q) + '>' + emblemaSVG(iq.emblema, iq.color, 26) + '</span><strong>' + esc(iq.nombre) + '</strong><small>' + o[1] + '</small></li>';
+    }).join('');
+    abrirHojaContenido('Así compraron otros grupos',
+      '<section class="cc-hero"' + fotoFondo(g) + '><div class="cc-hero-t">' + emblemaSVG(id.emblema, id.color, 46) + '<span><strong>' + esc(id.nombre) + '</strong><small>Ya firmaron su promesa' + SEP + 'llaves en marzo 2027</small></span></div></section>' +
+      '<section class="tarjeta"><h3 class="h5">Cómo compraron</h3><ol class="cc-pasos">' + paso(1, 'Se juntaron 8', 'agosto') + paso(2, 'Cerró el grupo con 5' + NBSP + '% menos', 'octubre') + paso(3, 'Preaprobados en Bci', 'noviembre') + paso(4, 'Firmaron la promesa', 'esta semana') + '</ol></section>' +
+      '<section class="tarjeta"><h3 class="h5">Lo que les funcionó</h3><ul class="cc-tips">' + tip('i-calendario', 'Pagar todos el día 1') + tip('i-campana', 'Un vocero que avisa a tiempo') + tip('i-casa', 'Visitar la obra juntos') + '</ul>' +
+        '<button type="button" class="btn btn-primario btn-bloque" id="cc-aplaudir">Aplaudir a ' + esc(id.nombre) + '</button></section>' +
+      '<section class="tarjeta"><h3 class="h5">Otros grupos que van comprando</h3><ul class="cc-otros">' + otros + '</ul></section>' +
+      '<p class="cg-nota rg-nota">Datos de ejemplo del prototipo.</p>', boton, function (hoja) {
+        hoja.querySelector('#cc-aplaudir').addEventListener('click', function () { toast('Le mandaste un aplauso a «' + id.nombre + '».'); });
       });
   }
   function abrirVoceroGrupo(p, boton) {
@@ -2209,6 +2371,7 @@
         if (k === 'chat') abrirChatGrupo(p, b);
         else if (k === 'votos') abrirVotosGrupo(p, b);
         else if (k === 'vocero') abrirVoceroGrupo(p, b);
+        else if (k === 'retos') abrirRetosGrupo(p, b);
         else abrirHojaContenido('Reglas del grupo', fichaGrupoHtml(p), b);
       });
     });
@@ -11991,7 +12154,8 @@
       case 'dueno': return r('caminos', 'compra', function () { renderMesDueno(p[2]); });
       case 'elegir': return r('caminos', 'deptos', function () { location.replace(rutaElegir()); });
       // #compra/proyecto/<departamento>/<camino>: un departamento mirado desde un camino; vive en Departamentos.
-      case 'proyecto': return r('proyecto', 'deptos', function () { renderDetalle(p[2], 'camino', CAMINOS[p[3]] ? p[3] : null); });
+      // S50: el detalle de tu futura propiedad (desde Tu compra) deja marcada Tu compra, no Explorar.
+      case 'proyecto': return r('proyecto', (estado.compra && estado.compra.proyectoId === p[2] && !p[3]) ? 'compra' : 'deptos', function () { renderDetalle(p[2], 'camino', CAMINOS[p[3]] ? p[3] : null); });
       case 'avisos': return r('avisos', 'compra', renderAvisos);
       case 'postular': case 'pie': case 'firmar': case 'mi-departamento':
         return r('mis-proyectos', 'compra', function () { renderPaso(p[1], p[2]); });

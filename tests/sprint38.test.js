@@ -188,10 +188,11 @@ test('S39 3.2: Tu grupo con foto, cifras, «Te toca», conversación, votaciones
   assert.match(app, /data-vista-compra="/);
   // S49 M10 (Bárbara): la foto se reemplazó por el anillo de personas alrededor del edificio.
   assert.match(app, /function grupoAnilloHtml\(p, r, x(, op)?\)/);
-  ['chat', 'votos', 'vocero', 'reglas'].forEach((k) => assert.match(app, new RegExp("fila\\('" + k + "'")));
+  // S50: la fila «Vocero» se quitó (el vocero se cambia desde Votaciones); entra «Retos de grupo».
+  ['chat', 'votos', 'retos', 'reglas'].forEach((k) => assert.match(app, new RegExp("fila\\('" + k + "'")));
   assert.match(app, /La fecha de firma y de llaves no se vota/);
   assert.match(app, /No compartas tu RUT, tu dirección ni datos de tu cuenta/);
-  assert.match(app, /'votoGrupo', 'voceroYo'(, 'grupoAvisoVisto')?(, 'arriendoDeptos')?(, 'miGrupo')?(, 'familiaVista')?(, 'sonidosApagados')?\]/);
+  assert.match(app, /'votoGrupo', 'voceroYo'(, 'retoGrupo')?(, 'grupoAvisoVisto')?(, 'arriendoDeptos')?(, 'miGrupo')?(, 'familiaVista')?(, 'sonidosApagados')?\]/);
   assert.match(app, /enGrupoCompra\(\) \? '' : tuEdificioHtml\(s\)/);
   assert.match(app, /data-ir-grupo/);
 });
