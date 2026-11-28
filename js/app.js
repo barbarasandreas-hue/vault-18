@@ -3008,24 +3008,11 @@
         ? '<section class="tarjeta protagonista todavia-no" aria-labelledby="titulo-plazo"><p class="estado-semaforo">' + icono('i-pronto') + 'Todavía no</p>' +
             '<h2 class="h3" id="titulo-plazo">' + razon + ' ' + ayuda('tu-limite') + '</h2>' + salidaPrincipalHtml() + '</section>'
         : rc
-        ? '<section class="noche mi-compra-fecha" aria-labelledby="titulo-plazo">' +
-            '<span class="noche-luna" aria-hidden="true"></span>' +
-            '<p class="noche-etiqueta" id="titulo-plazo">Recibes tus llaves</p>' +
-            '<strong class="numero noche-plazo noche-plazo-rango" id="numero-plazo">' + (rc.desde === rc.hasta ? 'En <span class="sin-corte">' + mesCorto(rc.desde) + '</span>' : 'Desde <span class="sin-corte">' + mesCorto(rc.desde) + '</span>') + '</strong>' +
-            '<span class="noche-aprox" id="plazo-aprox">según el camino que elijas</span>' +
-          '</section>'
-        : '<section class="noche mi-compra-fecha" aria-labelledby="titulo-plazo">' +
-            '<span class="noche-luna" aria-hidden="true"></span>' +
-            '<p class="noche-etiqueta" id="titulo-plazo">' + etiqueta(h.hasta.meses) + '</p>' +
-            '<strong class="numero noche-plazo' + claseLargo(mesesRango(h.desde.meses, h.hasta.meses)) + '" id="numero-plazo" aria-live="polite">' + mesesRango(h.desde.meses, h.hasta.meses) + '</strong>' +
-            '<span class="noche-aprox" id="plazo-aprox">' + aproxRango(h.desde.meses, h.hasta.meses) + '</span>' +
-            '<span class="oculto-visual" id="llaves-fecha">' + (trad ? '' : textoLlavesRango(x)) + '</span>' +
-            // S29 (13-nov, Bárbara): sin el chip "Te frena".
-            // S29 (opción B, 13-nov): el edificio grande, a todo el ancho, y el botón debajo de la obra.
-            // S32-B3: la obra vive en Tu pie (D7). Aquí, comparar caminos.
-            // S34: sin camino, «Ahora» ya dice «Comparar caminos»: no se repite arriba.
-            // 20-nov: con camino elegido ya no se muestra «Comparar caminos» aquí (sigue en Departamentos y en la ficha).
-          '</section>') +
+        ? heroMonosHtml('Tu llegada', (rc.desde === rc.hasta ? 'En ' : 'Desde ') + mesCorto(rc.desde),
+            '<strong>¡Hola!</strong> Podrías recibir tus llaves <strong>' + (rc.desde === rc.hasta ? 'en ' : 'desde ') + mesCorto(rc.desde) + '</strong>, según el camino que elijas.', '')
+        : heroMonosHtml(CAMINOS[estado.caminoElegido] ? CAMINOS[estado.caminoElegido].corto : 'Tu camino', mesesRango(h.desde.meses, h.hasta.meses),
+            '<strong>¡Buen camino!</strong> Con tu pie llegas en <strong>' + mesesRango(h.desde.meses, h.hasta.meses) + '</strong>, ' + aproxRango(h.desde.meses, h.hasta.meses) + '.', '') +
+          '<span class="oculto-visual" id="llaves-fecha">' + (trad ? '' : textoLlavesRango(x)) + '</span>') +
       // S32-B3: el deslizador pasa a Tu pie y al comparador (D9); «¿Te parece mucho tiempo?» lo reemplaza «Ahora» (D8).
       animosInicio() +
       bloqueRecorrido();
@@ -3438,10 +3425,20 @@
       '</ul>' +
       '<p class="ficha-grupo-nota">' + icono('i-escudo') + 'Cada uno con su cuenta y su crédito en Bci. No hay fondo común. Si no se llega al mínimo, nadie queda amarrado.</p></section>';
   }
+  // S50 (Bárbara): la tarjeta de arriba de Tu compra la dicen los monos de Bci (opción D). Misma estructura en los tres momentos.
+  function heroMonosHtml(chip, pastilla, burbuja, abajo) {
+    return '<section class="hero-monos" aria-labelledby="titulo-plazo">' +
+      '<div class="hm-cielo"><div class="hm-fila"><span class="hm-chip">' + icono('i-casa') + esc(chip) + '</span><span class="hm-pastilla">' + pastilla + '</span></div>' +
+      '<div class="hm-escena"><img class="hm-monos" src="fotos/monos-bci.webp" alt="" width="710" height="435" loading="lazy" decoding="async">' +
+      '<p class="hm-burbuja" id="titulo-plazo">' + burbuja + '</p></div></div>' + (abajo ? '<div class="hm-abajo">' + abajo + '</div>' : '') + '</section>';
+  }
+  function pasosHechosTexto() { var h = hitoActual(fotoPasos()); return 'Ya hiciste ' + listosDe(h) + ' de ' + h.total + ' pasos.'; }
   function cuandoLlegasCompra(p, sinObra) {
     var edif = sinObra && p ? '<p class="noche-nombre">' + icono('i-casa') + '<span>' + esc(p.nombre) + '</span></p>' : '';
     if (estado.modo === 'vivir' && p.tipo === 'conjunto' && !compraSinGrupo(p) && mesesParaEntrega(p) > 0) {
       var g = planGrupo(p);
+      if (sinObra) return heroMonosHtml(p.nombre, textoMeses(g.meses), '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Tus llaves: <strong>' + g.fecha + '</strong>.',
+        faltaPieHtml(g.falta, metaCompra(p), g.falta === 0 ? '' : g.alcanza ? 'Vas bien para la firma' : g.posible ? 'Junta ' + formatoRedondeado(g.cuota) + '/mes' : 'No alcanzas con este edificio'));
       return '<section class="noche sin-slider' + (sinObra ? ' mi-compra-fecha' : '') + '" aria-labelledby="titulo-cuando">' +
         '<span class="noche-luna" aria-hidden="true"></span>' + edif +
         '<p class="noche-etiqueta" id="titulo-cuando">Firman todos en</p>' +
@@ -3456,6 +3453,9 @@
     var meta = metaCompra(p);
     var pl = plazoTuPie(p, meta);
     var mesesPie = mesesParaMeta(Math.max(0, meta - ahorradoTuPie(meta)), estado.ahorroMensual) || 0;
+    if (sinObra) return heroMonosHtml(p.nombre, mesesPie === 0 ? '¡Pie listo!' : mesesRango(mesesPie, mesesPie),
+      '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Recibes tus llaves aprox. en <strong>' + fechaLlaves(pl.meses + MESES_SI_A_LLAVES, hoyDemo()) + '</strong>.',
+      faltaPieHtml(Math.max(0, meta - ahorradoTuPie(meta)), meta, mesesPie > 0 && estado.ahorroMensual > 0 ? 'Juntas ' + formatoRedondeado(estado.ahorroMensual) + '/mes' : ''));
     // Comentario 9-nov: como el canvas: tus llaves en el azul y tu pie adentro, arriba.
     return '<section class="noche sin-slider' + (sinObra ? ' mi-compra-fecha' : '') + '" aria-labelledby="titulo-cuando">' +
       '<span class="noche-luna" aria-hidden="true"></span>' + edif +
@@ -6159,7 +6159,7 @@
     $('panel-compra').innerHTML =
       '<section aria-labelledby="titulo-espera">' + cejaPreaprobacion() + partesPostula('Resultado') +
         '<div class="tarjeta espera-bci">' +
-          '<span class="espera-reloj" aria-hidden="true">' + icono('i-pronto') + '</span>' +
+          '<img class="espera-monos" src="fotos/monos-bci.webp" alt="" width="710" height="435" decoding="async">' +
           '<h2 class="h3" id="titulo-espera">Estamos revisando tu solicitud</h2>' +
           '<p class="texto-apoyo">Responde en <strong>' + DIAS_RESPUESTA_BCI + '</strong>. Te avisamos cuando esté lista.</p>' +
           '<ol class="espera-linea"><li class="hecho">Enviaste tus datos y documentos</li><li class="actual">Revisamos tu sueldo y tus deudas</li><li>Te llega la respuesta</li></ol>' +
