@@ -5951,3 +5951,17 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .gp-nota { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--text-secondary, #4A5A60); }
 .gp-nota svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
 .gp-hero .btn { margin-top: 14px; }
+
+.gp-sec { margin-top: 16px; padding: 18px 16px; }
+.gp-sec h3 { margin: 0 0 14px; }
+.gp-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gp-pasos li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.gp-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--blue-normal, #2772CC); color: #fff; font-weight: 800; font-size: 15px; line-height: 1; margin-bottom: 4px; }
+.gp-pasos strong { font-size: 14px; line-height: 1.2; color: var(--blue-dark, #1D5699); }
+.gp-pasos small { font-size: 13px; line-height: 1.3; color: var(--text-secondary, #4A5A60); }
+.gp-reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.gp-reglas li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.gp-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--green-20, #D4E7D5); color: var(--green-dark, #1E6B20); }
+.gp-ic svg { width: 20px; height: 20px; }
+.gp-reglas strong { display: block; font-size: 15px; }
+.gp-reglas small { display: block; font-size: 14px; color: var(--text-secondary, #4A5A60); margin-top: 1px; }
