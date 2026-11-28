@@ -2412,7 +2412,7 @@
     try { sem = datosAnillo(pp).x.semilla || 0; } catch (e) {}
     var av = AVATARES_REGALO[(sem + 4 - 1 + AVATARES_REGALO.length * 2) % AVATARES_REGALO.length];
     var fila = function (nombre, avatar, fondo, pagos, seguidos) {
-      var f = '<tr><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (fondo ? ' style="--fondo:' + fondo + '"' : '') + '>' + avatarSVG(avatar, 26) + '</span>' + nombre + '<small class="aa-seg">' + seguidos + ' seguidos</small></th>';
+      var f = '<tr class="' + (nombre === 'Tú' ? 'aa-yo' : 'aa-ella') + '"><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (fondo ? ' style="--fondo:' + fondo + '"' : '') + '>' + avatarSVG(avatar, 26) + '</span>' + '<span class="aa-n">' + nombre + '</span></th>';
       for (k = 0; k < 6; k++) f += '<td' + (k === 5 ? ' class="cg-ahora"' : '') + '>' + (k < pagos ? '<span class="cg-ok" role="img" aria-label="Pagó">' + icono('i-check') + '</span>' : '<span class="cg-falta" role="img" aria-label="Aún no paga"></span>') + '</td>';
       return f + '</tr>';
     };

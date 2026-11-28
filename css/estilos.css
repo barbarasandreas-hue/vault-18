@@ -6128,3 +6128,22 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .aa-slot { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed var(--blue-normal); display: grid; place-items: center; }
 .aa-slot .icono { width: 24px; height: 24px; color: var(--blue-normal); margin: 0; }
 #aa-reto:disabled { background: #E3F2E4; color: var(--green-dark); border-color: transparent; opacity: 1; }
+
+/* S50 · constancia más grande y con color */
+.aa-tabla { border-collapse: separate; border-spacing: 0 8px; margin-top: 4px; }
+.aa-tabla tr:first-child th, .aa-tabla tr:first-child td { font-size: 13px; font-weight: 800; color: var(--gray-semidark); }
+.aa-tabla tr:first-child .cg-ahora { color: var(--blue-dark); }
+.aa-tabla .cg-nombre { width: 88px; padding: 8px 0 8px 10px; font-size: 13px; line-height: 1.15; }
+.aa-tabla .cg-nombre .cg-av { display: block; width: 34px; height: 34px; margin: 0 0 3px; }
+.aa-tabla .cg-nombre .cg-av svg { width: 34px; height: 34px; }
+.aa-tabla .aa-n { display: block; }
+.aa-yo th, .aa-yo td { background: #DCE9FA; }
+.aa-ella th, .aa-ella td { background: #DDF0DE; }
+.aa-yo th, .aa-ella th { border-radius: 16px 0 0 16px; }
+.aa-yo td:last-child, .aa-ella td:last-child { border-radius: 0 16px 16px 0; }
+.aa-tabla td { padding: 8px 0; }
+.aa-tabla .cg-ok, .aa-tabla .cg-falta { width: 30px; height: 30px; }
+.aa-tabla .cg-ok svg { width: 30px; height: 30px; }
+.aa-tabla .cg-falta { display: inline-block; border: 2px dashed #7C8DA0; border-radius: 50%; background: #fff; }
+.aa-yo td.cg-ahora { background: #C4D9F5; }
+.aa-ella td.cg-ahora { background: #C5E6C7; }
