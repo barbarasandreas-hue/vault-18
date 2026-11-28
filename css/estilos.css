@@ -6167,3 +6167,22 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .aa-motivos .chip { font-size: 12px; padding: 2px 8px; }
 .aa-motivos .chip { font-size: 11.5px; padding: 1px 8px; line-height: 1.4; }
 .aa-lista li { align-items: center; }
+
+/* S50 · hoja de salida: tu fecha, lo que dejas, lo que queda con tu grupo */
+.sg-fechas { display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center; gap: 4px; margin: 6px 0 4px; }
+.sg-f { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--green-20); }
+.sg-f2 { background: var(--gray-semilight); }
+.sg-f small { font-size: 12.5px; color: var(--gray-semidark); font-weight: 700; }
+.sg-f strong { font-size: 17px; line-height: 1.15; }
+.sg-flecha svg { width: 22px; height: 22px; margin: 0; transform: rotate(-90deg); color: var(--gray-semidark); }
+.sg-caras { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.sg-cara, .sg-cara svg { width: 38px !important; height: 38px !important; }
+.sg-mas { font-weight: 800; color: var(--gray-semidark); }
+.sg-nota { margin: 2px 0 0; font-size: 14px; color: var(--gray-semidark); }
+
+/* S50 · «Estás mirando para»: los mismos colores de Caminos (amarillo con texto oscuro) */
+.dc-tarjeta.dc-claro { color: #2B2200; box-shadow: 0 6px 16px rgba(130,100,0,.28); }
+.dc-tarjeta.dc-claro .dc-dibujo { color: #2B2200; opacity: .14; }
+.dc-tarjeta.dc-claro .dc-datos span { background: rgba(43,34,0,.12); }
+.dc-tarjeta.dc-claro .dc-comparar { border-color: rgba(43,34,0,.55); color: #2B2200; }
+.dc-tarjeta[style*="#A5171F"] { box-shadow: 0 6px 16px rgba(165,23,31,.28); }

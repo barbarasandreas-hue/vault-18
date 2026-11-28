@@ -3353,7 +3353,7 @@
   var AYUDAS_CAMINO = {
     'individual-vivir': ['ds1', 'ds19', 'iva', 'regalo'],
     'familiar-vivir': ['ds1', 'ds19', 'iva', 'regalo'],
-    'grupo-vivir': ['ds1', 'ds19', 'regalo'],
+    'grupo-vivir': ['ds1', 'ds19', 'iva', 'regalo'],
     'usados': ['ds1', 'regalo'] // 23-nov: sin IVA ni DS19 (son para departamentos nuevos)
   };
   function mesesQueAcerca(pieza) {
@@ -7349,18 +7349,28 @@
     try { g = planGrupo(p); } catch (e) { g = null; }
     var quedan = Math.max(0, (r.cuposTomados || 1) - 1);
     var pct = Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '%';
+    var rg = estado.retoGrupo, dr = rg ? RETOS_GRUPO[rg.id] : null, solo = '';
+    try { var pl = plazoDepartamento(p, undefined, true); solo = fechaLlaves(pl.meses + MESES_SI_A_LLAVES, hoyDemo()); } catch (e) { solo = ''; }
+    var sem = 0; try { sem = datosAnillo(p).x.semilla || 0; } catch (e) {}
+    var caras = '', n = 0;
+    for (var k = 1; k <= quedan && n < 5; k++, n++) { var av = AVATARES_REGALO[(sem + k - 1 + AVATARES_REGALO.length * 2) % AVATARES_REGALO.length]; caras += '<span class="tg-av cg-av sg-cara" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 34) + '</span>'; }
+    if (quedan > 5) caras += '<span class="sg-mas">+' + (quedan - 5) + '</span>';
+    var lineaReto = !dr ? '' : rg.fase === 'cumplido'
+      ? '<li>' + icono('i-regalo') + '<span>El beneficio que ganaste con el reto <strong>' + esc(dr.nombre) + '</strong>: ' + dr.gana + '. Se queda con el grupo.</span></li>'
+      : '<li>' + icono('i-regalo') + '<span>Tu reto <strong>' + esc(dr.nombre) + '</strong> va en marcha: dejas de ganar ' + dr.gana + '.</span></li>';
     var html = '<div class="salir-grupo">' +
-      '<h3 class="h6">Lo que pierdes tú</h3><ul class="salir-lista pierdes">' +
+      '<h3 class="h6">Tu fecha</h3><div class="sg-fechas"><div class="sg-f"><small>Con tu grupo</small><strong>' + (g && g.fecha ? g.fecha : 'Con todos') + '</strong></div>' +
+        '<span class="sg-flecha" aria-hidden="true">' + icono('i-flecha') + '</span>' +
+        '<div class="sg-f sg-f2"><small>Comprando sola</small><strong>' + (solo || 'Más tarde') + '</strong><small>sin el descuento</small></div></div>' +
+      '<h3 class="h6">Lo que dejas de tener</h3><ul class="salir-lista pierdes">' +
         '<li>' + icono('i-alcancia') + '<span>El descuento del grupo: <strong>' + (r.ahorro > 0 ? formatoRedondeado(r.ahorro) : pct + ' del precio') + '</strong></span></li>' +
         '<li>' + icono('i-llave') + '<span>Tu lugar en el grupo' + (g && g.fecha ? ' y firmar con todos en <strong>' + g.fecha + '</strong>' : '') + '</span></li>' +
-        '<li>' + icono('i-calendario') + '<span>Tu fecha: vuelves a calcularla comprando solo, con el precio sin descuento</span></li>' +
+        lineaReto +
       '</ul>' +
-      '<h3 class="h6">Lo que pierde el grupo</h3><ul class="salir-lista grupo">' +
-        '<li>' + icono('i-grupo') + '<span>Quedan <strong>' + quedan + ' de ' + (r.cupos || p.cupos) + '</strong> personas</span></li>' +
-        '<li>' + icono('i-alerta') + '<span>Si no se completan, el descuento puede bajar para todos y el cierre puede atrasarse</span></li>' +
-      '</ul>' +
-      '<p class="salir-no">' + icono('i-escudo') + '<span>Lo que no pierdes: tu ahorro. Sales sin multa antes del cierre y te devolvemos lo que llevas.</span></p>' +
-      '<label class="salir-entiendo"><input type="checkbox" id="salir-entiendo"><span>Entiendo lo que pierdo yo y lo que pierde el grupo</span></label>' +
+      '<h3 class="h6">Lo que queda con tu grupo</h3><div class="sg-caras" aria-label="Personas que se quedan">' + caras + '</div>' +
+      '<p class="sg-nota">Si no se completan, el descuento puede bajar para todos y el cierre atrasarse.</p>' +
+      '<p class="salir-no">' + icono('i-escudo') + '<span>Lo que no pierdes: tu ahorro. Sales sin multa antes del cierre.</span></p>' +
+      '<label class="salir-entiendo"><input type="checkbox" id="salir-entiendo"><span>Entiendo lo que dejo yo y lo que queda con el grupo</span></label>' +
       '<button type="button" class="btn btn-peligro btn-bloque" id="btn-salir-grupo-si" disabled>Salir del grupo</button>' +
       '<button type="button" class="btn btn-primario btn-bloque bloque-chico" id="btn-salir-grupo-no">Me quedo en el grupo</button></div>';
     abrirHojaContenido('¿Salir del grupo?', html, boton, function (hoja) {
@@ -10595,7 +10605,7 @@
       '<p class="usado-precio"><strong class="tp-cifra">' + formatoRedondeado(a.mensualidad) + '</strong> <span>' + formatoRedondeado(a.aporte) + ' va a tu pie</span></p>' +
       lineaTuyo(x.tuyo) + '</li>';
   }
-  var CORTO_DEPTOS = { todos: 'Todos', 'grupo-vivir': 'En grupo', 'individual-vivir': 'Con garantía', 'familiar-vivir': 'Con familiar', usados: 'Tradicional', 'arriendo-opcion': 'Arriendo',
+  var CORTO_DEPTOS = { todos: 'Todos', 'grupo-vivir': 'En grupo', 'individual-vivir': 'Directa', 'familiar-vivir': 'Garantía familiar', usados: 'Tradicional', 'arriendo-opcion': 'Arriendo',
     'pie-compartido': 'Pie compartido', 'grupo-invertir': 'En grupo', 'individual-invertir': 'Crédito 80' + NBSP + '%', 'familiar-invertir': 'Con familiar' };
   function nombreCaminoDeptos(cam) { return cam === 'todos' ? 'Todos los caminos' : nombreCamino(cam); }
   // S35 (19-nov, Bárbara, opción D del canvas): con camino elegido, arriba va el camino que estás mirando y
@@ -10622,7 +10632,7 @@
       a.addEventListener('click', function (e) { e.preventDefault(); irVistaDeptos(a.dataset.vistaDeptos); });
     });
   }
-  function nombreCaminoD(id) { return id === 'todos' ? 'Todos los caminos' : id === 'usados' ? NOMBRE_USADOS : nombreCamino(id); }
+  function nombreCaminoD(id) { return id === 'todos' ? 'Todos los caminos' : id === 'usados' ? NOMBRE_USADOS : id === 'familiar-vivir' ? 'Garantía familiar' : nombreCamino(id); }
   // S36: el mismo ícono por camino en toda la app: grupo, escudo (garantía), casa (tradicional) y llave (arriendo).
   // S43 (Bárbara): la garantía de un familiar es una mano que sostiene una casa; el corazón es de favoritos.
   var ICONO_RESPALDO = 'M6.5 10L12 5l5.5 5v5h-11zM10.5 15v-3h3v3M2 18.5h3.5l3 2H15a1.6 1.6 0 0 0 0-3.2h-3M15.6 18l3.8-2.1a1.6 1.6 0 0 1 1.7 2.7l-4.6 3';
@@ -10634,7 +10644,7 @@
   }
   // S36 (20-nov, Claude Design): colores de cada camino (sin rojo ni amarillo): suave, fuerte e ícono.
   var COLOR_CAMINO = { 'grupo-vivir': ['#D4E7D5', '#28892B', '#28652B'], 'individual-vivir': ['#D4E3F5', '#2772CC', '#1D5699'],
-    usados: ['#E2E8EA', '#546E7A', '#37474F'], 'arriendo-opcion': ['#E4EEFA', '#7DAAE0', '#2772CC'], 'familiar-vivir': ['#DCE2F0', '#3B5A9A', '#243B6B'], 'familiar-invertir': ['#DCE2F0', '#3B5A9A', '#243B6B'],
+    usados: ['#E2E8EA', '#546E7A', '#37474F'], 'arriendo-opcion': ['#FFF1BF', '#F2C200', '#5C4A00'], 'familiar-vivir': ['#F9D9DB', '#D6303A', '#8E1B22'], 'familiar-invertir': ['#F9D9DB', '#D6303A', '#8E1B22'],
     'pie-compartido': ['#D4E3F5', '#2772CC', '#1D5699'], 'grupo-invertir': ['#D4E7D5', '#28892B', '#28652B'], 'individual-invertir': ['#E2E8EA', '#546E7A', '#37474F'], todos: ['#E2E8EA', '#546E7A', '#37474F'] };
   function varsCamino(id) { var c = COLOR_CAMINO[id] || COLOR_CAMINO.todos; return '--cs:' + c[0] + ';--cf:' + c[1] + ';--ci:' + c[2]; }
   // S36: «¿Qué quieres explorar?» lleva a conocer los caminos para elegir uno (lienzo P20).
@@ -10820,7 +10830,7 @@
   }
   // S36 (lienzo P23 y P24): el camino como una tarjeta de su color; «Cambiar» abre una grilla de 2 columnas adentro.
   var DEGRADE_CAMINO = { 'grupo-vivir': ['#28652B', '#28892B'], 'individual-vivir': ['#1D5699', '#2772CC'], usados: ['#37474F', '#546E7A'],
-    'arriendo-opcion': ['#1D5699', '#2772CC'], 'familiar-vivir': ['#243B6B', '#3B5A9A'], 'familiar-invertir': ['#243B6B', '#3B5A9A'],
+    'arriendo-opcion': ['#E0AA00', '#FFD43B'], 'familiar-vivir': ['#A5171F', '#D6303A'], 'familiar-invertir': ['#A5171F', '#D6303A'],
     'pie-compartido': ['#1D5699', '#2772CC'], 'grupo-invertir': ['#28652B', '#28892B'], 'individual-invertir': ['#37474F', '#546E7A'], todos: ['#37474F', '#546E7A'] };
   function bannerCaminoHtml(cam) {
     var tuyo = cam === estado.caminoElegido;
@@ -10828,10 +10838,10 @@
     var sinCamino = !estado.caminoElegido;
     var g = DEGRADE_CAMINO[cam] || DEGRADE_CAMINO.todos;
     var datos = (DATOS_CAMINO[cam] || []).map(function (t) { return '<span>' + t + '</span>'; }).join('');
-    return '<section class="dc-tarjeta" aria-labelledby="deptos-camino-nombre" style="background: linear-gradient(120deg, ' + g[0] + ' 0%, ' + g[1] + ' 70%, #7DAAE0 160%)">' +
+    return '<section class="dc-tarjeta' + (cam === 'arriendo-opcion' ? ' dc-claro' : '') + '" aria-labelledby="deptos-camino-nombre" style="background: linear-gradient(120deg, ' + g[0] + ' 0%, ' + g[1] + ' 70%, #7DAAE0 160%)">' +
       (deptosAbierto ? '' : '<span class="dc-dibujo" aria-hidden="true">' + iconoCaminoD(cam) + '</span>') +
       '<div class="dc-fila">' +
-        '<span class="dc-texto"><small>' + (tuyo ? 'Tu camino' : 'Estás mirando') + '</small>' +
+        '<span class="dc-texto"><small>' + (tuyo ? 'Tu camino' : 'Estás mirando para') + '</small>' +
           '<strong id="deptos-camino-nombre">' + nombreCaminoD(cam) + '</strong></span>' +
         '<button type="button" class="dc-cambiar" id="btn-deptos-cambiar" aria-expanded="' + deptosAbierto + '" aria-controls="deptos-otros">' + (deptosAbierto ? 'Listo' : 'Cambiar') + '</button>' +
       '</div>' +
