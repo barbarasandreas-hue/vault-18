@@ -4950,6 +4950,15 @@
       bloqueo: p.ds19 ? null : { razon: 'este edificio no es DS19', como: 'Solo sirve en proyectos DS19. Puedes ver cuáles son en Edificios.' },
       req: [['Proyecto DS19', !!p.ds19], ['Registro Social de Hogares', ps.rsh ? true : null], ['No tener otra vivienda', null]],
       enPasos: !!ps.ds19Agregado, lista: false });
+    // 28-nov (Bárbara): IVA 0 como ayuda. Solo en departamentos nuevos terminados, en su primera venta.
+    if (estado.modo === 'vivir') {
+      var esIva = p.tipo === 'venta' && cumpleChip('sin-iva', p, depto);
+      formas.push({ id: 'iva', sigla: 'IVA 0', nombre: 'IVA 0', sinEfecto: true,
+        que: 'Algunos departamentos nuevos terminados no cobran IVA: el precio baja cerca de un 10' + NBSP + '%.', juntas: 0, pagas: 0,
+        bloqueo: esIva ? null : { razon: 'este departamento no es de los sin IVA', como: 'Solo sirve en departamentos nuevos terminados, en su primera venta. Puedes verlos en Edificios.' },
+        req: [['Departamento nuevo terminado', esIva], ['Primera venta', esIva], ['Promesa firmada antes de dic 2027', null]],
+        enPasos: false, lista: false });
+    }
     // 23-nov: sumar a alguien al crédito (en Bci, complementar renta con un codeudor). No cambia los montos: suma renta.
     formas.push({ id: 'sumar', sigla: '+1', nombre: 'Sumar a alguien al crédito', sinEfecto: true,
       que: 'Tu pareja, un familiar u otra persona aparece en el mismo crédito y suma su renta. La app te ayuda a dejar por escrito el acuerdo entre ustedes.',
@@ -4975,6 +4984,7 @@
     try { return formasPagarMenos(p, solo); } finally { estado.piezas = antes; }
   }
   function efectoCortoForma(f) {
+    if (f.id === 'iva' && !f.bloqueo) return 'El precio baja cerca de un 10' + NBSP + '%';
     if (f.lista) return 'Cumples: Bci la confirma con tu crédito';
     if (f.enPasos) return 'En tus pasos';
     if (f.bloqueo) return 'Hoy no te sirve: ' + primeraMinuscula(f.bloqueo.razon);
@@ -4993,6 +5003,7 @@
     tasa: [['i-banco', 'La aprueba Bci'], ['i-grupo', 'Si quedan cupos']],
     ds1: [['i-documento', 'Postulas en el Minvu'], ['i-calendario', 'Llamados con fecha']],
     ds19: [['i-casa', 'Solo proyectos DS19'], ['i-grupo', 'Cupos limitados']],
+    iva: [['i-casa', 'Solo terminados'], ['i-calendario', 'Hasta dic 2027']],
     sumar: [['i-documento', 'Acuerdo entre ustedes'], ['i-banco', 'Lo evalúa Bci']]
   };
   function ayudaSimulada(id, pd) {
@@ -5017,7 +5028,7 @@
         var v = AYUDA_VISTA[f.id] || { tinte: 'azul', ic: 'i-info' };
         var puede = AYUDA_INTERRUPTOR[f.id] && !f.bloqueo && !f.enGrupo;
         var on = puede && ayudaSimulada(f.id, pd);
-        var efecto = f.bloqueo || f.enGrupo || f.sinEfecto || f.id === 'ds19' ? efectoTextoAyuda(f)
+        var efecto = f.bloqueo || f.enGrupo || f.sinEfecto || f.id === 'ds19' || f.id === 'iva' ? efectoTextoAyuda(f)
           : f.soloPagas ? 'Pagas ' + formatoRedondeado(Math.abs(f.pagas)) + ' menos al mes' : 'Juntas ' + formatoRedondeado(Math.abs(f.juntas || 0)) + ' menos';
         var sw = puede ? '<button type="button" class="ay-sw ay-sw-sim" role="switch" aria-checked="' + on + '" data-ay-switch="' + f.id + '" aria-label="Simular ' + f.nombre + '"><span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bola"></span></span><span class="ay-sw-txt" aria-hidden="true">Simular</span></button>'
           : icono('i-flecha', 'ac-flecha');
@@ -5210,6 +5221,11 @@
         ['i-documento', 'Ten tu Registro y tu ahorro listos', 'La inmobiliaria revisa que cumplas antes de reservar'],
         ['i-banco', 'Pide tu preaprobación en Bci', 'Así puedes reservar sin esperar'],
         ['i-alcancia', 'Ahorra más que el mínimo', 'Te ayuda a pagar menos crédito']] },
+    iva: { tinte: 'verde', ic: 'i-casa',
+      que: 'En departamentos nuevos terminados, en su primera venta, <strong>no pagas IVA y el precio baja cerca de un 10' + NBSP + '%</strong>. Vale si firmas la promesa antes de dic 2027.',
+      pasos: function (f) { return [['i-casa', 'Elige un departamento terminado', 'Están marcados como sin IVA en Edificios', !!(f.req[0] && f.req[0][1])],
+        ['i-documento', 'Pide el precio sin IVA', 'La inmobiliaria te lo confirma por escrito', false],
+        ['i-calendario', 'Firma la promesa a tiempo', 'Antes de dic 2027', false]]; } },
     sumar: { tinte: 'rojo', ic: 'i-grupo',
       que: 'Tu pareja, un familiar u otra persona <strong>aparece en el mismo crédito y suma su sueldo</strong>. Así Bci puede prestarte más. Antes, dejen escrito el acuerdo entre ustedes.',
       pasos: function (f, ps) { return [['i-persona', 'Elige con quién', 'Pareja, familiar u otra persona', false],
@@ -5219,6 +5235,7 @@
   function efectoTextoAyuda(f) {
     if (f.bloqueo) return 'Hoy no te sirve: ' + primeraMinuscula(f.bloqueo.razon);
     if (f.id === 'ds19') return 'Solo en proyectos DS19';
+    if (f.id === 'iva') return 'El precio baja cerca de un 10' + NBSP + '%';
     // S45: sumada = ya va en tus números.
     if (f.enGrupo) return 'Ya va en la compra en grupo (pie del 10' + NBSP + '%)';
     if (f.incluido && f.id === 'fogaes') return 'Sumada: pie del 10' + NBSP + '% en vez del 20' + NBSP + '%';
@@ -5271,6 +5288,7 @@
     var pasos = v.pasos(f, ps);
     var yaSumada = f.auto || f.enPasos || f.lista;
     var principal = f.id === 'ds19' ? '<button type="button" class="btn btn-primario" data-ver-ds19>Ver proyectos DS19</button>'
+      : f.id === 'iva' ? '<button type="button" class="btn btn-primario" data-ver-iva>Ver departamentos sin IVA</button>'
       : f.auto || f.bloqueo ? '' : f.id === 'sumar'
       ? '<button type="button" class="btn btn-primario" data-sumar-forma="sumar">' + (f.enPasos ? 'Cambiar el acuerdo' : 'Armar el acuerdo') + '</button>'
       : yaSumada ? '<span class="ay-ya">' + icono('i-check') + 'En tus misiones</span>'
@@ -5294,6 +5312,8 @@
       t.parentNode.insertBefore(hero, t); hero.appendChild(ic); hero.appendChild(t);
       var volver = function () { abrirBajarPrecio(p, solo, caminoVista, boton); };
       hoja.querySelector('[data-ayuda-volver]').addEventListener('click', volver);
+      var vi = hoja.querySelector('[data-ver-iva]');
+      if (vi) vi.addEventListener('click', function () { cerrarHoja(false); filtrosDeptos.sinIva = true; filtrosDeptos.ds19 = false; filtrosDeptos.rango = false; deptoCamino = 'todos'; location.hash = '#departamentos'; setTimeout(function () { irVistaDeptos('edificios'); }, 0); });
       var vd = hoja.querySelector('[data-ver-ds19]');
       if (vd) vd.addEventListener('click', function () { estado.pasos.ds19Agregado = true; guardarEstado(); cerrarHoja(false); filtrosDeptos.ds19 = true; filtrosDeptos.rango = false; deptoCamino = 'todos'; location.hash = '#departamentos'; setTimeout(function () { irVistaDeptos('edificios'); }, 0); });
       var arriba = $('btn-cerrar-hoja'), nuevo = arriba.cloneNode(true);
@@ -5496,8 +5516,8 @@
             '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(pd.precioUF)) + '</strong>' +
               (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0])
-              ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + icono('i-alcancia') + '<span>' + (ivaFueraDePlazo(pd)
-                  ? 'Con tu ahorro actual no alcanzas a firmar antes de dic 2027, así que pagarías el IVA: <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong>. Ahorrando más al mes, lo evitas.'
+              ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + (ivaFueraDePlazo(pd) ? '' : icono('i-alcancia')) + '<span>' + (ivaFueraDePlazo(pd)
+                  ? 'Sin IVA hasta dic 2027: con tu ahorro no alcanzas'
                   : piezasValidas(piezasOn()).iva
                   ? 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) / (1 - SUPUESTOS_PIEZAS.bajaIVA) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> (ya va en el precio)'
                   : 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> si firmas la promesa antes de dic 2027') + '</span></p>' : '') +
