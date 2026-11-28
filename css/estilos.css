@@ -5870,3 +5870,12 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .fc-rasgos-linea { list-style: none; margin: 10px 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; font-weight: 600; color: var(--gray-dark); }
 .fc-rasgos-linea li { display: inline-flex; align-items: center; gap: 6px; }
 .fc-rasgos-linea li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cf, var(--blue)); flex: none; }
+
+/* S50 (Bárbara): «Con tus números» = tarjeta grande arriba (llaves) y dos pequeñas abajo (pie y cuota), con los mismos colores */
+.fc-numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fc-numeros > .t-azul { grid-column: 1 / -1; order: -1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic etq" "ic val" "ic nota"; column-gap: 14px; align-items: center; padding: 16px; border-radius: 16px; }
+.fc-numeros > .t-azul .fcn-ic { grid-area: ic; width: 52px; height: 52px; margin: 0; }
+.fc-numeros > .t-azul .fcn-ic svg { width: 26px; height: 26px; }
+.fc-numeros > .t-azul small:nth-of-type(1) { grid-area: etq; font-size: 13px; }
+.fc-numeros > .t-azul strong { grid-area: val; font-size: 32px; line-height: 1.05; }
+.fc-numeros > .t-azul small:last-child { grid-area: nota; font-size: 12px; }
