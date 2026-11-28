@@ -1951,25 +1951,21 @@
     var da = datosAnillo(p), r = da.r, x = da.x, mio = estoyEnGrupoDe(p), cerrado = grupoCerrado(p);
     var id = mio ? identidadMia(p) : identidadBase(p);
     var pct = Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100), n = 0;
-    var paso = function (t, d) { n++; return '<li><span class="gp-n" aria-hidden="true">' + n + '</span><strong>' + t + '</strong><small>' + d + '</small></li>'; };
-    var regla = function (ic, t, d) { return '<li><span class="gp-ic" aria-hidden="true">' + icono(ic) + '</span><span><strong>' + t + '</strong><small>' + d + '</small></span></li>'; };
+    var paso = function (t, d) { n++; return '<li><span class="gp-n" aria-hidden="true">' + n + '</span><span><strong>' + t + '</strong><small>' + d + '</small></span></li>'; };
     var dato = function (ic, txt) { return '<li><span aria-hidden="true">' + icono(ic) + '</span>' + txt + '</li>'; };
     return '<section class="tarjeta tg-hero gp-hero" style="--gc:' + COLORES_GRUPO[id.color || 'azul'] + '" aria-labelledby="gp-titulo">' +
       grupoAnilloHtml(p, r, x, mio ? {} : { invitado: true }) +
       '<div class="tg-hero-cuerpo"><h3 class="h5" id="gp-titulo">' + esc(mio ? nombreMiGrupo(p) : nombreGrupoBase(p)) + '</h3>' +
       (p.cierre ? '<ul class="gp-datos">' + dato('i-calendario', (cerrado ? 'Cerró el ' : 'Cierra el ') + '<strong>' + fechaCorta(p.cierre) + '</strong>') + '</ul>' : '') +
       '</div></section>' +
-      '<section class="tarjeta gp-sec" aria-labelledby="gp-como"><h3 class="h5" id="gp-como">Cómo funciona</h3><ol class="gp-pasos">' +
+      fichaGrupoHtml(p) +
+      '<section class="tarjeta gp-sec" aria-labelledby="gp-como"><h3 class="h5" id="gp-como">Cómo funciona</h3><ol class="gp-linea">' +
         paso('Se junta el grupo', 'Mínimo ' + (p.cupos || 10) + ' personas' + (p.cierre ? ' hasta el ' + fechaCorta(p.cierre) : '')) +
         paso('Se fija el descuento', pct + NBSP + '% menos para todos') +
         paso('Firman juntos', 'Cada uno con su crédito en Bci') + '</ol></section>' +
-      '<section class="tarjeta gp-sec" aria-labelledby="gp-reglas"><h3 class="h5" id="gp-reglas">Reglas del grupo</h3><ul class="gp-reglas">' +
-        regla('i-escudo', 'Sin fondo común', 'Tu pie queda en tu cuenta. Nunca pagas la parte de otra persona.') +
-        regla('i-check', 'Todos preaprobados', 'Bci revisa a cada persona antes de que entre.') +
-        regla('i-ok', 'Si no llegan al mínimo', 'Nadie queda amarrado: sales sin costo.') + '</ul></section>' +
-      '<section class="tarjeta gp-sec" aria-labelledby="gp-retira"><h3 class="h5" id="gp-retira">¿Y si alguien se retira?</h3><ul class="gp-reglas">' +
-        (cerrado ? '' : regla('i-persona', 'Si tú te arrepientes', 'Antes del cierre sales sin costo.')) +
-        regla('i-grupo', 'Si se va otra persona', 'Su cupo pasa a la lista de espera y tu descuento no baja.') + '</ul></section>';
+      '<section class="gp-seguro" aria-labelledby="gp-retira"><h3 class="h5" id="gp-retira">' + icono('i-escudo') + 'Tu seguridad en el grupo</h3>' +
+        bandaConfianza() + siAlguienSeVa(p).replace('<details class="si-se-va">', '<details class="si-se-va" open>') + '</section>' +
+      conoceTuGrupo(p, resumen(p));
   }
   function abrirNombreGrupo(p, boton) {
     var html = '<form id="form-nombre-grupo" novalidate><div class="campo"><label for="ng-nombre">Nombre del grupo</label><div class="campo-caja">' +

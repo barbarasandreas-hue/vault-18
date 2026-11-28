@@ -5965,3 +5965,16 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .gp-ic svg { width: 20px; height: 20px; }
 .gp-reglas strong { display: block; font-size: 15px; }
 .gp-reglas small { display: block; font-size: 14px; color: var(--text-secondary, #4A5A60); margin-top: 1px; }
+
+.gp-linea { list-style: none; margin: 0; padding: 0; position: relative; }
+.gp-linea::before { content: ""; position: absolute; left: 15px; top: 18px; bottom: 18px; width: 2px; background: var(--blue-40, #A9C7EB); }
+.gp-linea li { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 8px 0; align-items: center; }
+.gp-linea .gp-n { margin: 0; z-index: 1; }
+.gp-linea strong { display: block; font-size: 15px; }
+.gp-linea small { display: block; font-size: 14px; color: var(--text-secondary, #4A5A60); }
+.gp-seguro { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--green-20, #D4E7D5); }
+.gp-seguro h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--green-dark, #1E6B20); }
+.gp-seguro h3 svg { width: 24px; height: 24px; }
+.gp-seguro .grupo-confianza { margin: 0 0 10px; }
+.gp-seguro .si-se-va { background: #fff; border-radius: 12px; padding: 0 12px; }
+.gp-hero + .ficha-grupo { margin-top: 16px; }
