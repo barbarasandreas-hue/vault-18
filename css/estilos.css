@@ -6187,5 +6187,5 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .dc-tarjeta.dc-claro .dc-comparar { border-color: rgba(43,34,0,.55); color: #2B2200; }
 .dc-tarjeta[style*="#A5171F"] { box-shadow: 0 6px 16px rgba(165,23,31,.28); }
 
-/* S50 · aviso de IVA sin tono de advertencia */
-.det-iva.no { display: inline-flex; padding: 4px 12px; line-height: 1.35; align-self: flex-start; border-radius: 999px; background: var(--yellow-normal); color: var(--gray-dark); font-size: 13px; font-weight: 700; }
+/* S50 · aviso de IVA fuera de plazo: píldora amarilla en la tarjeta */
+.tp-iva.no { padding: 3px 12px; border-radius: 999px; background: var(--yellow-normal); color: var(--gray-dark); font-size: 13px; line-height: 1.35; }
