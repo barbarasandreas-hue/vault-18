@@ -6155,3 +6155,13 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .se-av svg { width: 24px; height: 24px; }
 .se-ed strong { font-size: 15px; line-height: 1.15; }
 .se-av { top: 6px; bottom: auto; }
+
+.aa-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.aa-cab .enlace { font-size: 14px; }
+.aa-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.aa-lista li { display: flex; align-items: center; gap: 12px; }
+.aa-ra, .aa-ra svg { width: 48px !important; height: 48px !important; flex: none; }
+.aa-rt2 { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.aa-rt2 strong { font-size: 16px; }
+.aa-motivos { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-motivos .chip { font-size: 12px; padding: 2px 8px; }

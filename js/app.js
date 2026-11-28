@@ -77,6 +77,7 @@
     respaldoAceptado: false, // 23-nov: el familiar aceptó ser el respaldo (pantalla de consentimiento, simulada)
     votoGrupo: null,         // S39 3.2: tu voto en la votación abierta del grupo: 'si' o 'no' (simulado)
     voceroYo: false,         // S39 3.2: te ofreciste como vocero del grupo (simulado)
+    parAhorro: null,         // S50: índice (en APODOS_GRUPO) de la persona parecida que eliges en «Ahorrar con alguien»
     retoGrupo: null,         // S50: { id: 'dos' | 'constancia' | 'barrio', fase: 'votando' | 'activo' | 'cumplido' } (simulado)
     respObra: null,          // S39 2.5: «¿Te sirve un departamento en construcción?»: 'si', 'terminado' o 'igual'
     respFamilia: null,       // S39 2.5: «¿Tu familia te puede apoyar?»: 'ahorros', 'apoyo' o 'solo'
@@ -95,9 +96,9 @@
   var CLAVE_ESTADO = 'primer-peldano-estado';
   var GUARDADOS = ['modo', 'sueldoPropio', 'sueldoPareja', 'arriendoActual', 'otrasCuotas', 'contrato',
     'ahorroMensual', 'tipoAhorro', 'ahorrado', 'ahorroIniciado', 'ahorroActual', 'caminoElegido', 'mesAhorro', 'racha', 'ultimoProtector', 'historialMeses', 'preguntasListas', 'rangoPrecio',
-    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'retoGrupo', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo', 'familiaVista'];
+    'avisosApagados', 'cuotaAutomatica', 'parejaInvitada', 'regalos', 'listaRegalos', 'unidosGrupo', 'avisosVistos', 'avatar', 'equipo', 'conQuien', 'piezas', 'modoElegido', 'quiereInvertir', 'ultimaVisita', 'novedades', 'pasos', 'animosDados', 'animos', 'construido', 'favoritos', 'visita', 'visitaVersion', 'vecinos', 'trabajo', 'arriendoElegido', 'mesContrato', 'visitas', 'caminoPorModo', 'presentacion', 'muro', 'visitaGrupo', 'saldoCorriente', 'mesesTrabajo', 'deudasAtrasadas', 'rshTramo', 'caminoAnterior', 'prioridad', 'prioridadRespondida', 'acuerdoCredito', 'respaldoAceptado', 'usadoElegido', 'misionesFestejo', 'respObra', 'respFamilia', 'votoGrupo', 'voceroYo', 'retoGrupo', 'parAhorro', 'grupoAvisoVisto', 'arriendoDeptos', 'miGrupo', 'familiaVista'];
   var VALORES_POR_DEFECTO = { modo: 'vivir', sueldoPropio: null, sueldoPareja: null, arriendoActual: null,
-    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, retoGrupo: null, grupoAvisoVisto: false, familiaVista: false,
+    otrasCuotas: null, contrato: 'indefinido', mesesTrabajo: null, deudasAtrasadas: null, rshTramo: null, caminoAnterior: null, prioridad: null, prioridadRespondida: false, acuerdoCredito: null, respaldoAceptado: false, usadoElegido: null, misionesFestejo: '', respObra: null, respFamilia: null, votoGrupo: null, voceroYo: false, retoGrupo: null, parAhorro: null, grupoAvisoVisto: false, familiaVista: false,
     ahorroMensual: null, tipoAhorro: 'propio', ahorrado: 0, ahorroIniciado: false, meAlcanza: false,
     ahorroActual: null, caminoElegido: null, masBaratoTipo: null, masBaratoAjuste: null,
     mesAhorro: 0, racha: 0, ultimoProtector: null, historialMeses: [], preguntasListas: false, pregunta: 1, rangoPrecio: null, filtroRango: false,
@@ -493,6 +494,7 @@
       estado.votoGrupo = g.votoGrupo === 'si' || g.votoGrupo === 'no' ? g.votoGrupo : null;
       estado.voceroYo = g.voceroYo === true;
       estado.retoGrupo = g.retoGrupo && ['dos', 'constancia', 'barrio'].indexOf(g.retoGrupo.id) !== -1 && ['votando', 'activo', 'cumplido'].indexOf(g.retoGrupo.fase) !== -1 ? { id: g.retoGrupo.id, fase: g.retoGrupo.fase } : null;
+      estado.parAhorro = typeof g.parAhorro === 'number' && g.parAhorro >= 0 && g.parAhorro < APODOS_GRUPO.length ? g.parAhorro : null;
       estado.grupoAvisoVisto = g.grupoAvisoVisto === true;
       estado.familiaVista = g.familiaVista === true;
       estado.respObra = ['si', 'terminado', 'igual'].indexOf(g.respObra) !== -1 ? g.respObra : null;
@@ -2410,22 +2412,42 @@
     return '<div class="se-ed"><div class="obra-claro se-obra">' + obraSvg(o, true) + '<span class="se-av">' + avatar + '</span></div>' +
       '<strong>' + nombre + '</strong><span class="chip">Pie al ' + pct + NBSP + '%</span></div>';
   }
-  function susPiesHtml(avTu, avElla) {
+  function susPiesHtml(avTu, avElla, nombreElla) {
     // El tuyo es tu avance real. El de la otra persona es siempre parecido al tuyo, pero nunca igual.
     var s = fotoPasos(), real = s.numeros && s.meta > 0 ? Math.min(1, Math.max(0, s.ahorrado / s.meta)) : 0;
     var tuyo = avanceObra(real * 100, 100, real > 0);
     var pt = Math.round(real * 100), pe = pt + Math.max(3, Math.round(pt * 0.12));
     if (pe > 97) pe = Math.max(1, pt - Math.max(3, Math.round(pt * 0.08)));
     var suyo = avanceObra(pe, 100, true);
-    return '<section class="tarjeta aa-sec"><h2 class="h5">Su pie en obra</h2><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(suyo, avElla, esc(APODOS_GRUPO[4])) + '</div></section>';
+    return '<section class="tarjeta aa-sec"><div class="aa-cab"><h2 class="h5">Su pie en obra</h2><button type="button" class="enlace" id="aa-cambiar">Cambiar de persona</button></div><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(suyo, avElla, esc(nombreElla)) + '</div></section>';
+  }
+  function amigoCompartirHtml() {
+    return '<section class="tarjeta aa-amigo"><span class="aa-slot" aria-hidden="true">' + icono('i-persona') + '</span><div><h2 class="h5">¿Un amigo que también quiere comprar?</h2><p class="texto-apoyo"><small>Compártele la app y comparen su constancia.</small></p></div>' +
+      '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir la app</button></section>';
+  }
+  // La IA recomienda personas parecidas; tú eliges con quién compararte (nadie viene elegido).
+  var PARECIDOS_AHORRO = [{ i: 4, motivos: ['Misma zona', '1 dormitorio'] }, { i: 1, motivos: ['Misma zona', 'Ahorra desde julio'] }, { i: 2, motivos: ['Misma etapa', '1 dormitorio'] }];
+  function avatarParecido(idx) {
+    var sem = 0;
+    try { sem = datosAnillo(proyectoCompra()).x.semilla || 0; } catch (e) {}
+    return AVATARES_REGALO[(sem + idx - 1 + AVATARES_REGALO.length * 2) % AVATARES_REGALO.length];
+  }
+  function recomendadosHtml() {
+    return '<section class="tarjeta aa-sec aa-reco"><h2 class="h5">Te recomendamos a estas personas</h2><p class="texto-apoyo"><small>Parecidas a ti. Elige con quién comparar tu constancia.</small></p><ul class="aa-lista">' +
+      PARECIDOS_AHORRO.map(function (c) {
+        var av = avatarParecido(c.i);
+        return '<li><span class="tg-av cg-av aa-ra" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 44) + '</span><span class="aa-rt2"><strong>' + esc(APODOS_GRUPO[c.i]) + '</strong>' +
+          '<span class="aa-motivos">' + c.motivos.map(function (m) { return '<span class="chip">' + m + '</span>'; }).join('') + '</span></span>' +
+          '<button type="button" class="btn btn-secundario btn-sm" data-par-ahorro="' + c.i + '" aria-label="Elegir a ' + esc(APODOS_GRUPO[c.i]) + '">Elegir</button></li>';
+      }).join('') + '</ul></section>';
   }
   function ahorrarConAlguienHtml() {
     var hoy = Number(hoyDemo().split('-')[1]), k, cab = '<tr><td></td>';
     for (k = 5; k >= 0; k--) { var m = MESES[(hoy - 1 - k + 12) % 12]; cab += '<th scope="col"' + (k === 0 ? ' class="cg-ahora"' : '') + '>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</th>'; }
     cab += '</tr>';
-    var ella = APODOS_GRUPO[4], pp = proyectoCompra(), sem = 0;
-    try { sem = datosAnillo(pp).x.semilla || 0; } catch (e) {}
-    var av = AVATARES_REGALO[(sem + 4 - 1 + AVATARES_REGALO.length * 2) % AVATARES_REGALO.length];
+    var idx = estado.parAhorro;
+    if (idx === null || idx === undefined) return recomendadosHtml() + amigoCompartirHtml();
+    var ella = APODOS_GRUPO[idx], av = avatarParecido(idx);
     var fila = function (nombre, avatar, fondo, pagos, seguidos) {
       var f = '<tr class="' + (nombre === 'Tú' ? 'aa-yo' : 'aa-ella') + '"><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (fondo ? ' style="--fondo:' + fondo + '"' : '') + '>' + avatarSVG(avatar, 26) + '</span>' + '<span class="aa-n">' + nombre + '</span></th>';
       for (k = 0; k < 6; k++) f += '<td' + (k === 5 ? ' class="cg-ahora"' : '') + '>' + (k < pagos ? '<span class="cg-ok" role="img" aria-label="Pagó">' + icono('i-check') + '</span>' : '<span class="cg-falta" role="img" aria-label="Aún no paga"></span>') + '</td>';
@@ -2433,9 +2455,9 @@
     };
     var dato = function (ic, t, s) { return '<div class="rg-dato"><span class="rg-dic" aria-hidden="true">' + icono(ic) + '</span><span><strong>' + t + '</strong><small>' + s + '</small></span></div>'; };
     var d = RETOS_GRUPO.dos;
-    return '<section class="tarjeta aa-sec"><h2 class="h5">Constancia</h2>' +
+    return susPiesHtml(avatarSVG(estado.avatar, 24), avatarSVG(av.av, 24), ella) +
+      '<section class="tarjeta aa-sec"><h2 class="h5">Constancia</h2>' +
         '<table class="cg-tabla aa-tabla"><caption class="oculto-visual">Quién pagó cada mes: tú y ' + esc(ella) + '</caption>' + cab + fila('Tú', estado.avatar, '', 5, 5) + fila(esc(ella), av.av, av.fondo, 6, 6) + '</table></section>' +
-      susPiesHtml(avatarSVG(estado.avatar, 24), avatarSVG(av.av, 24)) +
       '<section class="tarjeta aa-sec"><h2 class="h5">Su hábito</h2>' +
         dato('i-calendario', 'Paga el día 5 de cada mes', 'Desde junio, sin atrasos') + dato('i-flujo', 'Tiene el pago automático', 'Así no se le pasa ningún mes') +
         (estado.cuotaAutomatica ? '<p class="aa-hecho">' + icono('i-check') + 'Ya tienes tu pago automático</p>' : '<button type="button" class="btn btn-secundario btn-bloque" id="aa-auto">Activar el tuyo</button>') + '</section>' +
@@ -2445,13 +2467,14 @@
         '<div class="aa-gana"><span class="rg-dic" aria-hidden="true">' + icono('i-candado') + '</span><span><small>Al cumplir</small>' + d.gana + '</span></div>' +
         '<button type="button" class="btn btn-primario btn-bloque" id="aa-reto"' + (vistaAmigoRetoEnviado ? ' disabled' : '') + '>' + (vistaAmigoRetoEnviado ? 'Propuesta enviada' : 'Proponerle el reto') + '</button>' +
         '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo.</p></section>' +
-      '<section class="tarjeta aa-amigo"><span class="aa-slot" aria-hidden="true">' + icono('i-persona') + '</span><div><h2 class="h5">¿Un amigo que también quiere comprar?</h2><p class="texto-apoyo"><small>Compártele la app y comparen su constancia.</small></p></div>' +
-        '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir la app</button></section>';
+      amigoCompartirHtml();
   }
   function enlazarAhorrarConAlguien(cont) {
     var b;
+    cont.querySelectorAll('[data-par-ahorro]').forEach(function (x) { x.addEventListener('click', function () { estado.parAhorro = Number(x.dataset.parAhorro); vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); toast('Ahora comparas con ' + APODOS_GRUPO[estado.parAhorro] + '.'); }); });
+    if ((b = cont.querySelector('#aa-cambiar'))) b.addEventListener('click', function () { estado.parAhorro = null; vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); });
     if ((b = cont.querySelector('#aa-auto'))) b.addEventListener('click', function () { estado.cuotaAutomatica = true; guardarEstado(); renderCamino(); toast('Cuota automática el día 5.'); });
-    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + APODOS_GRUPO[4] + '.'); });
+    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + APODOS_GRUPO[estado.parAhorro] + '.'); });
     if ((b = cont.querySelector('#aa-compartir'))) b.addEventListener('click', function () {
       var url = location.href.split('#')[0], texto = 'Ahorremos juntos para comprar nuestro primer departamento, en Primer Peldaño.';
       if (navigator.share) { navigator.share({ title: 'Primer Peldaño', text: texto, url: url }).catch(function () {}); return; }
