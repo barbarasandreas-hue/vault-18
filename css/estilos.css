@@ -6165,3 +6165,5 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .aa-rt2 strong { font-size: 16px; }
 .aa-motivos { display: flex; flex-wrap: wrap; gap: 4px; }
 .aa-motivos .chip { font-size: 12px; padding: 2px 8px; }
+.aa-motivos .chip { font-size: 11.5px; padding: 1px 8px; line-height: 1.4; }
+.aa-lista li { align-items: center; }

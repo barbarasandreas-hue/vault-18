@@ -2422,11 +2422,11 @@
     return '<section class="tarjeta aa-sec"><div class="aa-cab"><h2 class="h5">Su pie en obra</h2><button type="button" class="enlace" id="aa-cambiar">Cambiar de persona</button></div><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(suyo, avElla, esc(nombreElla)) + '</div></section>';
   }
   function amigoCompartirHtml() {
-    return '<section class="tarjeta aa-amigo"><span class="aa-slot" aria-hidden="true">' + icono('i-persona') + '</span><div><h2 class="h5">¿Un amigo que también quiere comprar?</h2><p class="texto-apoyo"><small>Compártele la app y comparen su constancia.</small></p></div>' +
-      '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir la app</button></section>';
+    return '<section class="tarjeta aa-amigo"><span class="aa-slot" aria-hidden="true">' + icono('i-persona') + '</span><div><h2 class="h5">¿Quieres ahorrar con un amigo?</h2><p class="texto-apoyo"><small>Comparte este link.</small></p></div>' +
+      '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir link</button></section>';
   }
   // La IA recomienda personas parecidas; tú eliges con quién compararte (nadie viene elegido).
-  var PARECIDOS_AHORRO = [{ i: 4, motivos: ['Misma zona', '1 dormitorio'] }, { i: 1, motivos: ['Misma zona', 'Ahorra desde julio'] }, { i: 2, motivos: ['Misma etapa', '1 dormitorio'] }];
+  var PARECIDOS_AHORRO = [{ i: 4, motivos: ['Misma zona'] }, { i: 1, motivos: ['Misma etapa'] }, { i: 2, motivos: ['1 dormitorio'] }];
   function avatarParecido(idx) {
     var sem = 0;
     try { sem = datosAnillo(proyectoCompra()).x.semilla || 0; } catch (e) {}
@@ -2437,7 +2437,7 @@
       PARECIDOS_AHORRO.map(function (c) {
         var av = avatarParecido(c.i);
         return '<li><span class="tg-av cg-av aa-ra" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 44) + '</span><span class="aa-rt2"><strong>' + esc(APODOS_GRUPO[c.i]) + '</strong>' +
-          '<span class="aa-motivos">' + c.motivos.map(function (m) { return '<span class="chip">' + m + '</span>'; }).join('') + '</span></span>' +
+          '<span class="aa-motivos">' + '<span class="chip">' + c.motivos[0] + '</span>' + '</span></span>' +
           '<button type="button" class="btn btn-secundario btn-sm" data-par-ahorro="' + c.i + '" aria-label="Elegir a ' + esc(APODOS_GRUPO[c.i]) + '">Elegir</button></li>';
       }).join('') + '</ul></section>';
   }
