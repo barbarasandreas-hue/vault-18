@@ -47,7 +47,7 @@ test('S32-B2: la barra tiene Mi compra, Mi pie, Departamentos y Perfil', () => {
   ['#compra" data-seccion="compra"', '#pie" data-seccion="pie"', '#departamentos" data-seccion="deptos"', '#perfil" data-seccion="perfil"']
     .forEach(x => assert.ok(html32.includes(x), x));
   // S33-C1 (E1): la barra te habla de «tú».
-  assert.match(app32, /RAICES_PESTANA = \{ '#compra': 'Tu compra', '#pie': 'Tu pie', '#departamentos': 'Departamentos', '#perfil': 'Perfil' \}/);
+  assert.match(app32, /RAICES_PESTANA = \{ '#compra': 'Tu compra', '#pie': 'Tu pie', '#departamentos': 'Explorar', '#perfil': 'Perfil' \}/);
 });
 test('S32-B2: el código ya no usa las direcciones viejas (solo las redirige)', () => {
   assert.doesNotMatch(app32, /['"]#(camino|pasos|explorar)(['"\/])/);
@@ -126,7 +126,7 @@ test('S32-B7: «¿Me aprueban?» muestra «¿Listo para el banco?» también con
   assert.match(app32, /if \(!hecho\) \{\n        texto \+= '<\/p><h3 class="h4 banco-titulo">¿Listo para el banco\?<\/h3>'/);
 });
 test('S32-B8: sin restos de Inicio, Tus pasos ni Explorar; funciones sin uso borradas', () => {
-  assert.doesNotMatch(app32, /<\/svg>Explorar<\/a>/);
+  // S50: «Explorar» vuelve a ser el nombre de la pestaña (antes Departamentos).
   assert.doesNotMatch(app32, /<\/svg>Inicio<\/a>/);
   assert.doesNotMatch(app32, /Ver mi camino</);
   ['renderTusPasos', 'tarjetaMuchoTiempo', 'obraGrande', 'filaCaminoPasos'].forEach(f => assert.doesNotMatch(app32, new RegExp('function ' + f + '\\(')));

@@ -93,7 +93,7 @@ test('Las fechas dicen «Recibes tus llaves» y no «Es tuyo» (23-nov)', () => 
 });
 
 test('Tu compra lleva a Departamentos para elegir el camino (para vivir)', () => {
-  assert.match(app, /'Elegir en Departamentos'/);
+  assert.match(app, /'Elegir en Explorar'/);
   assert.match(app, /if \(sp\.id === 'camino'\) return estado\.modo === 'vivir' \? '#departamentos'/);
 });
 

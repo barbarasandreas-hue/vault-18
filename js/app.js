@@ -2633,7 +2633,7 @@
     // S36 (lienzo P05): un rango no es una casa específica: todos con el mismo ícono, sin foto.
     var fotoRango = function () { return icono('i-casa', 'icono-grande'); };
     c.innerHTML = cabeza +
-      '<p class="texto-apoyo pregunta-ayuda">Elige un rango de precio. Te mostramos qué hay en cada uno; después ves cada departamento con fotos en Departamentos.</p>' +
+      '<p class="texto-apoyo pregunta-ayuda">Elige un rango de precio. Te mostramos qué hay en cada uno; después ves cada departamento con fotos en Explorar.</p>' +
       '<ul class="opciones-departamento" role="radiogroup" aria-labelledby="titulo-inicio">' + RANGOS_PRECIO.map(function (rg, i) {
         var n = conteos[i];
         var alcanza = cap !== null && rg.desde <= cap;
@@ -3009,7 +3009,8 @@
             '<h2 class="h3" id="titulo-plazo">' + razon + ' ' + ayuda('tu-limite') + '</h2>' + salidaPrincipalHtml() + '</section>'
         : rc
         ? heroMonosHtml('Tu llegada', (rc.desde === rc.hasta ? 'En ' : 'Desde ') + mesCorto(rc.desde),
-            '<strong>¡Hola!</strong> Podrías recibir tus llaves <strong>' + (rc.desde === rc.hasta ? 'en ' : 'desde ') + mesCorto(rc.desde) + '</strong>, según el camino que elijas.', '')
+            '<strong>¡Hola!</strong> Podrías recibir tus llaves <strong>' + (rc.desde === rc.hasta ? 'en ' : 'desde ') + mesCorto(rc.desde) + '</strong>, según el camino que elijas.' +
+            (estado.ahorroIniciado ? '' : ' <a class="enlace hm-invita" href="#pie">Junta tu pie ›</a>'), '')
         : heroMonosHtml(CAMINOS[estado.caminoElegido] ? CAMINOS[estado.caminoElegido].corto : 'Tu camino', mesesRango(h.desde.meses, h.hasta.meses),
             '<strong>¡Buen camino!</strong> Con tu pie llegas en <strong>' + mesesRango(h.desde.meses, h.hasta.meses) + '</strong>, ' + aproxRango(h.desde.meses, h.hasta.meses) + '.', '') +
           '<span class="oculto-visual" id="llaves-fecha">' + (trad ? '' : textoLlavesRango(x)) + '</span>') +
@@ -3489,7 +3490,7 @@
     var esPaso = sp.tipo === 'hito' && hitoActual(s).id === sp.id;
     var chip = esPaso ? 'Ahora' + SEP + 'paso ' + sp.hito.indice + (conCamino ? ' de ' + sp.hito.total : '')
       : sp.plazo ? 'Ahora' + SEP + 'vence pronto' : 'Ahora' + SEP + (sp.tipo === 'mision' ? 'misión' : 'antes de seguir');
-    var boton = sp.id === 'pie' && !s.cuentaVivienda ? 'Abrir mi cuenta' : (sp.id === 'camino' && estado.modo === 'vivir' ? 'Elegir en Departamentos' : (BOTON_AHORA[sp.id] || 'Empezar'));
+    var boton = sp.id === 'pie' && !s.cuentaVivienda ? 'Abrir mi cuenta' : (sp.id === 'camino' && estado.modo === 'vivir' ? 'Elegir en Explorar' : (BOTON_AHORA[sp.id] || 'Empezar'));
     return '<section class="' + (dentro ? 'ahora-dentro' : 'tarjeta siguiente-paso ahora') + '" aria-labelledby="titulo-siguiente">' +
       '<p class="chip chip-ahora">' + chip + '</p>' +
       '<h2 class="h3" id="titulo-siguiente">' + sp.titulo + '</h2>' +
@@ -3673,6 +3674,21 @@
   }
   var ICONO_ETIQUETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/><path d="M10 15l5-5"/></svg>';
   // Lo que va bajo la fecha en Tu compra.
+  // S50 (Bárbara): «Tu futura propiedad»: una tarjeta pequeña en Tu compra, con la foto principal; adentro, todo el detalle del departamento.
+  function tuFuturaPropiedadHtml() {
+    var p = proyectoCompra();
+    if (!p || !estado.compra || !estado.compra.departamentoId || estado.modo !== 'vivir') return '';
+    var d = departamentoDeMiCompra(p); if (!d) return '';
+    var pd = plazoDepartamento(p);
+    var foto = fotoEdificio(p);
+    var mini = foto ? '<img src="' + foto + '" alt="" loading="lazy" decoding="async" width="76" height="76">' : fachada(p);
+    var datos = ['Piso ' + d.piso, d.dormitorios + (d.dormitorios === 1 ? ' dorm.' : ' dorm.'), d.m2 + NBSP + 'm²'].join(SEP);
+    return '<a class="tarjeta futura-propiedad" href="#compra/proyecto/' + esc(p.id) + '" aria-label="Tu futura propiedad: ' + esc(p.nombre) + '. Ver el detalle">' +
+      '<span class="fp-foto" aria-hidden="true">' + mini + '</span>' +
+      '<span class="fp-texto"><small class="fp-etq">Tu futura propiedad</small><strong>' + esc(p.nombre) + '</strong><span class="fp-datos">' + datos + '</span>' +
+        (pd && pd.precioUF ? '<span class="fp-cifras"><b>' + formatoRedondeado(ufAPesos(pd.precioUF)).replace(' millones', NBSP + 'M') + '</b>' + SEP + 'dividendo <b>' + formatoRedondeado(pd.dividendo) + '</b></span>' : '') + '</span>' +
+      '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
+  }
   function bloqueRecorrido(extra) {
     var s = fotoPasos(), h = hitoActual(s), hoy = hoyDemo();
     var listos = listosDe(h);
@@ -3681,7 +3697,7 @@
     celebraInicio = celebra;
     var ms = misiones(s, hoy);
     festejarMisiones(ms);
-    return barraCaminoAnterior() + caminoJuego(h, celebra) + (enGrupoCompra() ? '' : tuEdificioHtml(s)) + (extra || '') + misionesCompraHtml(ms, hoy) + aceleradoresCompraHtml();
+    return barraCaminoAnterior() + caminoJuego(h, celebra) + tuFuturaPropiedadHtml() + (enGrupoCompra() ? '' : tuEdificioHtml(s)) + (extra || '') + misionesCompraHtml(ms, hoy) + aceleradoresCompraHtml();
   }
   // S32-B3: la fecha aproximada de cada paso, con los plazos que ya calcula la app (D13: nada del prototipo).
   function fechasRecorrido() {
@@ -3730,7 +3746,7 @@
               // S32-B8 (dieta de texto): la explicación solo en el paso de ahora; el resto, en su hoja.
               (x.estado === 'actual' ? '<small>' + textoHito(x.id, s.grupo) + '</small>' : '') + '</span></button></li>';
       }).join('') + '</ol>' +
-      (sinCamino ? (estado.modo === 'vivir' ? '<a class="btn btn-primario btn-bloque" href="#departamentos">Elegir en Departamentos</a>' : '<a class="btn btn-primario btn-bloque" href="#departamentos/comparar">Comparar caminos</a>') : '') +
+      (sinCamino ? (estado.modo === 'vivir' ? '<a class="btn btn-primario btn-bloque" href="#departamentos">Elegir en Explorar</a>' : '<a class="btn btn-primario btn-bloque" href="#departamentos/comparar">Comparar caminos</a>') : '') +
       '<p class="texto-apoyo recorrido-nota"><small>Del sí del banco a las llaves: unos ' + TOTAL_SI_A_LLAVES + '. Las fechas cambian con lo que juntas al mes.</small></p>' +
       '<a class="dueno-link" href="#compra/dueno">Ver todo lo que pagarías como dueño ›</a>';
     cont.querySelectorAll('[data-hito]').forEach(function (b) {
@@ -4036,7 +4052,7 @@
       // S25: como el canvas: volver a Explorar, el título y cuántos hay.
       '<a href="#departamentos/caminos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Caminos</a>' +
       '<header class="encabezado">' +
-        '<h1 id="titulo-proyectos" class="h2">' + (camino ? 'Elige tu departamento' : 'Departamentos') + '</h1>' +
+        '<h1 id="titulo-proyectos" class="h2">' + (camino ? 'Elige tu departamento' : 'Explorar') + '</h1>' +
         '<p class="texto-apoyo">' + (camino ? CAMINOS[estado.caminoElegido].nombre + SEP : '') + visibles.length + (rango && soloCamino && estado.filtroRango ? ' en tu rango' : '') + '</p>' +
       '</header>' +
       '<div class="controles-lista">' +
@@ -4401,7 +4417,7 @@
   // S15: el detalle muestra solo la acción de la pestaña desde la que se llegó.
   // ctx: 'camino' (Elegir este departamento), 'departamentos' (Llevar a mi camino) o 'inversiones' (Invertir aquí).
   var VOLVER_DETALLE = {
-    camino: ['#departamentos/caminos', 'Caminos'], departamentos: ['#departamentos', 'Departamentos'], inversiones: ['#inversiones', 'Inversiones']
+    camino: ['#departamentos/caminos', 'Caminos'], departamentos: ['#departamentos', 'Explorar'], inversiones: ['#inversiones', 'Inversiones']
   };
   function caminoParaProyecto(p) {
     var c = estado.caminoElegido && CAMINOS[estado.caminoElegido];
@@ -5218,6 +5234,7 @@
     contenedor.innerHTML =
       // S25: como el canvas: título, el tipo en un chip y la ficha.
       '<header class="detalle-cabecera">' + (ctx !== 'inversiones' ? botonFavorito(p) : '') +
+        (estado.compra && estado.compra.proyectoId === p.id ? '<span class="det-eyebrow">Tu futura propiedad</span>' : '') +
         '<h1 id="titulo-proyecto" class="h2">' + esc(p.nombre) + '</h1>' +
         '<span class="tp-tipo ' + (conjunto ? 'azul' : p.tipo === 'venta' ? 'verde' : 'amarillo') + '">' + (solo ? 'En obra' : NOMBRE_TIPO[p.tipo]) + '</span>' +
         '<p class="texto-apoyo">' + esc(p.comuna) + SEP + ficha(d) + '</p>' +
@@ -7981,7 +7998,7 @@
       var cc = estado.caminoElegido && CAMINOS[estado.caminoElegido];
       texto = hecho && cc ? 'Vas por ' + primeraMinuscula(cc.corto) + '. Puedes compararlo con los otros cuando quieras.'
         : 'Hay varios caminos para tu primera vivienda. Compáralos con tus números y elige uno: tus pasos se arman según el camino.';
-      accion = estado.modo === 'vivir' ? enlaceHoja('#departamentos', hecho ? 'Ver los caminos en Departamentos' : 'Elegir en Departamentos') : enlaceHoja('#departamentos/comparar', hecho ? 'Comparar caminos' : 'Comparar y elegir');
+      accion = estado.modo === 'vivir' ? enlaceHoja('#departamentos', hecho ? 'Ver los caminos en Explorar' : 'Elegir en Explorar') : enlaceHoja('#departamentos/comparar', hecho ? 'Comparar caminos' : 'Comparar y elegir');
     } else if (id === 'depto') {
       // D5: el departamento que eliges aquí es tu meta; reservarlo es un paso después.
       var uz = USADOS.filter(function (u) { return u.id === estado.usadoElegido; })[0];
@@ -9274,7 +9291,7 @@
     var meses = falta === 0 ? 0 : mesesParaMeta(falta, perfil.ahorroMensual);
     var calza = vivir && u.listaUF <= DS1.tramo4.hastaUF;
     cont.innerHTML =
-      (vivir ? '<a href="#departamentos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Departamentos</a>'
+      (vivir ? '<a href="#departamentos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Explorar</a>'
         : '<a href="#compra/caminos/usados" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>' + CAMINOS['individual-invertir'].nombre + ' · usados</a>') +
       '<header class="detalle-cabecera">' + botonFavorito({ id: u.id, nombre: titulo }) +
         '<h1 id="titulo-caminos" class="h2">' + titulo + '</h1>' +
@@ -9497,7 +9514,7 @@
       [mes(a.mesesTuyo), 'Firmas la escritura: es tuyo']
     ]);
     cont.innerHTML =
-      '<a href="#departamentos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Departamentos</a>' +
+      '<a href="#departamentos" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Explorar</a>' +
       '<header class="detalle-cabecera">' +
         '<h1 id="titulo-caminos" class="h2">' + esc(u.nombre) + '</h1>' +
         '<span class="tp-tipo verde">Arriendo con opción de compra</span>' +
@@ -10351,7 +10368,7 @@
   // 23-nov: Departamentos tiene dos vistas, Caminos y Edificios. null = automática (sin camino → Caminos; con camino → Edificios).
   var vistaDeptos = null;
   function tabsDeptos(v) {
-    return '<nav class="pestanas deptos-vistas" aria-label="Vistas de Departamentos">' +
+    return '<nav class="pestanas deptos-vistas" aria-label="Vistas de Explorar">' +
       [['caminos', 'Caminos'], ['edificios', 'Edificios']].map(function (t) {
         return '<a href="#departamentos/' + t[0] + '" data-vista-deptos="' + t[0] + '"' + (t[0] === v ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
       }).join('') + '</nav>';
@@ -10521,7 +10538,7 @@
     var cuadros = vivirEx ? orden.filter(function (id) { return id === 'ds19' || (ids.indexOf(id) !== -1 && (!paraTiHtml || id !== reco)); })
       : ids.filter(function (id) { return !paraTiHtml || id !== reco; });
     cont.innerHTML =
-      '<header class="encabezado">' + MARCA + '<h1 id="titulo-proyectos" class="h2" tabindex="-1">Departamentos</h1>' + tabsDeptos('caminos') + '</header>' +
+      '<header class="encabezado">' + MARCA + '<h1 id="titulo-proyectos" class="h2" tabindex="-1">Explorar</h1>' + tabsDeptos('caminos') + '</header>' +
       lineaPrioridad + preguntaHtml +
       (vivirEx
         ? paraTiHtml +
@@ -10601,7 +10618,7 @@
     var n = nFiltrosDeptos();
     var rango = rangoActual();
     cont.innerHTML =
-      '<header class="encabezado">' + MARCA + '<div class="titulo-con-boton"><h1 id="titulo-proyectos" class="h2" tabindex="-1">Departamentos</h1>' +
+      '<header class="encabezado">' + MARCA + '<div class="titulo-con-boton"><h1 id="titulo-proyectos" class="h2" tabindex="-1">Explorar</h1>' +
         '<button type="button" class="btn-filtro-ic" id="btn-deptos-filtros" aria-haspopup="dialog" aria-label="Filtros' + (n ? ', ' + n + ' puestos' : '') + '">' + icono('i-filtro') + (n ? '<span class="btn-filtro-n" aria-hidden="true">' + n + '</span>' : '') + '</button></div>' + tabsDeptos('edificios') +
         '</header>' +
       bannerCaminoHtml(cam) +
@@ -12088,7 +12105,7 @@
     if (p === 'pasos' || p === 'inicio' || p === '') return 'compra';
     return p;
   }
-  var RAICES_PESTANA = { '#compra': 'Tu compra', '#pie': 'Tu pie', '#departamentos': 'Departamentos', '#perfil': 'Perfil' };
+  var RAICES_PESTANA = { '#compra': 'Tu compra', '#pie': 'Tu pie', '#departamentos': 'Explorar', '#perfil': 'Perfil' };
   // S28-B1: Perfil vive en el avatar de arriba a la derecha de cada pestaña.
   function ponerAvatarPerfil(pantalla, hash) {
     document.querySelectorAll('.avatar-perfil').forEach(function (x) { x.remove(); });

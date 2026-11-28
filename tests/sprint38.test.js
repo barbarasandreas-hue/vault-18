@@ -98,7 +98,7 @@ test('S39c: la barra inferior vuelve a como estaba (con nombres), sin la píldor
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.doesNotMatch(css, /font-size: 0 !important/);
   assert.match(css, /la barra inferior vuelve a como estaba/);
-  ['Tu compra', 'Tu pie', 'Departamentos', 'Perfil'].forEach((t) => assert.ok(html.includes('</svg>' + t + '</a>'), t));
+  ['Tu compra', 'Tu pie', 'Explorar', 'Perfil'].forEach((t) => assert.ok(html.includes('</svg>' + t + '</a>'), t));
 })
 
 test('S39b: el azul de Tu compra dice cuánto falta para tu pie en todos los caminos; el cupo va en una línea', () => {
