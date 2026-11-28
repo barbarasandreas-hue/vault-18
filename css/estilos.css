@@ -6147,3 +6147,11 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .aa-tabla .cg-falta { display: inline-block; border: 2px dashed #7C8DA0; border-radius: 50%; background: #fff; }
 .aa-yo td.cg-ahora { background: #C4D9F5; }
 .aa-ella td.cg-ahora { background: #C5E6C7; }
+
+.se-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.se-ed { display: grid; align-content: start; justify-items: center; gap: 6px; min-width: 0; text-align: center; }
+.se-obra { position: relative; width: 100%; border-radius: 14px; padding: 6px 4px 0; }
+.se-av { position: absolute; left: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.se-av svg { width: 24px; height: 24px; }
+.se-ed strong { font-size: 15px; line-height: 1.15; }
+.se-av { top: 6px; bottom: auto; }

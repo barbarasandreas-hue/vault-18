@@ -2404,6 +2404,16 @@
         return '<button type="button" role="tab" data-vista-compra="' + t[0] + '" aria-selected="' + (vistaCompra === t[0]) + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }
+  // MAQUETA S50: «Sus pies en obra»: el edificio de cada uno crece según cuánto pie lleva. Solo porcentajes, sin montos.
+  function obraMiniHtml(o, avatar, nombre) {
+    var pct = Math.round(fraccionPie(o) * 100);
+    return '<div class="se-ed"><div class="obra-claro se-obra">' + obraSvg(o, true) + '<span class="se-av">' + avatar + '</span></div>' +
+      '<strong>' + nombre + '</strong><span class="chip">Pie al ' + pct + NBSP + '%</span></div>';
+  }
+  function susPiesHtml(avTu, avElla) {
+    var s = fotoPasos(), tuyo = s.numeros && s.cuentaVivienda ? avanceObraDe(s) : avanceObra(35, 100, true);
+    return '<section class="tarjeta aa-sec"><h2 class="h5">Su pie en obra</h2><div class="se-par">' + obraMiniHtml(tuyo, avTu, 'Tú') + obraMiniHtml(avanceObra(55, 100, true), avElla, esc(APODOS_GRUPO[4])) + '</div></section>';
+  }
   function ahorrarConAlguienHtml() {
     var hoy = Number(hoyDemo().split('-')[1]), k, cab = '<tr><td></td>';
     for (k = 5; k >= 0; k--) { var m = MESES[(hoy - 1 - k + 12) % 12]; cab += '<th scope="col"' + (k === 0 ? ' class="cg-ahora"' : '') + '>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</th>'; }
@@ -2420,6 +2430,7 @@
     var d = RETOS_GRUPO.dos;
     return '<section class="tarjeta aa-sec"><h2 class="h5">Constancia</h2>' +
         '<table class="cg-tabla aa-tabla"><caption class="oculto-visual">Quién pagó cada mes: tú y ' + esc(ella) + '</caption>' + cab + fila('Tú', estado.avatar, '', 5, 5) + fila(esc(ella), av.av, av.fondo, 6, 6) + '</table></section>' +
+      susPiesHtml(avatarSVG(estado.avatar, 24), avatarSVG(av.av, 24)) +
       '<section class="tarjeta aa-sec"><h2 class="h5">Su hábito</h2>' +
         dato('i-calendario', 'Paga el día 5 de cada mes', 'Desde junio, sin atrasos') + dato('i-flujo', 'Tiene el pago automático', 'Así no se le pasa ningún mes') +
         (estado.cuotaAutomatica ? '<p class="aa-hecho">' + icono('i-check') + 'Ya tienes tu pago automático</p>' : '<button type="button" class="btn btn-secundario btn-bloque" id="aa-auto">Activar el tuyo</button>') + '</section>' +
@@ -7992,10 +8003,10 @@
       (f < 1 ? '<g class="alcancia-moneda"><circle cx="76" cy="14" r="9" fill="#FFE300" stroke="#8A6D00" stroke-width="2"/><path d="M76 9v10" stroke="#8A6D00" stroke-width="2"/></g>' : '') +
     '</svg>';
   }
-  function obraSvg(o) {
-    var antes = estado.construido;
+  function obraSvg(o, fijo) {
+    var antes = fijo ? o.listas : estado.construido;
     var nuevaDesde = antes === null || antes > o.listas ? o.listas : antes;
-    if (antes !== o.listas) { estado.construido = o.listas; guardarEstado(); }
+    if (!fijo && antes !== o.listas) { estado.construido = o.listas; guardarEstado(); }
     var terminado = o.etapa === 'listo';
     // 11-nov (test): la viga baja solo hasta el techo de lo que va construido (antes atravesaba el edificio).
     var arriba = Math.max(o.listas - 1, o.parcial > 0 ? o.listas : 0);
