@@ -4188,7 +4188,7 @@
       cifra = formatoRedondeado(ufAPesos(estado.modo === 'vivir' ? plazoDepartamento(p, null, true).precioUF : d.listaUF));
       lineas.push(p.entregaEstimada ? 'Entrega ' + formatoFecha(p.entregaEstimada) : 'En construcción');
     } else if (p.tipo !== 'conjunto') {
-      etiqueta = 'Precio' + (conIva ? ' sin IVA' : ' del departamento');
+      etiqueta = 'Precio' + (conIva ? ' sin IVA' : p.tipo === 'venta' && cumpleChip('sin-iva', p, d) ? ' con IVA' : ' del departamento');
       cifra = formatoRedondeado(p.tipo === 'venta' && estado.modo === 'vivir' ? ufAPesos(plazoDepartamento(p).precioUF) : r.escenario.precio);
       // S43 (Bárbara): en los sin IVA se ve cuánto ganas (supuesto: baja de 10 % del precio).
       if (p.tipo === 'venta' && estado.modo === 'vivir' && cumpleChip('sin-iva', p, d)) {
@@ -5492,7 +5492,7 @@
         // S36 (lienzo P22, P25 y P62): menos scroll. Arriba el precio y cuándo sería tuyo; abajo, pestañas.
         ? '<section class="det-precio" aria-labelledby="det-llaves">' +
             (pd.on.respaldo ? '<span class="det-camino-chip">' + icono('i-grupo') + 'Con la garantía de un familiar</span>' : '') +
-            '<p class="det-etq">Precio' + (enGrupo ? ' con descuento del grupo' : p.tipo === 'venta' && piezasValidas(piezasOn()).iva ? ' sin IVA' : '') + '</p>' +
+            '<p class="det-etq">Precio' + (enGrupo ? ' con descuento del grupo' : p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0]) ? (piezasValidas(piezasOn()).iva ? ' sin IVA' : ' con IVA') : '') + '</p>' +
             '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(pd.precioUF)) + '</strong>' +
               (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0])
