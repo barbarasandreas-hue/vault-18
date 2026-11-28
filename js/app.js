@@ -2102,6 +2102,7 @@
           '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar aria-haspopup="dialog">Compartir tu grupo</button>' +
           '<p class="tg-invitar-nota">El enlace lo envías tú; la app no lee tus contactos.</p></div>' +
       '</section>' +
+      (propio ? '' : retoPrincipalHtml(p)) +
       (propio ? '<section class="tarjeta tg-toca" aria-labelledby="tg-propio-t"><span class="chip tg-chip-toca">Grupo nuevo</span>' +
           '<h2 class="h5" id="tg-propio-t">Faltan ' + plural(minimo - 1, 'persona', 'personas') + ' para el descuento</h2>' +
           '<p class="texto-apoyo"><small>Cuando se sumen, aquí verás la conversación, las votaciones y el vocero.</small></p></section>' :
@@ -2210,6 +2211,18 @@
       var idq = i === 0 ? identidadMia(p) : identidadBase(q);
       return '<span class="rg-foto"' + fotoFondo(q) + '>' + emblemaSVG(idq.emblema, idq.color, 28) + '<b>' + (i === 0 ? 'Tu grupo' : esc(idq.nombre)) + '</b></span>';
     }).join('<span class="rg-mas" aria-hidden="true">+</span>') + '</div>';
+  }
+  // MAQUETA S50: el reto activo se ve en la pantalla principal de Tu grupo, bajo «Compartir tu grupo».
+  function retoPrincipalHtml(p) {
+    var st = estado.retoGrupo;
+    if (!st || st.fase === 'votando') return '';
+    var d = RETOS_GRUPO[st.id], tot = 0, pag = 0, hecho = st.fase === 'cumplido';
+    gruposDelReto(p, st.id).forEach(function (q, i) { var rq = resumen(q); tot += rq.cuposTomados; pag += i === 0 ? datosAnillo(p).x.pagaron : datosGrupo(q).pagaron; });
+    return '<button type="button" class="tarjeta rp-reto" data-grupo-abrir="retos" aria-label="Reto de grupo: ' + esc(d.nombre) + '. Ver el reto">' +
+      '<span class="rp-cab"><span class="chip">' + (hecho ? 'Cumplido' : 'Reto de grupo' + SEP + 'mes 1 de ' + d.meses) + '</span><svg class="plegable-flecha rp-flecha" aria-hidden="true"><use href="#i-flecha"/></svg></span>' +
+      '<strong class="rp-tit">' + esc(d.nombre) + '</strong>' + fotosRetoHtml(p, st.id) +
+      (hecho ? '' : '<span class="rp-prog"><b>' + pag + ' de ' + tot + '</b> al día este mes</span>') +
+      '<span class="rp-gana"><span class="rg-dic" aria-hidden="true">' + icono(hecho ? 'i-check' : 'i-candado') + '</span><span><small>' + (hecho ? 'Tu beneficio' : 'Al cumplir') + '</small>' + d.gana + '</span></span></button>';
   }
   function retoDetalleFila() {
     var r = estado.retoGrupo;

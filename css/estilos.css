@@ -6081,3 +6081,24 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .mg-compraron .mgc-ems { display: flex; }
 .mg-compraron .mgc-ems svg + svg { margin-left: -10px; }
 .rg-foto { display: block; }
+
+.rp-reto { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 0; margin-top: 16px; }
+.rp-cab { display: flex; justify-content: space-between; align-items: center; }
+.rp-flecha { width: 18px; height: 18px; transform: rotate(-90deg); color: var(--blue-normal); }
+.rp-tit { display: block; font-size: 20px; margin: 8px 0 4px; }
+.rp-prog { display: block; font-size: 15px; color: var(--gray-semidark); margin-bottom: 8px; }
+.rp-prog b { color: var(--blue-dark); font-size: 17px; }
+.rp-gana { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px; border-radius: 14px; background: #FFF8DC; font-weight: 700; line-height: 1.2; }
+.rp-gana .rg-dic { width: 36px; height: 36px; background: #FFF3C2; }
+.rp-gana .rg-dic .icono { color: #4A3B00; }
+.rp-gana small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--gray-semidark); }
+.rp-reto .rg-barra { display: block; }
+
+.rp-reto .rg-fotos { margin: 4px 0 10px; }
+.rp-gana { background: #E3F2E4; }
+.rp-gana .rg-dic { background: #C9E6CB; }
+.rp-gana .rg-dic .icono { color: var(--green-dark); }
+.rg-gana-fila .rg-dic { background: #C9E6CB; }
+.rg-gana-fila .rg-dic .icono { color: var(--green-dark); }
+.rg-premio { background: #E3F2E4; }
+.rg-gana { background: #D5EAD6; color: var(--green-dark); }
