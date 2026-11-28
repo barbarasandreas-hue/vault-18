@@ -2116,7 +2116,7 @@
     return '<section class="tarjeta tg-hero tg-con-id" aria-labelledby="tg-nombre" style="--gc:' + COLORES_GRUPO[idg.color] + '">' +
         grupoAnilloHtml(p, r, x) +
         '<div class="tg-hero-cuerpo"><div class="franja-bci" aria-hidden="true"></div>' +
-          '<p class="tg-camino">Compra en grupo' + SEP + esc(p.nombre) + '</p>' +
+          '<p class="tg-camino">' + esc(p.nombre) + '</p>' +
           '<div class="tg-id">' + emblemaSVG(idg.emblema, idg.color, 56) + '<span><h2 class="h4 tg-id-nombre" id="tg-nombre">' + esc(idg.nombre) + '</h2>' +
             (idg.lema ? '<em class="tg-id-lema">«' + esc(idg.lema) + '»</em>' : '') +
             '<small class="tg-id-dato">' + plural(r.cuposTomados, 'persona', 'personas') + SEP +
@@ -2127,7 +2127,6 @@
             '<li class="t-verde"><strong>' + x.pagaron + ' de ' + r.cuposTomados + '</strong>pagaron ' + MESES[Number(hoyDemo().split('-')[1]) - 1] + '</li>' +
             '<li class="t-amarillo"><strong>' + x.obra + NBSP + '%</strong>de la obra' + (p.entregaEstimada && mesesParaEntrega(p) > 0 ? '<small class="tg-termina">termina ' + fechaLlaves(0, p.entregaEstimada).replace(/^(\w{3})\w*\s+de\s+/, '$1 ') + '</small>' : '') + '</li>' +
           '</ul>' +
-          logrosGrupoHtml(r, x) +
           '<button type="button" class="btn btn-secundario btn-bloque tg-invitar" data-grupo-invitar aria-haspopup="dialog">Compartir tu grupo</button>' +
           '<p class="tg-invitar-nota">El enlace lo envías tú; la app no lee tus contactos.</p></div>' +
       '</section>' +
@@ -2147,6 +2146,8 @@
         fila('vocero', 't-verde', 'i-persona', 'Vocero', (estado.voceroYo ? 'Te ofreciste como vocero' : APODOS_GRUPO[0] + SEP + '3 de 4 votos'), 0)) +
         fila('reglas', 't-rojo', 'i-documento', 'Reglas del grupo', (p.cupos || 10) + ' personas' + SEP + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos' + SEP + 'sales gratis', 0) +
       '</ul></section>' +
+      // S50 (Bárbara): los logros no son lo principal de Tu grupo; van al final, más discretos.
+      '<section class="tarjeta tg-logros-tarjeta">' + logrosGrupoHtml(r, x) + '</section>' +
       // S44 (Bárbara): salir del grupo se encuentra fácil, pero antes avisa qué pierdes tú y qué pierde el grupo.
       '<p class="texto-centro tg-salir"><button type="button" class="enlace" id="btn-salir-grupo" aria-haspopup="dialog">Salir del grupo</button></p>';
     // S43 (Bárbara): sin el dibujo de la obra; la fecha de término va en el cuadro de la obra.

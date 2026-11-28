@@ -5666,9 +5666,9 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .tga-p, .tga-v { transform-origin: center; cursor: pointer; }
 .tga-p:focus-visible, .tga-v:focus-visible { outline: 3px solid var(--blue-normal); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
-  .tga-gira { animation: tga-gira 60s linear infinite; }
-  .tga-gira .tga-p { animation: tga-gira 60s linear infinite reverse; }
-  .tga-gira .tga-v { animation: tga-gira 60s linear infinite reverse; }
+  .tga-gira { animation: tga-gira 110s linear infinite; }
+  .tga-gira .tga-p { animation: tga-gira 110s linear infinite reverse; }
+  .tga-gira .tga-v { animation: tga-gira 110s linear infinite reverse; }
   .tga-v circle { animation: tga-late 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .tga-conf { animation: tga-cae 2.6s linear infinite; }
 }
@@ -5895,3 +5895,14 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .recorrido-previa li:not(:last-child)::before { left: 22px; }
 .fc-cuidado { margin-bottom: 16px; }
 .fc-cuidado + .camino-es-tuyo { margin-top: 4px; }
+
+/* S50: Tu grupo: el ícono de cada logro, centrado; los logros, más discretos y al final */
+.tg-medalla .icono, .tg-medalla svg { display: block; margin: 0; vertical-align: 0; flex: none; }
+.tg-medalla .icono { color: inherit; }
+.tg-logros-tarjeta { padding-top: 14px; padding-bottom: 8px; }
+.tg-logros-tarjeta .tg-logros-t { margin: 0; font-size: 15px; color: var(--gray-semidark); }
+.tg-logros-tarjeta .tg-logros { margin: 10px 0 8px; }
+.tg-logros-tarjeta .tg-medalla { width: 40px; height: 40px; box-shadow: 0 0 0 3px #FFF6CC; }
+.tg-logros-tarjeta .tg-medalla svg { width: 20px; height: 20px; }
+.tg-logros-tarjeta .tg-logros li { font-size: 12px; font-weight: 600; }
+.tg-accesos + .tg-logros-tarjeta { margin-top: 12px; }
