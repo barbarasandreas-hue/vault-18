@@ -2426,6 +2426,8 @@
       '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir link</button></section>';
   }
   // La IA recomienda personas parecidas; tú eliges con quién compararte (nadie viene elegido).
+  var NOMBRES_PARECIDOS = { 4: 'Cami', 1: 'Nico', 2: 'Pati' };
+  function nombreParecido(i) { return NOMBRES_PARECIDOS[i] || APODOS_GRUPO[i]; }
   var PARECIDOS_AHORRO = [{ i: 4, motivos: ['Misma zona'] }, { i: 1, motivos: ['Misma etapa'] }, { i: 2, motivos: ['1 dormitorio'] }];
   function avatarParecido(idx) {
     var sem = 0;
@@ -2436,9 +2438,9 @@
     return '<section class="tarjeta aa-sec aa-reco"><h2 class="h5">Te recomendamos a estas personas</h2><p class="texto-apoyo"><small>Parecidas a ti. Elige con quién comparar tu constancia.</small></p><ul class="aa-lista">' +
       PARECIDOS_AHORRO.map(function (c) {
         var av = avatarParecido(c.i);
-        return '<li><span class="tg-av cg-av aa-ra" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 44) + '</span><span class="aa-rt2"><strong>' + esc(APODOS_GRUPO[c.i]) + '</strong>' +
+        return '<li><span class="tg-av cg-av aa-ra" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 44) + '</span><span class="aa-rt2"><strong>' + esc(nombreParecido(c.i)) + '</strong>' +
           '<span class="aa-motivos">' + '<span class="chip">' + c.motivos[0] + '</span>' + '</span></span>' +
-          '<button type="button" class="btn btn-secundario btn-sm" data-par-ahorro="' + c.i + '" aria-label="Elegir a ' + esc(APODOS_GRUPO[c.i]) + '">Elegir</button></li>';
+          '<button type="button" class="btn btn-secundario btn-sm" data-par-ahorro="' + c.i + '" aria-label="Elegir a ' + esc(nombreParecido(c.i)) + '">Elegir</button></li>';
       }).join('') + '</ul></section>';
   }
   function ahorrarConAlguienHtml() {
@@ -2447,7 +2449,7 @@
     cab += '</tr>';
     var idx = estado.parAhorro;
     if (idx === null || idx === undefined) return recomendadosHtml() + amigoCompartirHtml();
-    var ella = APODOS_GRUPO[idx], av = avatarParecido(idx);
+    var ella = nombreParecido(idx), av = avatarParecido(idx);
     var fila = function (nombre, avatar, fondo, pagos, seguidos) {
       var f = '<tr class="' + (nombre === 'Tú' ? 'aa-yo' : 'aa-ella') + '"><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (fondo ? ' style="--fondo:' + fondo + '"' : '') + '>' + avatarSVG(avatar, 26) + '</span>' + '<span class="aa-n">' + nombre + '</span></th>';
       for (k = 0; k < 6; k++) f += '<td' + (k === 5 ? ' class="cg-ahora"' : '') + '>' + (k < pagos ? '<span class="cg-ok" role="img" aria-label="Pagó">' + icono('i-check') + '</span>' : '<span class="cg-falta" role="img" aria-label="Aún no paga"></span>') + '</td>';
@@ -2471,10 +2473,10 @@
   }
   function enlazarAhorrarConAlguien(cont) {
     var b;
-    cont.querySelectorAll('[data-par-ahorro]').forEach(function (x) { x.addEventListener('click', function () { estado.parAhorro = Number(x.dataset.parAhorro); vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); toast('Ahora comparas con ' + APODOS_GRUPO[estado.parAhorro] + '.'); }); });
+    cont.querySelectorAll('[data-par-ahorro]').forEach(function (x) { x.addEventListener('click', function () { estado.parAhorro = Number(x.dataset.parAhorro); vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); toast('Ahora comparas con ' + nombreParecido(estado.parAhorro) + '.'); }); });
     if ((b = cont.querySelector('#aa-cambiar'))) b.addEventListener('click', function () { estado.parAhorro = null; vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); });
     if ((b = cont.querySelector('#aa-auto'))) b.addEventListener('click', function () { estado.cuotaAutomatica = true; guardarEstado(); renderCamino(); toast('Cuota automática el día 5.'); });
-    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + APODOS_GRUPO[estado.parAhorro] + '.'); });
+    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + nombreParecido(estado.parAhorro) + '.'); });
     if ((b = cont.querySelector('#aa-compartir'))) b.addEventListener('click', function () {
       var url = location.href.split('#')[0], texto = 'Ahorremos juntos para comprar nuestro primer departamento, en Primer Peldaño.';
       if (navigator.share) { navigator.share({ title: 'Primer Peldaño', text: texto, url: url }).catch(function () {}); return; }
