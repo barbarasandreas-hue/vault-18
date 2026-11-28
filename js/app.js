@@ -5515,6 +5515,8 @@
             '<p class="det-etq">Precio' + (enGrupo ? ' con descuento del grupo' : p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0]) ? (piezasValidas(piezasOn()).iva ? ' sin IVA' : ' con IVA') : '') + '</p>' +
             '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(pd.precioUF)) + '</strong>' +
               (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
+            (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0]) && ivaFueraDePlazo(pd)
+              ? '<p class="det-iva-pildora"><span class="tp-iva no">Sin IVA hasta dic 2027: con tu ahorro no alcanzas</span></p>' : '') +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0]) && !ivaFueraDePlazo(pd)
               ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + (ivaFueraDePlazo(pd) ? '' : icono('i-alcancia')) + '<span>' + (ivaFueraDePlazo(pd)
                   ? 'Sin IVA hasta dic 2027: con tu ahorro no alcanzas'

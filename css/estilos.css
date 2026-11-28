@@ -6189,3 +6189,4 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 
 /* S50 · aviso de IVA fuera de plazo: píldora amarilla en la tarjeta */
 .tp-iva.no { padding: 3px 10px; border-radius: 999px; background: var(--yellow-20); color: var(--gray-dark); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.det-iva-pildora { margin: 6px 0 2px; }
