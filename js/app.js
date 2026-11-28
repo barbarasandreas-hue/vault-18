@@ -9557,10 +9557,13 @@
     var p = proyectoCompra();
     return !!(p && CAMINOS[id] && !CAMINOS[id].ficha && enGrupoDe(p) !== !!CAMINOS[id].grupo) || !!(p && id === 'arriendo-opcion');
   }
+  // S50 (Bárbara): los pasos del camino se dibujan como en «Tus pasos con fechas» (línea, círculos centrados, check), sin los números sueltos.
   function listaPasosPrevia(h) {
-    return '<ol class="pasos-previa">' + h.hitos.map(function (x, i) {
-      return '<li class="' + x.estado + '"><span class="pasos-previa-num" aria-hidden="true">' + (x.estado === 'hecho' ? icono('i-check') : i + 1) + '</span>' +
-        '<span><strong>' + x.nombre + '</strong><small>' + (x.estado === 'hecho' ? 'Ya lo hiciste' : x.gana) + '</small></span></li>';
+    return '<ol class="recorrido-lista recorrido-previa">' + h.hitos.map(function (x, i) {
+      return '<li class="' + x.estado + '"><div class="recorrido-fila">' +
+        '<span class="recorrido-punto" aria-hidden="true">' + (x.estado === 'hecho' ? '✓' : i + 1) + '</span>' +
+        '<span class="recorrido-texto"><strong>' + x.nombre + '</strong>' +
+        (x.estado === 'hecho' ? '<span class="recorrido-fecha">Listo</span>' : '<small>' + x.gana + '</small>') + '</span></div></li>';
     }).join('') + '</ol>';
   }
   // ---------- S32-B4: Comparar caminos ----------

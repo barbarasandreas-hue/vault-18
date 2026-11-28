@@ -5886,3 +5886,12 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .fc-numeros > .t-verde small:nth-of-type(1), .fc-numeros > .t-amarillo small:nth-of-type(1) { grid-area: etq; }
 .fc-numeros > .t-verde strong, .fc-numeros > .t-amarillo strong { grid-area: val; }
 .fc-numeros > .t-verde small:last-child, .fc-numeros > .t-amarillo small:last-child { grid-area: nota; }
+
+/* S50: pasos del camino con el mismo diseño que «Tus pasos», dentro de la ficha */
+.recorrido-previa { margin: 8px 0 0; padding: 0; background: transparent; border-radius: 0; }
+.recorrido-previa .recorrido-fila { cursor: default; }
+.recorrido-previa .recorrido-fila:hover { background: transparent; }
+.recorrido-previa .recorrido-punto { box-sizing: border-box; }
+.recorrido-previa li:not(:last-child)::before { left: 22px; }
+.fc-cuidado { margin-bottom: 16px; }
+.fc-cuidado + .camino-es-tuyo { margin-top: 4px; }
