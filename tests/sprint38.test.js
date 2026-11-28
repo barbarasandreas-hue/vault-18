@@ -221,7 +221,7 @@ test('S44: correcciones del recorrido (ayudas incluidas, sin IVA a tiempo, visit
   assert.doesNotMatch(app, /estado\.visitas\[k\]\.fue; \}\) \|\| !!c/);
   assert.match(app, /function abrirSalirGrupo\(boton\)/);
   assert.match(app, /Entiendo lo que dejo yo y lo que queda con el grupo/);
-  assert.match(app, /Lo que pierde el grupo/);
+  assert.match(app, /Lo que queda con tu grupo/);
   assert.match(app, /chip-alcanza">Te alcanza/);
 });
 
