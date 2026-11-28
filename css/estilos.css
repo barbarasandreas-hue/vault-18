@@ -6102,3 +6102,29 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .rg-gana-fila .rg-dic .icono { color: var(--green-dark); }
 .rg-premio { background: #E3F2E4; }
 .rg-gana { background: #D5EAD6; color: var(--green-dark); }
+
+.ca-comparar { margin-top: 16px; }
+.ca-comparar .cg-tabla { margin: 10px 0 6px; }
+.ca-por { margin: 4px 0 12px; color: var(--gray-semidark); }
+
+/* S50 · Ahorrar con alguien */
+.aa-sec { margin-top: 16px; }
+.aa-tabla { margin-top: 8px; }
+.aa-tabla .cg-nombre { text-align: left; font-size: 16px; }
+.aa-tabla .cg-nombre .cg-av { margin-right: 8px; }
+.aa-seg { display: block; margin-left: 42px; font-size: 13px; font-weight: 400; color: var(--gray-semidark); }
+.aa-hecho { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-weight: 700; color: var(--green-dark); }
+.aa-hecho .icono { margin: 0; width: 22px; height: 22px; color: var(--green-normal); }
+.aa-par { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; }
+.aa-par b { color: var(--green-normal); font-size: 26px; }
+.aa-gr, .aa-gr svg { width: 52px !important; height: 52px !important; }
+.aa-rt { text-align: center; margin: 6px 0 2px; }
+.aa-reto .texto-apoyo { text-align: center; }
+.aa-gana { display: flex; gap: 10px; align-items: center; margin: 12px 0; padding: 10px; border-radius: 14px; background: #E3F2E4; font-weight: 700; line-height: 1.2; }
+.aa-gana .rg-dic { width: 36px; height: 36px; background: #C9E6CB; }
+.aa-gana .rg-dic .icono { color: var(--green-dark); }
+.aa-gana small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--gray-semidark); }
+.aa-amigo { display: grid; gap: 10px; margin-top: 16px; border: 2px dashed var(--blue-normal); background: #F4F8FE; }
+.aa-slot { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed var(--blue-normal); display: grid; place-items: center; }
+.aa-slot .icono { width: 24px; height: 24px; color: var(--blue-normal); margin: 0; }
+#aa-reto:disabled { background: #E3F2E4; color: var(--green-dark); border-color: transparent; opacity: 1; }

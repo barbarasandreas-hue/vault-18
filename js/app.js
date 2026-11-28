@@ -2187,7 +2187,7 @@
   // ===== S50 (Bárbara, 28-nov): constancia del grupo, retos de grupo y «Así compraron otros grupos» =====
   // Los beneficios de los retos son un EJEMPLO del prototipo: Bci todavía no los ofrece y hay que validarlos con el banco.
   var RETOS_GRUPO = {
-    dos: { nombre: 'De a dos', titulo: 'Reto de a dos', ic: 'i-grupo', meses: 3, lograr: '3 meses con todas las cuotas al día', apoyo: 'Los dos grupos, cada uno con su cuota',
+    dos: { nombre: 'De a dos', titulo: 'Reto de a dos', ic: 'i-grupo', meses: 6, lograr: '6 meses con todas las cuotas al día', apoyo: 'Los dos grupos, cada uno con su cuota',
       gana: 'Gastos del crédito con 50' + NBSP + '% de descuento', chip: 'Gastos del crédito −50' + NBSP + '%', ganaApoyo: 'Se aplica al firmar tu crédito en Bci' },
     constancia: { nombre: 'Constancia', titulo: 'Reto de constancia', ic: 'i-escalera', meses: 6, lograr: '6 meses con todas las cuotas al día', apoyo: 'Solo tu grupo, cada uno con su cuota',
       gana: 'Respuesta más rápida a tu preaprobación', chip: 'Preaprobación más rápida', ganaApoyo: 'Bci responde antes cuando pides tu crédito' },
@@ -2395,15 +2395,65 @@
     if (a) vistaCompra = 'grupo';
   });
 
+  // S50 (Bárbara): en compra directa, la pestaña «Ahorrar con alguien»: la constancia de alguien parecido o de un amigo.
+  var vistaAmigoRetoEnviado = false;
+  function enAmigoCompra() { var x = proximoPaso(); return !!(estado.compra && x.paso < 4 && estado.modo === 'vivir' && !enGrupoCompra() && !enFamiliaCompra() && !esArriendo()); }
+  function selectorAmigoHtml() {
+    return '<div class="pestanas tg-selector" role="tablist" aria-label="Tu compra o ahorrar con alguien">' +
+      [['compra', 'Tu compra'], ['amigo', 'Ahorrar con alguien']].map(function (t) {
+        return '<button type="button" role="tab" data-vista-compra="' + t[0] + '" aria-selected="' + (vistaCompra === t[0]) + '">' + t[1] + '</button>';
+      }).join('') + '</div>';
+  }
+  function ahorrarConAlguienHtml() {
+    var hoy = Number(hoyDemo().split('-')[1]), k, cab = '<tr><td></td>';
+    for (k = 5; k >= 0; k--) { var m = MESES[(hoy - 1 - k + 12) % 12]; cab += '<th scope="col"' + (k === 0 ? ' class="cg-ahora"' : '') + '>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</th>'; }
+    cab += '</tr>';
+    var ella = APODOS_GRUPO[4], pp = proyectoCompra(), sem = 0;
+    try { sem = datosAnillo(pp).x.semilla || 0; } catch (e) {}
+    var av = AVATARES_REGALO[(sem + 4 - 1 + AVATARES_REGALO.length * 2) % AVATARES_REGALO.length];
+    var fila = function (nombre, avatar, fondo, pagos, seguidos) {
+      var f = '<tr><th scope="row" class="cg-nombre"><span class="tg-av cg-av"' + (fondo ? ' style="--fondo:' + fondo + '"' : '') + '>' + avatarSVG(avatar, 26) + '</span>' + nombre + '<small class="aa-seg">' + seguidos + ' seguidos</small></th>';
+      for (k = 0; k < 6; k++) f += '<td' + (k === 5 ? ' class="cg-ahora"' : '') + '>' + (k < pagos ? '<span class="cg-ok" role="img" aria-label="Pagó">' + icono('i-check') + '</span>' : '<span class="cg-falta" role="img" aria-label="Aún no paga"></span>') + '</td>';
+      return f + '</tr>';
+    };
+    var dato = function (ic, t, s) { return '<div class="rg-dato"><span class="rg-dic" aria-hidden="true">' + icono(ic) + '</span><span><strong>' + t + '</strong><small>' + s + '</small></span></div>'; };
+    var d = RETOS_GRUPO.dos;
+    return '<section class="tarjeta aa-sec"><h2 class="h5">Constancia</h2>' +
+        '<table class="cg-tabla aa-tabla"><caption class="oculto-visual">Quién pagó cada mes: tú y ' + esc(ella) + '</caption>' + cab + fila('Tú', estado.avatar, '', 5, 5) + fila(esc(ella), av.av, av.fondo, 6, 6) + '</table></section>' +
+      '<section class="tarjeta aa-sec"><h2 class="h5">Su hábito</h2>' +
+        dato('i-calendario', 'Paga el día 5 de cada mes', 'Desde junio, sin atrasos') + dato('i-flujo', 'Tiene el pago automático', 'Así no se le pasa ningún mes') +
+        (estado.cuotaAutomatica ? '<p class="aa-hecho">' + icono('i-check') + 'Ya tienes tu pago automático</p>' : '<button type="button" class="btn btn-secundario btn-bloque" id="aa-auto">Activar el tuyo</button>') + '</section>' +
+      '<section class="tarjeta aa-sec aa-reto"><h2 class="h5">Reto de a dos</h2>' +
+        '<div class="aa-par"><span class="tg-av cg-av aa-gr">' + avatarSVG(estado.avatar, 52) + '</span><b aria-hidden="true">+</b><span class="tg-av cg-av aa-gr" style="--fondo:' + av.fondo + '">' + avatarSVG(av.av, 52) + '</span></div>' +
+        '<h3 class="h4 aa-rt">' + d.meses + ' meses al día los dos</h3><p class="texto-apoyo"><small>Cada uno con su pago. Si cumplen, ganan.</small></p>' +
+        '<div class="aa-gana"><span class="rg-dic" aria-hidden="true">' + icono('i-candado') + '</span><span><small>Al cumplir</small>' + d.gana + '</span></div>' +
+        '<button type="button" class="btn btn-primario btn-bloque" id="aa-reto"' + (vistaAmigoRetoEnviado ? ' disabled' : '') + '>' + (vistaAmigoRetoEnviado ? 'Propuesta enviada' : 'Proponerle el reto') + '</button>' +
+        '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo.</p></section>' +
+      '<section class="tarjeta aa-amigo"><span class="aa-slot" aria-hidden="true">' + icono('i-persona') + '</span><div><h2 class="h5">¿Un amigo que también quiere comprar?</h2><p class="texto-apoyo"><small>Compártele la app y comparen su constancia.</small></p></div>' +
+        '<button type="button" class="btn btn-secundario btn-bloque" id="aa-compartir">Compartir la app</button></section>';
+  }
+  function enlazarAhorrarConAlguien(cont) {
+    var b;
+    if ((b = cont.querySelector('#aa-auto'))) b.addEventListener('click', function () { estado.cuotaAutomatica = true; guardarEstado(); renderCamino(); toast('Cuota automática el día 5.'); });
+    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + APODOS_GRUPO[4] + '.'); });
+    if ((b = cont.querySelector('#aa-compartir'))) b.addEventListener('click', function () {
+      var url = location.href.split('#')[0], texto = 'Ahorremos juntos para comprar nuestro primer departamento, en Primer Peldaño.';
+      if (navigator.share) { navigator.share({ title: 'Primer Peldaño', text: texto, url: url }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto + ' ' + url).then(function () { toast('Enlace copiado.'); }, function () { toast('No se pudo copiar el enlace.'); });
+      else toast('No se pudo copiar el enlace.');
+    });
+  }
+
   function renderCamino() {
     var x = proximoPaso();
     var avisos = avisosIA(x);
     var conGrupo = x.paso < 4 && enGrupoCompra();
     var conFamilia = !conGrupo && x.paso < 4 && enFamiliaCompra();
-    if ((!conGrupo && vistaCompra === 'grupo') || (!conFamilia && vistaCompra === 'familia')) vistaCompra = 'compra';
+    var conAmigo = !conGrupo && !conFamilia && enAmigoCompra();
+    if ((!conGrupo && vistaCompra === 'grupo') || (!conFamilia && vistaCompra === 'familia') || (!conAmigo && vistaCompra === 'amigo')) vistaCompra = 'compra';
     var cabeza = '<header class="encabezado">' + FIGURAS +
         campana() + '<h1 id="titulo-inicio" class="h2" tabindex="-1">Tu compra</h1>' +
-        (conGrupo ? selectorGrupoHtml() : conFamilia ? selectorFamiliaHtml() : '') +
+        (conGrupo ? selectorGrupoHtml() : conFamilia ? selectorFamiliaHtml() : conAmigo ? selectorAmigoHtml() : '') +
       '</header>';
     var enlazarSelector = function () {
       document.querySelectorAll('[data-vista-compra]').forEach(function (b) {
@@ -2420,6 +2470,11 @@
         });
       });
     };
+    if (conAmigo && vistaCompra === 'amigo') {
+      $('inicio-principal').innerHTML = cabeza + ahorrarConAlguienHtml();
+      enlazarSelector(); enlazarAhorrarConAlguien($('inicio-principal'));
+      return;
+    }
     if (conFamilia && vistaCompra === 'familia') {
       $('inicio-principal').innerHTML = cabeza + tuFamiliaHtml();
       enlazarSelector(); enlazarTuFamilia($('inicio-principal'));
