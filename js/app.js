@@ -4188,7 +4188,7 @@
       cifra = formatoRedondeado(ufAPesos(estado.modo === 'vivir' ? plazoDepartamento(p, null, true).precioUF : d.listaUF));
       lineas.push(p.entregaEstimada ? 'Entrega ' + formatoFecha(p.entregaEstimada) : 'En construcción');
     } else if (p.tipo !== 'conjunto') {
-      etiqueta = 'Precio' + (conIva ? ' sin IVA' : p.tipo === 'venta' && cumpleChip('sin-iva', p, d) ? ' con IVA' : ' del departamento');
+      etiqueta = 'Precio' + (conIva ? ' sin IVA' : ' del departamento');
       cifra = formatoRedondeado(p.tipo === 'venta' && estado.modo === 'vivir' ? ufAPesos(plazoDepartamento(p).precioUF) : r.escenario.precio);
       // S43 (Bárbara): en los sin IVA se ve cuánto ganas (supuesto: baja de 10 % del precio).
       if (p.tipo === 'venta' && estado.modo === 'vivir' && cumpleChip('sin-iva', p, d)) {
