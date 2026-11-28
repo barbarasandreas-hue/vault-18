@@ -6159,9 +6159,9 @@
       '<section aria-labelledby="titulo-espera">' + cejaPreaprobacion() + partesPostula('Resultado') +
         '<div class="tarjeta espera-bci">' +
           '<span class="espera-reloj" aria-hidden="true">' + icono('i-pronto') + '</span>' +
-          '<h2 class="h3" id="titulo-espera">Bci está revisando tu solicitud</h2>' +
+          '<h2 class="h3" id="titulo-espera">Estamos revisando tu solicitud</h2>' +
           '<p class="texto-apoyo">Responde en <strong>' + DIAS_RESPUESTA_BCI + '</strong>. Te avisamos cuando esté lista.</p>' +
-          '<ol class="espera-linea"><li class="hecho">Enviaste tus datos y documentos</li><li class="actual">Bci revisa tu sueldo y tus deudas</li><li>Te llega la respuesta</li></ol>' +
+          '<ol class="espera-linea"><li class="hecho">Enviaste tus datos y documentos</li><li class="actual">Revisamos tu sueldo y tus deudas</li><li>Te llega la respuesta</li></ol>' +
         '</div>' +
         '<button type="button" class="btn btn-primario btn-lg btn-bloque" id="btn-avanzar-tiempo">' + icono('i-pronto') + 'Avanzar 3 días</button>' +
         '<p class="texto-centro"><a class="enlace" href="#compra">Volver a tus pasos</a></p>' +
@@ -11609,7 +11609,6 @@
         // 11-nov (test): el mensaje se puede editar y no dice cuánto llevas del pie.
         '<div class="campo"><label for="mensaje-regalo">Tu mensaje (puedes cambiarlo)</label>' +
           '<textarea id="mensaje-regalo" class="campo-texto mensaje-regalo" rows="5" maxlength="400">' + esc(estado.listaRegalos.mensaje || textoMensajeRegalo()) + '</textarea></div>' +
-        '<p class="texto-apoyo"><small>Sin montos ni cuánto llevas: solo tu mensaje y el enlace.</small></p>' +
         '<div class="acciones"><button type="button" class="btn btn-primario btn-bloque" id="btn-compartir-regalo">Compartir enlace</button>' +
         '<a class="btn btn-terciario btn-bloque" href="#regalo">Ver como familia</a></div>';
     };

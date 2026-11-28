@@ -5858,3 +5858,10 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .tg-id-dato .tg-cambiar { font-size: 13px; padding: 0; min-height: 0; vertical-align: baseline; }
 /* S49: sonidos. El detalle del interruptor va en su propia línea. */
 #sw-sonidos small { display: block; font-size: 13px; color: var(--gray-semidark); margin-top: 2px; }
+
+/* S50: «Si juntas al mes» dentro de la tarjeta de la cuota */
+.pie-cuota-mes { grid-template-columns: minmax(0, 1fr); }
+.pie-cuota-mes > * { min-width: 0; max-width: 100%; }
+.pie-cuota-mes .pie-si-juntas.dentro { box-shadow: none !important; border-radius: 0 !important; background: transparent; padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--gray-semilight) !important; }
+.pie-cuota-mes .delta-plazo:empty { display: none; }
+.pie-cuota-mes .pie-tuyo, .pie-cuota-mes .pt-fila { flex-wrap: wrap; row-gap: 2px; }
