@@ -903,13 +903,7 @@
           '<button type="button" class="enlace" data-presentarme="' + esc(p.id) + '" aria-haspopup="dialog">' + (yo ? 'Editar' : 'Presentarme') + '</button></li>' : '') +
       '</ul>' +
       (!miembro ? '<p class="vecinos-nota"><small>Al unirte podrás presentarte, escribir en el muro del grupo y sumarte a la visita a la obra.</small></p>' : '' +
-      // Muro moderado.
-      '<h3 class="h5 grupo-sub">Muro del grupo</h3>' +
-      '<ul class="muro">' + mensajes + '</ul>' +
-      '<form class="muro-form" data-muro="' + esc(p.id) + '"><label class="oculto-visual" for="muro-' + esc(p.id) + '">Escribe un saludo</label>' +
-        '<input id="muro-' + esc(p.id) + '" class="campo-texto" maxlength="140" placeholder="Escribe un saludo…" autocomplete="off">' +
-        '<button type="submit" class="btn btn-secundario-dark btn-sm">Enviar</button></form>' +
-      '<p class="vecinos-nota"><small>Lo modera Bci. Nadie ve tu teléfono, tu sueldo ni tus pagos.</small></p>' +
+      '<p class="vecinos-nota"><small>Nadie ve tu teléfono, tu sueldo ni tus pagos.</small></p>' +
       // Visita a la obra en grupo.
       '<div class="grupo-visita">' + icono('i-calendario', 'icono-grande') + '<span><strong>Visita a la obra en grupo</strong>' +
         '<small>' + textoVisita({ fecha: fechaVisita, hora: '11:00' }) + '</small><small>' + plural(vanVisita, 'persona va', 'personas van') + '</small></span>' +
@@ -1959,10 +1953,10 @@
       (p.cierre ? '<ul class="gp-datos">' + dato('i-calendario', (cerrado ? 'Cerró el ' : 'Cierra el ') + '<strong>' + fechaCorta(p.cierre) + '</strong>') + '</ul>' : '') +
       '</div></section>' +
       fichaGrupoHtml(p) +
-      '<section class="tarjeta gp-sec" aria-labelledby="gp-como"><h3 class="h5" id="gp-como">Cómo funciona</h3><ol class="gp-linea">' +
+      '<details class="tarjeta gp-sec gp-det"><summary><span>Cómo funciona</span><svg class="plegable-flecha" aria-hidden="true"><use href="#i-flecha"/></svg></summary><ol class="gp-linea">' +
         paso('Se junta el grupo', 'Mínimo ' + (p.cupos || 10) + ' personas' + (p.cierre ? ' hasta el ' + fechaCorta(p.cierre) : '')) +
         paso('Se fija el descuento', pct + NBSP + '% menos para todos') +
-        paso('Firman juntos', 'Cada uno con su crédito en Bci') + '</ol></section>' +
+        paso('Firman juntos', 'Cada uno con su crédito en Bci') + '</ol></details>' +
       '<section class="gp-seguro" aria-labelledby="gp-retira"><h3 class="h5" id="gp-retira">' + icono('i-escudo') + 'Tu seguridad en el grupo</h3>' +
         bandaConfianza() + siAlguienSeVa(p).replace('<details class="si-se-va">', '<details class="si-se-va" open>') + '</section>' +
       conoceTuGrupo(p, resumen(p));

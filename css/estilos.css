@@ -5978,3 +5978,17 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .gp-seguro .grupo-confianza { margin: 0 0 10px; }
 .gp-seguro .si-se-va { background: #fff; border-radius: 12px; padding: 0 12px; }
 .gp-hero + .ficha-grupo { margin-top: 16px; }
+
+/* S50: reglas más bajas (ícono al lado) y «Cómo funciona» plegable */
+.ficha-grupo .reglas-grupo { gap: 8px; }
+.ficha-grupo .regla-grupo { grid-template-columns: 30px 1fr; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; font-size: 12.5px; }
+.ficha-grupo .regla-grupo strong { font-size: 15px; line-height: 1.15; }
+.ficha-grupo .rg-ic { width: 30px; height: 30px; border-radius: 9px; }
+.ficha-grupo .rg-ic svg { width: 18px; height: 18px; }
+.gp-det { padding: 0; }
+.gp-det summary { display: flex; align-items: center; justify-content: space-between; padding: 16px; font-weight: 700; font-size: 17px; cursor: pointer; list-style: none; }
+.gp-det summary::-webkit-details-marker { display: none; }
+.gp-det summary .plegable-flecha { width: 18px; height: 18px; color: var(--blue-dark, #1D5699); transition: transform .2s; }
+.gp-det[open] summary .plegable-flecha { transform: rotate(180deg); }
+.gp-det .gp-linea { padding: 0 16px 14px; }
+.gp-det .gp-linea::before { left: 31px; top: 24px; bottom: 30px; }
