@@ -2254,7 +2254,7 @@
   }
   function abrirRetosGrupo(p, boton, ver) {
     var st = estado.retoGrupo, id = st ? st.id : ver, d = id ? RETOS_GRUPO[id] : null;
-    var nota = '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo, por validar con Bci.</p>';
+    var nota = '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo.</p>';
     var dato = function (ic, etq, valor, apoyo, cls) {
       return '<div class="rg-dato' + (cls ? ' ' + cls : '') + '"><span class="rg-dic" aria-hidden="true">' + icono(ic) + '</span><span><small class="rg-etq">' + etq + '</small><strong>' + valor + '</strong><small>' + apoyo + '</small></span></div>';
     };
