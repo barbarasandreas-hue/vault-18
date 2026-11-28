@@ -6186,3 +6186,6 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .dc-tarjeta.dc-claro .dc-datos span { background: rgba(43,34,0,.12); }
 .dc-tarjeta.dc-claro .dc-comparar { border-color: rgba(43,34,0,.55); color: #2B2200; }
 .dc-tarjeta[style*="#A5171F"] { box-shadow: 0 6px 16px rgba(165,23,31,.28); }
+
+/* S50 · aviso de IVA sin tono de advertencia */
+.det-iva.no { background: var(--blue-20); color: var(--blue-dark); }

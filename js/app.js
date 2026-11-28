@@ -3464,7 +3464,7 @@
       '</header>' +
       '<ul class="ayudas-lista">' + ids.map(function (id, i) { return fila(id, i === 0); }).join('') + '</ul>' +
       (camino === 'grupo-vivir' ? '<p class="texto-apoyo"><small>Sin IVA: ' + RAZON_CHIP['sin-iva'] + '</small></p>' : '') +
-      '<p class="llega-sello">Montos referenciales. Sin contar que el departamento suba de precio.</p>';
+      '<p class="llega-sello">Montos referenciales.</p>';
     // Una sola abierta a la vez.
     cont.querySelectorAll('.ayuda-cab').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -4881,7 +4881,7 @@
         '<p>' + icono('i-alerta') + '<span>Un mes sin arrendatario: el dividendo de ' + formatoRedondeado(dividendo) + ' lo pagas tú.</span></p>' +
       '</section>' +
       pagoAntesHtml(e, mFirma) +
-      '<p class="llega-sello detalle-sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p>';
+      '';
     // 20-nov (Bárbara): con la garantía de un familiar, Números parte explicando cómo funciona; sin «Ver detalle del crédito».
     var familiar = e.pctCredito >= 0.95;
     var numeros =
@@ -5497,7 +5497,7 @@
               (enGrupo && r.ahorro > 0 ? '<span class="det-ahorras">Ahorras ' + formatoRedondeado(r.ahorro) + siLleganA(p) + '</span>' : '') + '</div>' +
             (p.tipo === 'venta' && cumpleChip('sin-iva', p, departamentosDe(p.id)[0])
               ? '<p class="det-iva' + (ivaFueraDePlazo(pd) ? ' no' : '') + '">' + icono('i-alcancia') + '<span>' + (ivaFueraDePlazo(pd)
-                  ? 'Es sin IVA si firmas la promesa antes de dic 2027. Con tu fecha no alcanzas ese ahorro de <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong>. Si juntas más al mes, puede que sí.'
+                  ? 'Sin IVA ahorrarías <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> si firmas antes de dic 2027. Ahorrando más al mes, llegas.'
                   : piezasValidas(piezasOn()).iva
                   ? 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) / (1 - SUPUESTOS_PIEZAS.bajaIVA) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> (ya va en el precio)'
                   : 'Sin IVA ahorras <strong>' + formatoRedondeado(ufAPesos(pd.precioUF) * SUPUESTOS_PIEZAS.bajaIVA) + '</strong> si firmas la promesa antes de dic 2027') + '</span></p>' : '') +
@@ -5523,12 +5523,12 @@
             BARRIOS[p.comuna] ? ['barrio', 'Barrio', barrioSolo(p)] : null,
             ['visita', 'Visita', visitaHtml(p)]
           ]) +
-          '<p class="llega-sello detalle-sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p>'
+          ''
         : '<div class="tarjeta protagonista">' +
         '<p class="etiqueta">Precio del departamento</p>' + precio +
         '<p class="secundario">Y luego <strong>' + formatoPesos(e.totalMes) + '</strong> al mes de dividendo</p>' +
         '<p class="texto-apoyo">Sin subsidio: ' + formatoPesos(e.dividendoSinSubsidio) + ' al mes ' + ayuda('dividendo') + '</p>' +
-        '<p class="sello"><svg aria-hidden="true"><use href="#i-escudo"/></svg>Sin contar que el departamento suba de precio</p>' +
+        '' +
       '</div>') +
       (arrendarAqui ? '' : rinde) +
 
@@ -7087,7 +7087,7 @@
         '</ol>' +
         (v.faltaParaBci > 0 ? '<p class="aviso aviso-alerta">Faltan ' + formatoPesos(v.faltaParaBci) + ' para pagar el crédito.</p>' : '') +
         '<p class="texto-apoyo nota">Si atrasas 2 dividendos, Bci te acompaña a vender antes de un remate.</p>' +
-        '<p class="sello"><svg aria-hidden="true"><use href="#i-escudo"/></svg>Sin contar que el departamento suba de precio</p>' +
+        '' +
       '</div>' +
     '</section>';
   }
@@ -7257,7 +7257,7 @@
         (m.conInversionistas ? barraParticipacion(m) : '') +
         barraDeuda('Crédito Bci (30 años)', m.mes, SUPUESTOS.mesesBci, m.saldoBci, m.avanceBci) +
       '</section>' +
-      '<p class="llega-sello">Sin contar que el departamento suba de precio</p>' +
+      '' +
       seccionArrepiento(m) +
       '<button type="button" class="btn md-otro-mes" id="btn-otro-mes">Simular otro mes</button>';
     var patrimonio = ufAPesos(m.patrimonioUF);
@@ -9741,7 +9741,7 @@
           '<p class="tp-linea">' + (a.cumple ? 'Es tuyo en ' + textoMeses(a.mesesTuyo) : 'Todavía no' + SEP + primeraMinuscula(a.razon)) + '</p>' +
         '</li>';
       }).join('') + '</ul>' +
-      '<p class="llega-sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p>' +
+      '' +
       '<p class="texto-apoyo texto-centro"><small>Fotos referenciales</small></p>';
     if ($('btn-arriendo-camino')) $('btn-arriendo-camino').addEventListener('click', function () { confirmarArriendo($('btn-arriendo-camino')); });
     ponerOtrosCaminos(cont, 'arriendo-opcion');
@@ -9796,7 +9796,7 @@
         BARRIOS[u.comuna] ? ['barrio', 'Barrio', barrioSolo(u)] : null,
         ['visita', 'Visita', visitaHtml(u)]
       ]) +
-      '<p class="llega-sello detalle-sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p>' +
+      '' +
       (esArriendo() && estado.arriendoElegido === u.id
         ? '<div class="accion-fija detalle-accion"><p class="aviso">Es tu departamento.</p><a class="btn btn-secundario-dark btn-bloque" href="#compra">Ver tu compra</a></div>'
         : '<div class="accion-fija detalle-accion"><button type="button" class="btn btn-primario btn-lg btn-bloque" id="btn-arriendo-depto">Quiero este departamento</button></div>') +
@@ -10388,7 +10388,7 @@
         celda('Juntas', n.pie ? formatoRedondeado(n.pie) : '—', n.pieNota || 'pie y gastos') +
         (esArrendarCamino(id) ? celda('Firmas', mesCorto(n.tuyo), 'aprox.') : id === 'arriendo-opcion' ? celda('Te mudas', n.mudas !== null && n.mudas <= 0 ? 'Ya' : mesCorto(n.mudas), 'aprox.') : celda('Llaves', mesCorto(n.tuyo), 'aprox.')) +
         celda('Pagas al mes', n.pagas ? formatoRedondeado(n.pagas) : '—', n.pagasNota || 'dividendo') +
-        '</div><p class="fc-sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p></section>' +
+        '</div></section>' +
       '<section class="fc-tarjeta" aria-labelledby="fc-como"><h2 class="h5" id="fc-como">Cómo funciona</h2>' + pasosFilaHtml(id) +
         '<details class="fc-pasos"><summary>Ver tus ' + h.total + ' pasos</summary>' + listaPasosPrevia(h) + '</details></section>' +
       (INFO_CAMINO[id] && INFO_CAMINO[id].para ? '<section class="fc-tarjeta fc-para fc-quien" aria-labelledby="fc-quien"><span class="fc-para-icono" aria-hidden="true">' + icono('i-persona') + '</span><span><strong id="fc-quien">Para quién</strong><small>' + INFO_CAMINO[id].para + '</small></span></section>' : '') +
@@ -11198,7 +11198,7 @@
       '</section>' +
       barraMes(r.numeros) +
       VER_TODOS +
-      '<p class="sello">' + icono('i-escudo') + 'Sin contar que el departamento suba de precio</p>';
+      '';
 
     iniciarCarrusel();
     iniciarCarrera(idsCarrera, perfil);
@@ -11300,7 +11300,7 @@
         '<h2 class="h5" id="titulo-numeros">Con un departamento de ' + formatoUF(listaMeta()) + '</h2>' +
         '<ul class="datos-inversion">' + numeros + '</ul>' +
         '<p class="peor-caso"><strong>Peor caso:</strong> ' + peor + '</p>' +
-        '<p class="sello"><svg aria-hidden="true"><use href="#i-escudo"/></svg>Sin contar que el departamento suba de precio</p>' +
+        '' +
       '</section>' +
       '<section class="tarjeta bloque" aria-labelledby="titulo-referente">' +
         '<h2 class="h5" id="titulo-referente">Dónde existe</h2>' +
