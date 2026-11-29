@@ -2931,7 +2931,15 @@
     });
   }
   function departamentosEnRango(rango) {
-    return proyectosDelModo().filter(function (p) { return enRango(departamentosDe(p.id)[0].listaUF, rango); });
+    var lista = proyectosDelModo();
+    var dentro = lista.filter(function (p) { return enRango(departamentosDe(p.id)[0].listaUF, rango); });
+    if (dentro.length || !lista.length) return dentro;
+    // 29-nov (Bárbara): todo rango muestra departamentos, aunque se repitan: si no hay ninguno, el más cercano en precio.
+    var medio = (rango.desde + rango.hasta) / 2;
+    var cerca = lista.slice().sort(function (x, y) {
+      return Math.abs(departamentosDe(x.id)[0].listaUF - medio) - Math.abs(departamentosDe(y.id)[0].listaUF - medio);
+    })[0];
+    return [cerca];
   }
   function textoRango(rango) {
     return rango.id === 'hasta-1500' ? 'Hasta ' + formatoUF(rango.hasta) : formatoUF(rango.desde) + ' a ' + formatoMiles(rango.hasta);
@@ -2962,13 +2970,11 @@
         var n = conteos[i];
         var alcanza = cap !== null && rg.desde <= cap;
         return '<li><button type="button" class="opcion-departamento" role="radio" aria-checked="' + (estado.rangoPrecio === rg.id) + '" data-rango="' + rg.id + '"' +
-          (n === 0 ? ' aria-disabled="true" disabled' : '') + '>' +
+          '>' +
           fotoRango(rg) +
           '<span class="opcion-texto"><strong>' + (rg.id === 'hasta-1500' ? 'Hasta ' + millones(rg.hasta) : millones(rg.desde).replace(' millones', '') + ' a ' + millones(rg.hasta)) + '</strong>' +
             '<small>' + textoRango(rg) + (queHay(rg) ? SEP + queHay(rg) : '') + '</small>' +
-            ((n === 0 || !alcanza) ? '<span class="chip-fila">' +
-              (n === 0 ? '<span class="chip chip-propuesta">Sin departamentos hoy</span>' : '') +
-              (n > 0 && !alcanza ? ' <span class="chip chip-no-alcanza">No te alcanza hoy</span>' : '') + '</span>' : '') +
+            (!alcanza ? '<span class="chip-fila"><span class="chip chip-no-alcanza">No te alcanza hoy</span></span>' : '') +
             (n > 0 && cap !== null && rg.hasta <= cap ? '<span class="chip-fila"><span class="chip chip-alcanza">Te alcanza</span></span>' : '') + '</span>' +
         '</button></li>';
       }).join('') + '</ul>' +
@@ -4576,7 +4582,7 @@
       var n = departamentosEnRango(rg).length;
       return '<li><button type="button" class="opcion-departamento" aria-pressed="' + (estado.rangoPrecio === rg.id) + '" data-rango="' + rg.id + '"' +
         (n === 0 ? ' disabled' : '') + '>' + icono('i-casa', 'icono-grande') +
-        '<span class="opcion-texto"><strong>' + pesosRango(rg) + '</strong><small>' + textoRango(rg) + SEP + (n === 0 ? 'Sin departamentos hoy' : plural(n, 'departamento', 'departamentos')) + '</small></span></button></li>';
+        '<span class="opcion-texto"><strong>' + pesosRango(rg) + '</strong><small>' + textoRango(rg) + SEP + plural(n, 'departamento', 'departamentos') + '</small></span></button></li>';
     }).join('') + '</ul>';
     abrirHojaContenido('Tu rango de precio', html, boton, function (hoja) {
       hoja.querySelectorAll('[data-rango]:not([disabled])').forEach(function (b) {
