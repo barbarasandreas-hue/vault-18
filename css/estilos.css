@@ -6224,7 +6224,7 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .det-iva-pildora { margin: 6px 0 2px; }
 
 /* MAQUETA S50-b */
-.pie-demas { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 14px 0 90px; text-decoration: none; color: inherit; }
+.pie-demas { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 28px 0 90px; text-decoration: none; color: inherit; }
 .pie-demas .pd-avs { display: flex; flex: none; }
 .pie-demas .pd-av { width: 36px; height: 36px; border-radius: 50%; background: var(--fondo, var(--gray-light)); border: 2px solid #fff; margin-left: -10px; overflow: hidden; display: grid; place-items: center; }
 .pie-demas .pd-av:first-child { margin-left: 0; }
