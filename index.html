@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -67,6 +67,26 @@
 
   <div class="app">
     <main>
+      <!-- ===== Portada (S53): primera pantalla, antes de la introducción ===== -->
+      <section id="pantalla-portada" class="pantalla portada" aria-labelledby="titulo-portada" hidden>
+        <div class="pt-marca"><img class="logo-bci" src="logo_bci_negro.svg" alt="Bci" width="62" height="29"><p class="pt-nombre">Primer Peldaño</p></div>
+        <h1 id="titulo-portada" class="pt-titulo" tabindex="-1">Tu camino a tu primer departamento</h1>
+        <p class="pt-bajada">Compra directa, en grupo o con respaldo familiar. Te decimos tu paso a paso.</p>
+        <div class="pt-ilus">
+          <svg viewBox="0 0 390 520" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Cuatro escaleras suben hacia cuatro edificios. Los personajes de Bci esperan abajo para elegir un camino.">
+            <defs>
+              <linearGradient id="pt-cuna" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".65" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+              <radialGradient id="pt-sombra"><stop offset="0" stop-color="#1D5699" stop-opacity=".28"/><stop offset="1" stop-color="#1D5699" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path d="M-80 330 L195 70 L470 330 V520 H-80Z" fill="url(#pt-cuna)"/>
+            <g id="pt-esc"></g>
+            <ellipse cx="195" cy="508" rx="120" ry="12" fill="url(#pt-sombra)"/>
+            <image class="pt-monos" href="fotos/monos-grupo.webp" x="70" y="292" width="250" height="227"/>
+          </svg>
+        </div>
+        <div class="pt-acciones"><button type="button" class="btn btn-primario btn-lg btn-bloque" id="btn-empezar-portada">Empezar</button></div>
+      </section>
+
       <!-- ===== Introducción (S7-F6): solo la primera vez, antes de Inicio ===== -->
       <section id="pantalla-intro" class="pantalla intro" aria-labelledby="titulo-intro" hidden>
         <p class="marca-intro"><img class="logo-bci logo-intro" src="logo_bci_negro.svg" alt="Bci" width="78" height="36"><span class="sep" aria-hidden="true">·</span>Primer Peldaño</p>

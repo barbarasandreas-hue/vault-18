@@ -5,7 +5,7 @@
   // Ruta → pantalla que se muestra y botón de la barra que queda activo.
   // S15-F1: cuatro pestañas. La primera parte de la dirección dice la pestaña; el resto, la pantalla.
   var RUTAS = {
-    'bienvenida': 'bienvenida', 'compra': 'compra', 'pie': 'pie', 'departamentos': 'deptos',
+    'portada': 'portada', 'bienvenida': 'bienvenida', 'compra': 'compra', 'pie': 'pie', 'departamentos': 'deptos',
     'inversiones': 'perfil', 'perfil': 'perfil', 'registro': 'perfil', 'regalo': 'compra'
   };
 
@@ -1256,6 +1256,59 @@
       });
       $('ayuda-nada').hidden = !!hay;
     });
+  }
+
+  // ---------- S53: portada animada (cuatro escaleras y los personajes de Bci) ----------
+  function construirPortada() {
+    var raiz = $('pt-esc');
+    if (!raiz || raiz.firstChild) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    var VX = 195, VY = 60, G = 270, K = 0.62, RISE = 20, DZ = 0.36, HW = 36;
+    function P(X, z, H) { var f = 1 / (1 + K * z); return [(VX + X * f).toFixed(1), (VY + (G - H) * f).toFixed(1)]; }
+    function quad(pts, fill, par) {
+      return el('polygon', { points: pts.map(function (p) { return p.join(','); }).join(' '), fill: fill, stroke: fill, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, par);
+    }
+    var lanes = [
+      { n: 'Camino azul', X: -132, pasos: 7, top: '#7DAAE0', ris: '#2772CC', lado: '#1D5699', tint: '#D4E3F5', c: '#2772CC' },
+      { n: 'Camino verde', X: -44, pasos: 9, top: '#7EB880', ris: '#28892B', lado: '#28652B', tint: '#D4E7D5', c: '#28892B' },
+      { n: 'Camino amarillo', X: 44, pasos: 8, top: '#FFF07A', ris: '#FFE300', lado: '#CFB800', tint: '#FFF9CC', c: '#B59A00' },
+      { n: 'Camino rojo', X: 132, pasos: 6, top: '#F46D75', ris: '#ED0C19', lado: '#B20913', tint: '#FBCED1', c: '#ED0C19' }
+    ];
+    var grupos = [];
+    [1, 2, 0, 3].forEach(function (li) {
+      var L = lanes[li], g = el('g', { 'class': 'pt-camino', tabindex: 0, role: 'button', 'aria-label': L.n }, raiz), j;
+      g.style.setProperty('--c', L.c);
+      var base = 0.5 + li * 0.3;
+      var zE = L.pasos * DZ, hE = L.pasos * RISE, bw = 34, bd = 0.6, bh = 96 + (li === 1 ? 24 : 0);
+      var eg = el('g', { 'class': 'pt-pz' }, g); eg.style.setProperty('--d', (1.9 + li * 0.12) + 's');
+      var ph = P(L.X, zE + 0.25, hE), fE = 1 / (1 + K * zE);
+      el('ellipse', { cx: ph[0], cy: ph[1], rx: 58 * fE, ry: 36 * fE, fill: '#FFE300', 'class': 'pt-halo' }, eg);
+      quad([P(L.X - bw, zE, hE), P(L.X + bw, zE, hE), P(L.X + bw, zE, hE + bh), P(L.X - bw, zE, hE + bh)], L.tint, eg);
+      quad([P(L.X - bw, zE, hE + bh), P(L.X + bw, zE, hE + bh), P(L.X + bw, zE + bd, hE + bh), P(L.X - bw, zE + bd, hE + bh)], '#fff', eg);
+      var sx = L.X > 0 ? -bw : bw;
+      quad([P(L.X + sx, zE, hE), P(L.X + sx, zE + bd, hE), P(L.X + sx, zE + bd, hE + bh), P(L.X + sx, zE, hE + bh)], '#B7C6D4', eg);
+      var cols = 3, rows = Math.floor((bh - 14) / 24), r, c;
+      for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+        var xa = L.X - bw + 8 + c * ((2 * bw - 16) / cols), xb = xa + (2 * bw - 16) / cols - 7, ya = hE + bh - 16 - r * 24 - 12, yb = ya + 12;
+        quad([P(xa, zE, ya), P(xb, zE, ya), P(xb, zE, yb), P(xa, zE, yb)], '#fff', eg).setAttribute('class', 'pt-vent');
+      }
+      for (j = L.pasos - 1; j >= 0; j--) {
+        var z0 = j * DZ, z1 = z0 + DZ, H = (j + 1) * RISE, Hb = j * RISE;
+        var pg = el('g', { 'class': 'pt-pz' }, g); pg.style.setProperty('--d', (base + j * 0.08) + 's');
+        var xs = L.X > 0 ? -HW : HW;
+        quad([P(L.X + xs, z0, Hb), P(L.X + xs, z1, Hb), P(L.X + xs, z1, H), P(L.X + xs, z0, H)], L.lado, pg);
+        quad([P(L.X - HW, z0, Hb), P(L.X + HW, z0, Hb), P(L.X + HW, z0, H), P(L.X - HW, z0, H)], L.ris, pg);
+        quad([P(L.X - HW, z0, H), P(L.X + HW, z0, H), P(L.X + HW, z1, H), P(L.X - HW, z1, H)], L.top, pg);
+      }
+      grupos.push(g);
+      function elegir() { grupos.forEach(function (o) { o.classList.toggle('elegido', o === g); }); }
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(); } });
+    });
+  }
+  function iniciarPortada() {
+    $('btn-empezar-portada').addEventListener('click', function () { location.replace('#bienvenida'); });
   }
 
   // ---------- S7-F6: introducción (solo la primera vez, antes de Inicio) ----------
@@ -12476,6 +12529,7 @@
   function resolverRuta() {
     var p = location.hash.replace('#', '').split('/').map(function (x) { return decodeURIComponent(x); });
     var r = function (pantalla, seccion, dibujar) { return { pantalla: pantalla, seccion: seccion, dibujar: dibujar }; };
+    if (p[0] === 'portada') return r('portada', null, construirPortada);
     if (p[0] === 'bienvenida') return r('intro', null, function () {});
     if (p[0] === 'regalo') return r('regalo', null, renderRegaloFamilia);
     if (p[0] === 'registro') return r('registro', 'perfil', renderRegistro);
@@ -12633,14 +12687,15 @@
     var legado = rutaLegada(location.hash);
     if (legado) { location.replace(legado); return; }
     var hashNuevo = location.hash;
-    // S7-F6: la primera vez, antes de Mi camino, se muestra la introducción.
-    if (hashNuevo === '#compra' && !estado.introVista) { location.replace('#bienvenida'); return; }
+    // S7-F6 / S53: la primera vez, antes de Mi camino, se muestra la portada y luego la introducción.
+    if (hashNuevo === '#compra' && !estado.introVista) { location.replace('#portada'); return; }
     var yAntes = window.scrollY;
     var destino = resolverRuta();
     destino.dibujar();
     // Si la pantalla redirigió mientras se dibujaba, la nueva dirección se encarga.
     if (location.hash !== hashNuevo) return;
     document.body.classList.toggle('en-intro', destino.pantalla === 'intro');
+    document.body.classList.toggle('en-portada', destino.pantalla === 'portada');
     if (destino.pantalla !== 'inicio') document.body.classList.remove('en-preguntas');
     document.body.classList.toggle('en-familia', destino.pantalla === 'regalo');
     if (cambioPorBarra) { pilaRutas = []; cambioPorBarra = false; }
@@ -12683,6 +12738,7 @@
   window.addEventListener('hashchange', mostrar);
   iniciarBarra();
   iniciarAyudas();
+  iniciarPortada();
   iniciarIntro();
   estado.introVista = leerIntroVista() || !!estado.compra || estado.inversiones.length > 0;
   mostrar();
