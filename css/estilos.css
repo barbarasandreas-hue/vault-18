@@ -6205,7 +6205,7 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .pie-tuyo .pt-juntar { margin-top: 10px; justify-self: stretch; }
 
 .pie-tuyo > span { min-width: 0; flex: 1; }
-.pie-demas { margin-top: 0; margin-bottom: 110px; }
+.pie-demas { margin-top: 16px; margin-bottom: 110px; }
 .pie-tuyo > span { grid-template-columns: minmax(0, 1fr); }
 .pie-tuyo .pt-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .pie-tuyo .pt-fila > span { display: block; min-width: 0; }
