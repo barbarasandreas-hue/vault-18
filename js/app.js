@@ -2471,12 +2471,13 @@
         '<p class="cg-nota rg-nota">Beneficios de ejemplo del prototipo.</p></section>' +
       amigoCompartirHtml();
   }
+  function reAA() { if (location.hash === '#pie/demas') renderPieDemas(); else renderCamino(); }
   function enlazarAhorrarConAlguien(cont) {
     var b;
-    cont.querySelectorAll('[data-par-ahorro]').forEach(function (x) { x.addEventListener('click', function () { estado.parAhorro = Number(x.dataset.parAhorro); vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); toast('Ahora comparas con ' + nombreParecido(estado.parAhorro) + '.'); }); });
-    if ((b = cont.querySelector('#aa-cambiar'))) b.addEventListener('click', function () { estado.parAhorro = null; vistaAmigoRetoEnviado = false; guardarEstado(); renderCamino(); window.scrollTo(0, 0); });
-    if ((b = cont.querySelector('#aa-auto'))) b.addEventListener('click', function () { estado.cuotaAutomatica = true; guardarEstado(); renderCamino(); toast('Cuota automática el día 5.'); });
-    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; renderCamino(); toast('Le enviamos el reto a ' + nombreParecido(estado.parAhorro) + '.'); });
+    cont.querySelectorAll('[data-par-ahorro]').forEach(function (x) { x.addEventListener('click', function () { estado.parAhorro = Number(x.dataset.parAhorro); vistaAmigoRetoEnviado = false; guardarEstado(); reAA(); window.scrollTo(0, 0); toast('Ahora comparas con ' + nombreParecido(estado.parAhorro) + '.'); }); });
+    if ((b = cont.querySelector('#aa-cambiar'))) b.addEventListener('click', function () { estado.parAhorro = null; vistaAmigoRetoEnviado = false; guardarEstado(); reAA(); window.scrollTo(0, 0); });
+    if ((b = cont.querySelector('#aa-auto'))) b.addEventListener('click', function () { estado.cuotaAutomatica = true; guardarEstado(); reAA(); toast('Cuota automática el día 5.'); });
+    if ((b = cont.querySelector('#aa-reto'))) b.addEventListener('click', function () { vistaAmigoRetoEnviado = true; reAA(); toast('Le enviamos el reto a ' + nombreParecido(estado.parAhorro) + '.'); });
     if ((b = cont.querySelector('#aa-compartir'))) b.addEventListener('click', function () {
       var url = location.href.split('#')[0], texto = 'Ahorremos juntos para comprar nuestro primer departamento, en Primer Peldaño.';
       if (navigator.share) { navigator.share({ title: 'Primer Peldaño', text: texto, url: url }).catch(function () {}); return; }
@@ -2490,7 +2491,7 @@
     var avisos = avisosIA(x);
     var conGrupo = x.paso < 4 && enGrupoCompra();
     var conFamilia = !conGrupo && x.paso < 4 && enFamiliaCompra();
-    var conAmigo = !conGrupo && !conFamilia && enAmigoCompra();
+    var conAmigo = false;
     if ((!conGrupo && vistaCompra === 'grupo') || (!conFamilia && vistaCompra === 'familia') || (!conAmigo && vistaCompra === 'amigo')) vistaCompra = 'compra';
     var cabeza = '<header class="encabezado">' + FIGURAS +
         campana() + '<h1 id="titulo-inicio" class="h2" tabindex="-1">Tu compra</h1>' +
@@ -3604,7 +3605,7 @@
     var ingreso = ingresoTotal(pf.sueldoPropio, pf.sueldoPareja) || 0;
     var maximo = ingreso ? Math.max(0, ingreso * (1 - MINIMO_PARA_VIVIR) - (pf.arriendoActual || 0) - (pf.otrasCuotas || 0)) : Infinity;
     return { meses: meses, fecha: fechaLlaves(meses, hoyDemo()), meta: meta, falta: falta, cuota: cuota,
-      alcanza: falta === 0 || (estado.ahorroMensual || 0) >= cuota, posible: cuota <= maximo };
+      alcanza: falta === 0 || (estado.ahorroMensual || 300000) >= cuota, posible: cuota <= maximo };
   }
   function textoPlanGrupo(g) {
     return g.falta === 0 ? 'Ya tienes tu pie para la firma.'
@@ -3676,7 +3677,7 @@
     var edif = sinObra && p ? '<p class="noche-nombre">' + icono('i-casa') + '<span>' + esc(p.nombre) + '</span></p>' : '';
     if (estado.modo === 'vivir' && p.tipo === 'conjunto' && !compraSinGrupo(p) && mesesParaEntrega(p) > 0) {
       var g = planGrupo(p);
-      if (sinObra) return heroMonosHtml(p.nombre, textoMeses(g.meses), '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Tus llaves: <strong>' + g.fecha + '</strong>.',
+      if (sinObra) return heroMonosHtml(p.nombre, textoMeses(g.meses), (g.alcanza || g.falta === 0 ? '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Tus llaves: <strong>' + g.fecha + '</strong>.' : g.posible ? '<strong>Casi.</strong> Para firmar en <strong>' + g.fecha + '</strong>, junta <strong>' + formatoRedondeado(g.cuota) + ' al mes</strong>.' : '<strong>No alcanzas</strong> para firmar en ' + g.fecha + '. Mira otro edificio.'),
         faltaPieHtml(g.falta, metaCompra(p), g.falta === 0 ? '' : g.alcanza ? 'Vas bien para la firma' : g.posible ? 'Junta ' + formatoRedondeado(g.cuota) + '/mes' : 'No alcanzas con este edificio'));
       return '<section class="noche sin-slider' + (sinObra ? ' mi-compra-fecha' : '') + '" aria-labelledby="titulo-cuando">' +
         '<span class="noche-luna" aria-hidden="true"></span>' + edif +
@@ -8434,11 +8435,20 @@
     return p && estado.modo === 'vivir' && p.tipo === 'conjunto' && !compraSinGrupo(p) && mesesParaEntrega(p) > 0 ? p : null;
   }
   function textoPieTuyo(v, m) {
+    if (!estado.caminoElegido && !grupoDelPie()) {
+      var rcv = conCambios({ ahorroMensual: v }, rangoLlavesCaminos);
+      if (rcv) return 'Llaves ' + (rcv.desde === rcv.hasta ? 'en ' : 'desde ') + '<strong>' + mesCorto(rcv.desde) + '</strong><small>Según el camino que elijas</small>';
+    }
     var p = grupoDelPie();
     if (p) {
       var g = planGrupo(p);
-      return g.falta === 0 || v >= g.cuota ? 'Llegas con tu pie a la firma: <strong>' + g.fecha + '</strong>'
-        : '<span class="pt-fila"><span>Para firmar (' + g.fecha.replace(/^(\w{3})\w* de /, '$1 ') + ')</span><strong>' + formatoRedondeado(g.cuota) + '/mes</strong></span>';
+      var mesFirma = g.fecha.replace(/^(\w{3})\w* de /, '$1 ');
+      if (g.falta === 0 || v >= g.cuota) return 'Llegas con tu pie a la firma: <strong>' + g.fecha + '</strong>';
+      if (!g.posible) return '<span class="pt-fila"><span>No alcanzas con este edificio</span></span><a class="enlace" href="#departamentos/camino/grupo-vivir">Ver otros edificios ›</a>';
+      var paso = 50000, sube = Math.ceil(g.cuota / paso) * paso;
+      return '<span class="pt-fila pt-no"><span>No llegas a la firma (' + mesFirma + ')</span></span>' +
+        '<span class="pt-fila"><span>Necesitas</span><strong>' + formatoRedondeado(g.cuota) + '/mes</strong></span>' +
+        '<button type="button" class="btn btn-secundario btn-sm pt-juntar" id="btn-juntar-cuota" data-sube="' + sube + '">Juntar ' + formatoRedondeado(sube) + ' al mes</button>';
     }
     // 23-nov: tres hitos. El deslizador mueve «Pie listo» (cuando terminas de juntar); las llaves, 3 meses después.
     var trad = !(estado.caminoElegido && CAMINOS_COMPARAR.indexOf(estado.caminoElegido) !== -1);
@@ -8473,6 +8483,11 @@
       dp.className = 'delta-plazo' + (m !== null && base !== null && m < base ? ' sube' : m !== null && base !== null && m > base ? ' baja' : '');
       rm.setAttribute('aria-valuetext', formatoRedondeado(v) + ' al mes: pie listo ' + mesTuyo(m === null ? null : Math.max(0, m - MESES_SI_A_LLAVES)));
     });
+    $('pie-tuyo').addEventListener('click', function (ev) {
+      var b = ev.target.closest('#btn-juntar-cuota'); if (!b) return;
+      rm.value = Math.min(Number(rm.max), Number(b.dataset.sube));
+      rm.dispatchEvent(new Event('input', { bubbles: true })); rm.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     rm.addEventListener('change', function () {
       estado.ahorroMensual = Number(rm.value);
       guardarEstado();
@@ -8491,7 +8506,22 @@
       obraVisual(pc) + actividadGrupo(pc, resumen(pc)) +
       '<a class="enlace" href="#departamentos/' + esc(pc.id) + '">Ver tu edificio ›</a></section>';
   }
-  function renderTuPie() {
+  function renderPieDemas() {
+    var cont = $('pie-contenido');
+    cont.innerHTML = '<a href="#pie" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>Tu pie</a>' +
+      '<header class="encabezado">' + MARCA + '<h1 id="titulo-tu-pie" class="h2" tabindex="-1">Compara tu constancia</h1></header>' + ahorrarConAlguienHtml();
+    enlazarAhorrarConAlguien(cont);
+  }
+  function demasTarjetaHtml() {
+    var gr = enGrupoCompra();
+    var av = [4, 1, 2].map(function (i) { var a = avatarParecido(i); return '<span class="pd-av" style="--fondo:' + a.fondo + '">' + avatarSVG(a.av, 36) + '</span>'; }).join('');
+    return '<a class="tarjeta pie-demas" ' + (gr ? 'href="#compra" data-ir-grupo' : 'href="#pie/demas"') + '><span class="pd-avs" aria-hidden="true">' + av + '</span>' +
+      '<span class="pd-tx"><strong>' + (gr ? 'Mira cómo ahorra tu grupo' : 'Mira cómo van los demás') + '</strong><small>' + (gr ? 'Quién pagó cada mes' : 'Compara tu constancia con alguien parecido') + '</small></span>' +
+      '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
+  }
+  function renderTuPie() { renderTuPieBase(); var c = $('pie-contenido'); if (c && !c.querySelector('.pie-demas') && estadoNumeros()) c.insertAdjacentHTML('beforeend', demasTarjetaHtml()); }
+  function estadoNumeros() { try { return !!fotoPasos().numeros; } catch (e) { return false; } }
+  function renderTuPieBase() {
     var cont = $('pie-contenido');
     var s = fotoPasos();
     var meta = s.meta;
@@ -12245,6 +12275,7 @@
     if (p[0] === 'perfil') return r('perfil', 'perfil', function () { renderPerfil(p[1]); });
     // Tu pie es pestaña. Si la compra está en su paso del pie (grupo), se usa esa pantalla, dentro de Tu compra.
     // S33-C4 (E6): Tu pie es siempre la pantalla del edificio en obra (también en grupo).
+    if (p[0] === 'pie' && p[1] === 'demas') return r('pie', 'pie', renderPieDemas);
     if (p[0] === 'pie') return r('pie', 'pie', renderTuPie);
     if (p[0] === 'compra' && p[1] === 'pie') return r('pie', 'pie', function () { location.replace('#pie'); });
     if (p[0] === 'departamentos') {

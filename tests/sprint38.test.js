@@ -127,7 +127,7 @@ test('S39c bloque 1: botón «Ver tu pie» con anillo, «Ver con fechas» junto 
   assert.match(app, /if \(sec\.querySelector\('\.pie-boton'\)\) return;/);
   assert.match(app, /function conFechasEnAhora\(ahora, sinCamino\)/);
   assert.ok(app.indexOf('id="btn-pedir-regalo"') < app.indexOf("grupoEnPieHtml() +"), 'el regalo va antes del grupo en Tu pie');
-  assert.match(app, /<span class="pt-fila"><span>Para firmar \(/);
+  assert.match(app, /<span class="pt-fila pt-no"><span>No llegas a la firma \(/);
   assert.doesNotMatch(app, /¿Cómo puedes llegar antes\?<\/strong>|>Ayudas para llegar antes</);
   assert.match(app, /'Entrega ' \+ formatoFecha\(p\.entregaEstimada\)/);
   assert.match(css, /\.tarjeta-proyecto \.tp-ver \{ display: none; \}/);

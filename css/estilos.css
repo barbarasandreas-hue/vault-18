@@ -6190,3 +6190,25 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 /* S50 · aviso de IVA fuera de plazo: píldora amarilla en la tarjeta */
 .tp-iva.no { padding: 3px 10px; border-radius: 999px; background: var(--yellow-20); color: var(--gray-dark); font-size: 13px; font-weight: 600; line-height: 1.35; }
 .det-iva-pildora { margin: 6px 0 2px; }
+
+/* MAQUETA S50-b */
+.pie-demas { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 14px 0 90px; text-decoration: none; color: inherit; }
+.pie-demas .pd-avs { display: flex; flex: none; }
+.pie-demas .pd-av { width: 36px; height: 36px; border-radius: 50%; background: var(--fondo, var(--gray-light)); border: 2px solid #fff; margin-left: -10px; overflow: hidden; display: grid; place-items: center; }
+.pie-demas .pd-av:first-child { margin-left: 0; }
+.pie-demas .pd-tx { display: grid; flex: 1; }
+.pie-demas .pd-tx strong { font-size: 16px; color: var(--gray-dark); }
+.pie-demas .pd-tx small { font-size: 13px; color: var(--gray-semidark); }
+.pie-demas .flecha-derecha { width: 20px; height: 20px; transform: rotate(-90deg); color: var(--blue-normal); flex: none; }
+.pt-fila.pt-no { color: var(--red-dark); font-weight: 700; }
+.pie-tuyo .pt-fila { display: flex; justify-content: space-between; gap: 8px; }
+.pie-tuyo .pt-juntar { margin-top: 10px; justify-self: stretch; }
+
+.pie-tuyo > span { min-width: 0; flex: 1; }
+.pie-demas { margin-top: 0; margin-bottom: 110px; }
+.pie-tuyo > span { grid-template-columns: minmax(0, 1fr); }
+.pie-tuyo .pt-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pie-tuyo .pt-fila > span { display: block; min-width: 0; }
+.pie-tuyo .pt-juntar { width: 100%; box-sizing: border-box; }
+
+.pt-fila.pt-no, .pie-tuyo .pt-fila.pt-no { color: var(--gray-dark); font-weight: 700; }

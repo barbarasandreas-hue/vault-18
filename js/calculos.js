@@ -1411,7 +1411,7 @@ function formatoRedondeado(pesos) {
   var n = Math.abs(pesos || 0);
   if (n >= 1e6) {
     var m = Math.round(n / 1e5) / 10;
-    return '$' + String(m).replace('.', ',') + ' millones';
+    return m === 1 ? '$1 millón' : '$' + String(m).replace('.', ',') + ' millones';
   }
   return '$' + formatoMiles(Math.round(n / 1000)) + ' mil';
 }
