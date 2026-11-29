@@ -2957,7 +2957,7 @@
     // S36 (lienzo P05): un rango no es una casa específica: todos con el mismo ícono, sin foto.
     var fotoRango = function () { return icono('i-casa', 'icono-grande'); };
     c.innerHTML = cabeza +
-      '<p class="texto-apoyo pregunta-ayuda">Elige un rango de precio. Te mostramos qué hay en cada uno; después ves cada departamento con fotos en Explorar.</p>' +
+      '<p class="texto-apoyo pregunta-ayuda">Elige un rango de precio.</p>' +
       '<ul class="opciones-departamento" role="radiogroup" aria-labelledby="titulo-inicio">' + RANGOS_PRECIO.map(function (rg, i) {
         var n = conteos[i];
         var alcanza = cap !== null && rg.desde <= cap;
@@ -2966,8 +2966,8 @@
           fotoRango(rg) +
           '<span class="opcion-texto"><strong>' + (rg.id === 'hasta-1500' ? 'Hasta ' + millones(rg.hasta) : millones(rg.desde).replace(' millones', '') + ' a ' + millones(rg.hasta)) + '</strong>' +
             '<small>' + textoRango(rg) + (queHay(rg) ? SEP + queHay(rg) : '') + '</small>' +
-            ((n === 0 || !conteoIgual || !alcanza) ? '<span class="chip-fila">' +
-              (n === 0 || !conteoIgual ? '<span class="chip chip-propuesta">' + (n === 0 ? 'Sin departamentos hoy' : plural(n, 'departamento', 'departamentos')) + '</span>' : '') +
+            ((n === 0 || !alcanza) ? '<span class="chip-fila">' +
+              (n === 0 ? '<span class="chip chip-propuesta">Sin departamentos hoy</span>' : '') +
               (n > 0 && !alcanza ? ' <span class="chip chip-no-alcanza">No te alcanza hoy</span>' : '') + '</span>' : '') +
             (n > 0 && cap !== null && rg.hasta <= cap ? '<span class="chip-fila"><span class="chip chip-alcanza">Te alcanza</span></span>' : '') + '</span>' +
         '</button></li>';
