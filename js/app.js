@@ -8712,8 +8712,7 @@
         '<div class="tr-monto-editable">' + campoDinero('tr-monto-campo', 'Monto', monto) +
           '<p class="tr-monto-uf" id="tr-monto-uf">≈ UF' + NBSP + ufDe(monto) + ' en tu cuenta de vivienda</p></div>' +
         '<p class="aviso aviso-alerta aviso-icono" id="tr-aviso-menor" hidden>' + icono('i-alerta') + 'Es menos que tu cuota de ' + formatoRedondeado(sugerida || 0) + ': llegarás más tarde a tu pie.</p>' +
-        '<p class="aviso aviso-alerta aviso-icono" id="tr-aviso-saldo" hidden>' + icono('i-alerta') + 'No te alcanza el saldo de tu cuenta corriente.</p>' +
-        '<div class="tr-cuentas">' + filaCuenta('Desde', CUENTA_ORIGEN, 'Disponible ' + formatoPesos(saldo)) +
+        '<div class="tr-cuentas">' + filaCuenta('Desde', CUENTA_ORIGEN) +
           '<span class="tr-flecha" aria-hidden="true">' + icono('i-flecha') + '</span>' +
           filaCuenta('Hacia', CUENTA_PIE, 'Tu pie') + '</div>' +
         '<p class="tr-detalle"><span>Mensaje</span><strong>Cuota de ' + mes + '</strong></p>' +
@@ -8723,17 +8722,17 @@
         var campo = $('tr-monto-campo'), btn = $('btn-tr-transferir');
         var actual = monto;
         var revisar = function () {
-          var ok = actual > 0 && actual <= saldo;
+          // 29-nov (Bárbara): prototipo: se puede transferir cualquier monto, sin tope de saldo ni de sueldo.
+          var ok = actual > 0;
           $('tr-monto-uf').textContent = '≈ UF' + NBSP + ufDe(actual > 0 ? actual : 0) + ' en tu cuenta de vivienda';
           $('tr-aviso-menor').hidden = !(sugerida > 0 && actual > 0 && actual < sugerida);
-          $('tr-aviso-saldo').hidden = !(actual > saldo);
           btn.disabled = !ok;
           btn.textContent = actual > 0 ? 'Transferir ' + formatoPesos(actual) : 'Escribe un monto';
         };
         campo.addEventListener('input', function () { actual = formatearCampo(campo) || 0; revisar(); });
         revisar();
         btn.addEventListener('click', function () {
-          if (!(actual > 0) || actual > saldo) { temblar(campo); campo.focus(); return; }
+          if (!(actual > 0)) { temblar(campo); campo.focus(); return; }
           pasoAutorizar(actual, mes, alTerminar);
         });
       });
