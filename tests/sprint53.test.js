@@ -40,3 +40,9 @@ test('S53: en la bienvenida de las preguntas, Siguiente va abajo y el perfil de 
   assert.match(css, /#inicio-principal\.pregunta-bienvenida \.accion-fija \{ margin-top: auto; \}/);
   assert.match(css, /\.pregunta-bienvenida \.bienvenida-texto \{ margin-bottom: 32px; \}/);
 });
+
+test('S53: las casillas de texto tienen forma de píldora', () => {
+  assert.match(css, /--radio-input: 48px/);
+  assert.match(css, /\.campo input, \.campo-select[^{]*\{ border-radius: var\(--radio-input\); \}/);
+  assert.match(css, /\.campo-texto \{ border-radius: 24px;/);
+});

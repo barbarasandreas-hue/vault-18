@@ -6365,3 +6365,14 @@ body.en-preguntas #inicio-principal.pregunta-bienvenida { display: flex; flex-di
 #inicio-principal.pregunta-bienvenida .accion-fija { margin-top: auto; }
 #inicio-principal.pregunta-bienvenida .bienvenida-texto { margin-bottom: 32px; }
 #inicio-principal.pregunta-bienvenida .perfil-ejemplo { margin-top: 0; }
+
+/* S53: casillas de texto en forma de píldora (igual que los botones) */
+:root { --radio-input: 48px; }
+.campo input, .campo-select, .muro-form input, .regalo-select select, .cg-input, #ayuda-buscar, #campo-trabajo, #ng-nombre { border-radius: var(--radio-input); }
+.campo input { padding-left: 40px; padding-right: 20px; }
+.campo-caja .prefijo { left: 20px; }
+.campo-uf input { padding-left: 52px; }
+.campo-anios input { padding-left: 20px; padding-right: 64px; }
+.campo-select, .muro-form input { padding-left: 20px; padding-right: 20px; }
+.campo-texto { border-radius: 24px; padding: 12px 20px; }
+.campo-caja .sufijo { right: 20px; }
