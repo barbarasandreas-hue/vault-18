@@ -2537,7 +2537,7 @@
       cabeza + avisoGrupo +
       novedadesInicio(x) +
       (x.paso < 4 ? cuandoLlegasCompra(x.p, true) + animosInicio() + bloqueRecorrido() :
-      '<section class="tarjeta proximo" aria-label="Dónde vas">' +
+      (estado.modo === 'vivir' ? heroEsTuyoHtml(x) : '<section class="tarjeta proximo" aria-label="Dónde vas">' +
         '<p class="chip">' + x.etapa + '</p>' +
         '<p class="etiqueta">' + x.etiqueta + '</p>' +
         (x.visual ? x.visual : (x.numero ? '<strong class="numero display-2">' + x.numero + '</strong>' : '')) +
@@ -2545,12 +2545,13 @@
       '</section>' +
       '<div class="accion">' +
         '<a href="#compra/' + rutaPasoActual() + '" class="btn btn-primario btn-lg btn-bloque">' + x.accion + '</a>' +
-      '</div>' +
-      (x.paso >= 4 ? bloqueRecorrido() : '') +
+      '</div>') +
+      (x.paso >= 4 && estado.modo !== 'vivir' ? bloqueRecorrido(null, true) : '') +
       // 11-nov (test): al terminar, Inicio no queda vacío: qué puedes hacer ahora.
       (x.paso >= 4 ? '<section class="tarjeta bloque que-sigue" aria-labelledby="titulo-que-sigue">' +
         '<h2 class="h4" id="titulo-que-sigue">¿Qué sigue?</h2>' +
         '<ul class="filas">' +
+          '<li><a class="fila" href="#departamentos">' + icono('i-proyectos', 'icono-grande') + '<span><strong>Comprar otra propiedad</strong><small>Para vivir o para arrendar, con lo que ya sabes</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
           '<li><a class="fila" href="#compra/dueno">' + icono('i-casa', 'icono-grande') + '<span><strong>Tu mes como dueño</strong><small>Dividendo, gastos comunes y lo que te queda</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>' +
         '</ul></section>' : '') +
       (avisos.length
@@ -3620,6 +3621,11 @@
   function faltaPieHtml(falta, meta, linea) {
     var pct = meta > 0 ? Math.max(0, Math.min(100, Math.round((meta - falta) / meta * 100))) : 100;
     var vuelta = 2 * Math.PI * 16;
+    // 29-nov (Bárbara): con el pie listo se nota: tarjeta verde, check grande y cuánto juntaste.
+    if (falta <= 0 && meta > 0) return '<a class="pie-boton listo" href="#pie" aria-label="Tu pie está listo. Ver tu pie">' +
+      '<span class="pb-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6L17.5 8.8"/></svg></span>' +
+      '<span class="pb-texto"><strong>¡Tu pie está listo!</strong><small class="pb-pastilla">Juntaste ' + formatoRedondeado(meta) + '</small></span>' +
+      '<span class="pb-ir" aria-hidden="true">Ver ›</span></a>';
     return '<a class="pie-boton" href="#pie" aria-label="Ver tu pie: llevas ' + pct + ' %' + (falta > 0 ? ', faltan ' + formatoRedondeado(falta) : '') + '">' +
       '<span class="pb-anillo" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="pb-fondo"/>' +
         '<circle cx="20" cy="20" r="16" class="pb-lleno" transform="rotate(-90 20 20)" style="stroke-dasharray:' + (vuelta * pct / 100).toFixed(1) + ' ' + vuelta.toFixed(1) + '"/></svg><b>' + pct + '%</b></span>' +
@@ -3667,6 +3673,19 @@
       '<p class="ficha-grupo-nota">' + icono('i-escudo') + 'Cada uno con su cuenta y su crédito en Bci. No hay fondo común. Si no se llega al mínimo, nadie queda amarrado.</p></section>';
   }
   // S50 (Bárbara): la tarjeta de arriba de Tu compra la dicen los monos de Bci (opción D). Misma estructura en los tres momentos.
+  // 29-nov (Bárbara): ya es tuyo: los monos arriba con lo que pagaste este mes y un botón a Tu dividendo.
+  function heroEsTuyoHtml(x) {
+    var m = mesDelDepartamento(x.p, departamentoDeMiCompra(x.p));
+    var pct = pctTuyoVivir(m), vuelta = 2 * Math.PI * 16;
+    var antes = estado.arriendoActual > 0 ? ' Antes pagabas ' + formatoRedondeado(estado.arriendoActual) + ' de arriendo.' : '';
+    var boton = '<a class="pie-boton" href="#pie" aria-label="Tu dividendo: ya es ' + pctTexto(pct) + ' % tuyo">' +
+      '<span class="pb-anillo" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="pb-fondo"/>' +
+        '<circle cx="20" cy="20" r="16" class="pb-lleno" transform="rotate(-90 20 20)" style="stroke-dasharray:' + (vuelta * pct / 100).toFixed(1) + ' ' + vuelta.toFixed(1) + '"/></svg><b>' + Math.floor(pct) + '%</b></span>' +
+      '<span class="pb-texto"><strong>Ya es ' + pctTexto(pct) + '\u00a0% tuyo</strong><small class="pb-pastilla">Dividendo al día</small></span>' +
+      '<span class="pb-ir" aria-hidden="true">Tu dividendo ›</span></a>';
+    return heroMonosHtml(x.p.nombre, '¡Es tuyo!', '<strong>Este mes pagaste ' + formatoPesos(m.pone) + '.</strong>' + antes, boton) +
+      bloqueRecorrido(null, true);
+  }
   function heroMonosHtml(chip, pastilla, burbuja, abajo) {
     return '<section class="hero-monos" aria-labelledby="titulo-plazo">' +
       '<div class="hm-cielo"><div class="hm-fila"><span class="hm-chip">' + icono('i-casa') + esc(chip) + '</span><span class="hm-pastilla">' + pastilla + '</span></div>' +
@@ -3695,7 +3714,8 @@
     var pl = plazoTuPie(p, meta);
     var mesesPie = mesesParaMeta(Math.max(0, meta - ahorradoTuPie(meta)), estado.ahorroMensual) || 0;
     if (sinObra) return heroMonosHtml(p.nombre, mesesPie === 0 ? '¡Pie listo!' : mesesRango(mesesPie, mesesPie),
-      '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Recibes tus llaves aprox. en <strong>' + fechaLlaves(pl.meses + MESES_SI_A_LLAVES, hoyDemo()) + '</strong>.',
+      (mesesPie === 0 ? '<strong>¡Juntaste tu pie!</strong> Ahora pide tu preaprobación. Tus llaves: aprox. <strong>' + fechaLlaves(pl.meses + MESES_SI_A_LLAVES, hoyDemo()) + '</strong>.'
+        : '<strong>¡Vas bien!</strong> ' + pasosHechosTexto() + ' Recibes tus llaves aprox. en <strong>' + fechaLlaves(pl.meses + MESES_SI_A_LLAVES, hoyDemo()) + '</strong>.'),
       faltaPieHtml(Math.max(0, meta - ahorradoTuPie(meta)), meta, mesesPie > 0 && estado.ahorroMensual > 0 ? 'Juntas ' + formatoRedondeado(estado.ahorroMensual) + '/mes' : ''));
     // Comentario 9-nov: como el canvas: tus llaves en el azul y tu pie adentro, arriba.
     return '<section class="noche sin-slider' + (sinObra ? ' mi-compra-fecha' : '') + '" aria-labelledby="titulo-cuando">' +
@@ -3915,7 +3935,7 @@
   var ICONO_ETIQUETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/><path d="M10 15l5-5"/></svg>';
   // Lo que va bajo la fecha en Tu compra.
   // S50 (Bárbara): «Tu futura propiedad»: una tarjeta pequeña en Tu compra, con la foto principal; adentro, todo el detalle del departamento.
-  function tuFuturaPropiedadHtml() {
+  function tuFuturaPropiedadHtml(tuya) {
     var p = proyectoCompra();
     if (!p || !estado.compra || !estado.compra.departamentoId || estado.modo !== 'vivir') return '';
     var d = departamentoDeMiCompra(p); if (!d) return '';
@@ -3923,13 +3943,13 @@
     var foto = fotoEdificio(p);
     var mini = foto ? '<img src="' + foto + '" alt="" loading="lazy" decoding="async" width="76" height="76">' : fachada(p);
     var datos = ['Piso ' + d.piso, d.dormitorios + (d.dormitorios === 1 ? ' dorm.' : ' dorm.'), d.m2 + NBSP + 'm²'].join(SEP);
-    return '<a class="tarjeta futura-propiedad" href="#compra/proyecto/' + esc(p.id) + '" aria-label="Tu futura propiedad: ' + esc(p.nombre) + '. Ver el detalle">' +
+    return '<a class="tarjeta futura-propiedad" href="#compra/proyecto/' + esc(p.id) + '" aria-label="' + (tuya ? 'Tu propiedad' : 'Tu futura propiedad') + ': ' + esc(p.nombre) + '. Ver el detalle">' +
       '<span class="fp-foto" aria-hidden="true">' + mini + '</span>' +
-      '<span class="fp-texto"><small class="fp-etq">Tu futura propiedad</small><strong>' + esc(p.nombre) + '</strong><span class="fp-datos">' + datos + '</span>' +
+      '<span class="fp-texto"><small class="fp-etq">' + (tuya ? 'Tu propiedad' : 'Tu futura propiedad') + '</small><strong>' + esc(p.nombre) + '</strong><span class="fp-datos">' + datos + '</span>' +
         (pd && pd.precioUF ? '<span class="fp-cifras"><b>' + formatoRedondeado(ufAPesos(pd.precioUF)).replace(' millones', NBSP + 'M') + '</b>' + SEP + 'dividendo <b>' + formatoRedondeado(pd.dividendo) + '</b></span>' : '') + '</span>' +
       '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
   }
-  function bloqueRecorrido(extra) {
+  function bloqueRecorrido(extra, terminado) {
     var s = fotoPasos(), h = hitoActual(s), hoy = hoyDemo();
     var listos = listosDe(h);
     var celebra = listosVistos !== null && listos > listosVistos;
@@ -3937,6 +3957,8 @@
     celebraInicio = celebra;
     var ms = misiones(s, hoy);
     festejarMisiones(ms);
+    // 29-nov (Bárbara): con el departamento ya tuyo no van misiones ni ayudas; es «Tu propiedad».
+    if (terminado) return caminoJuego(h, false).replace('<a class="enlace metro-fechas" href="#compra/recorrido">Ver con fechas ›</a>', '') + tuFuturaPropiedadHtml(true);
     return barraCaminoAnterior() + caminoJuego(h, celebra) + tuFuturaPropiedadHtml() + (enGrupoCompra() ? '' : tuEdificioHtml(s)) + (extra || '') + misionesCompraHtml(ms, hoy) + aceleradoresCompraHtml();
   }
   // S32-B3: la fecha aproximada de cada paso, con los plazos que ya calcula la app (D13: nada del prototipo).
@@ -6308,19 +6330,22 @@
   }
   function abrirLecturaDocumento(x, archivo, boton) {
     var r = lecturaDocumento(x.id, archivo);
+    // 29-nov (Bárbara): es una revisión con IA: o te falta algo (y lo subes de nuevo) o no te falta nada.
     abrirHojaContenido('Esto leímos de tu documento',
       '<p><span class="chip chip-ia">' + icono('i-escudo') + 'Simulado en la demo</span></p>' +
       '<p class="texto-apoyo"><strong>' + esc(x.corto) + '</strong>' + SEP + esc(archivo) + '</p>' +
       '<ul class="lectura-lista">' + r.leido.map(function (t) {
         return '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.8"/></svg><span>' + esc(t) + '</span></li>';
       }).join('') + '</ul>' +
-      '<p class="lectura-falta' + (r.falta ? '' : ' ok') + '"><strong>' + (r.falta ? 'Te falta' : 'No te falta nada') + '</strong>' +
+      '<p class="lectura-falta' + (r.falta ? '' : ' ok') + '"><small class="lectura-ia">' + icono('i-escudo') + 'Revisión con IA</small><strong>' + (r.falta ? 'Te falta esto' : 'No te falta nada') + '</strong>' +
         (r.falta ? '<span>' + esc(r.falta) + '</span>' : '') + '</p>' +
-      '<div class="acciones"><button type="button" class="btn btn-primario btn-bloque" id="btn-lectura-ok">Se ve bien</button>' +
-        '<button type="button" class="btn btn-terciario btn-bloque" id="btn-lectura-otro">Subir otro archivo</button></div>',
+      (r.falta
+        ? '<div class="acciones"><button type="button" class="btn btn-primario btn-bloque" id="btn-lectura-otro">Subir otro archivo</button>' +
+          '<button type="button" class="btn btn-terciario btn-bloque" id="btn-lectura-ok">Lo resuelvo después</button></div>'
+        : '<div class="acciones"><button type="button" class="btn btn-primario btn-bloque" id="btn-lectura-ok">Listo</button></div>'),
       boton, function () {
         $('btn-lectura-ok').addEventListener('click', function () { cerrarHoja(true); });
-        $('btn-lectura-otro').addEventListener('click', function () {
+        if ($('btn-lectura-otro')) $('btn-lectura-otro').addEventListener('click', function () {
           cerrarHoja(false);
           var b = document.querySelector('.btn-subir[data-doc="' + x.id + '"]');
           if (b) abrirHoja(estado.compra, b);
@@ -7066,7 +7091,8 @@
       plazo: plazoRecompra(saldo, netoUF, fraccion, mes - 1),
       plazoPeor: plazoRecompra(saldo, arriendoNeto(arriendo * 0.9) / SUPUESTOS.uf, fraccion, mes - 1),
       conInversionistas: arrendar && e.pctInversionistas > 0,
-      patrimonioUF: patrimonioUF(e.precioUF, saldoBciUF(e.precioUF, mes, modoFinanciero(p), arrendar ? undefined : e.pctCredito), arrendar ? cascada.saldoDespuesUF : 0),
+      // 29-nov: los pagos adelantados (abonos) bajan la deuda y suman a lo tuyo.
+      patrimonioUF: Math.min(e.precioUF, patrimonioUF(e.precioUF, saldoBciUF(e.precioUF, mes, modoFinanciero(p), arrendar ? undefined : e.pctCredito), arrendar ? cascada.saldoDespuesUF : 0) + (arrendar ? 0 : ((estado.compra && estado.compra.abonosUF) || 0))),
       crecimientoUF: crecimientoMesUF(e.precioUF, mes, modoFinanciero(p), arrendar ? pesosAUF(cascada.recompra) : 0, arrendar ? undefined : e.pctCredito),
       pone: arrendar ? cascada.pone : e.totalMes,
       excedente: arrendar ? cascada.excedente : 0,
@@ -7081,6 +7107,18 @@
       '<span class="cascada-monto">' + monto + '</span></li>';
   }
 
+  // 29-nov (Bárbara): «Mes 1 de 360» desanima. Se dice cuánto del departamento ya es tuyo y cuánto sumaste este mes.
+  function pctTuyoVivir(m) { var pr = m.e && m.e.precioUF; return pr ? Math.max(0, Math.min(100, Math.floor(1000 * m.patrimonioUF / pr) / 10)) : 0; }
+  function pctTexto(x) { return x.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function barraTuya(m) {
+    var pct = pctTuyoVivir(m);
+    return '<div class="deuda tuya">' +
+      '<p class="tuya-cifra"><strong>' + pctTexto(pct) + '\u00a0%</strong><span>de tu departamento ya es tuyo</span></p>' +
+      '<div class="avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Parte del departamento que ya es tuya">' +
+        '<span style="width:' + Math.max(pct, 1) + '%"></span></div>' +
+      '<p class="cierre">Este mes, ' + formatoRedondeado(ufAPesos(m.crecimientoUF)) + ' de tu dividendo fueron a tu departamento.</p>' +
+    '</div>';
+  }
   function barraDeuda(titulo, mes, total, saldo, fraccion) {
     var pct = porcentajeEntero(fraccion);
     return '<div class="deuda">' +
@@ -7206,13 +7244,22 @@
     var texto = textoEquipo();
     return '<section class="puerta-equipo bloque" aria-labelledby="titulo-puerta">' +
       '<div class="puerta-abierta" aria-hidden="true"><span class="puerta-luz"></span><span class="puerta-hoja"></span></div>' +
-      '<div class="puerta-figuras" aria-hidden="true">' + avatarSVG(estado.avatar, 56, 'puerta-av') +
-        estado.equipo.map(function (m) { return avatarMiembro(m, 48, 'puerta-av'); }).join('') + '</div>' +
+      '<div class="puerta-figuras" aria-hidden="true">' + avatarSVG(estado.avatar, 64, 'puerta-av') + '</div>' +
       '<p class="h4" id="titulo-puerta">¡Es tuyo!</p>' +
-      (texto ? '<p class="texto-apoyo">' + texto + '</p>' : '') +
-    '</section>';
+    '</section>' + acompanaronHtml();
   }
 
+  // 29-nov (Bárbara): bajo «¡Es tuyo!», quiénes te acompañaron, con su nombre.
+  function acompanaronHtml() {
+    var gente = (estado.equipo || []).filter(function (m) { return NOMBRE_RELACION[m.relacion]; });
+    var regalos = (estado.regalos || []).length;
+    if (!gente.length && !regalos) return '';
+    return '<section class="tarjeta bloque acompanaron" aria-labelledby="titulo-acompanaron"><h2 class="h5" id="titulo-acompanaron">Quiénes te acompañaron</h2>' +
+      '<ul class="acomp-lista">' +
+      gente.map(function (m) { return '<li>' + avatarMiembro(m, 52, 'acomp-av') + '<span>' + NOMBRE_RELACION[m.relacion] + '</span></li>'; }).join('') + '</ul>' +
+      (regalos ? '<p class="texto-apoyo">Y ' + plural(regalos, 'persona que aportó', 'personas que aportaron') + ' a tu pie.</p>' : '') +
+    '</section>';
+  }
   function renderMiDepartamento(p, d) {
     var m = mesDelDepartamento(p, d);
     var c = m.cascada;
@@ -7268,9 +7315,11 @@
     }
 
     $('panel-compra').innerHTML =
+      // 29-nov (Bárbara): el logo va arriba de todo, sobre la puerta.
+      '<p class="md-marca"><img class="logo-bci" src="logo_bci_negro.svg" alt="Bci" width="52" height="24"><span class="figuras-bci" aria-hidden="true"></span></p>' +
       (recienFirmado || Date.now() < puertaHasta ? puertaEquipo() : '') +
       // S25: igual al canvas: la foto con "Es tuyo", lo que pagaste, tu patrimonio en azul y tu avance.
-      '<header class="md-cabeza"><p class="md-marca"><img class="logo-bci" src="logo_bci_negro.svg" alt="Bci" width="52" height="24"><span class="figuras-bci" aria-hidden="true"></span></p>' +
+      '<header class="md-cabeza">' +
         '<h2 class="md-titulo" id="titulo-departamento">' + (recienFirmado ? '<span class="llave-firma" aria-hidden="true">' + icono('i-llave', 'icono-grande') + '</span>' : '') + 'Tu departamento</h2>' +
         '<p class="texto-apoyo">' + esc(p.nombre) + SEP + 'Mes ' + m.mes + '</p></header>' +
       (fotoEdificio(p) ? '<figure class="md-foto"><img src="' + fotoEdificio(p) + '" alt="' + esc(p.nombre) + ' (foto referencial)" width="800" height="600"><figcaption>' + icono('i-llave') + 'Es tuyo</figcaption></figure>' : '') +
@@ -7279,7 +7328,7 @@
       '<section class="tarjeta md-avance" aria-labelledby="titulo-deudas">' +
         '<h2 id="titulo-deudas">Tu avance</h2>' +
         (m.conInversionistas ? barraParticipacion(m) : '') +
-        barraDeuda('Crédito Bci (30 años)', m.mes, SUPUESTOS.mesesBci, m.saldoBci, m.avanceBci) +
+        (arrendar ? barraDeuda('Crédito Bci (30 años)', m.mes, SUPUESTOS.mesesBci, m.saldoBci, m.avanceBci) : barraTuya(m)) +
       '</section>' +
       '' +
       seccionArrepiento(m) +
@@ -8521,7 +8570,118 @@
       '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>' +
       (gr ? '<p class="pie-demas-grupo"><a class="enlace" href="#compra" data-ir-grupo>Ver tu grupo ›</a></p>' : '');
   }
-  function renderTuPie() { renderTuPieBase(); var c = $('pie-contenido'); if (c && !c.querySelector('.pie-demas') && estadoNumeros()) c.insertAdjacentHTML('beforeend', demasTarjetaHtml()); }
+  // 29-nov (Bárbara): cuando el departamento ya es tuyo, Tu pie pasa a ser Tu dividendo: lo que pagas y cuánto ya es tuyo.
+  function compraTerminadaVivir() { return !!(estado.compra && estado.compra.paso === 4 && estado.modo === 'vivir' && proyectoCompra()); }
+  function renderTuDividendo() {
+    var cont = $('pie-contenido');
+    var p = proyectoCompra(), m = mesDelDepartamento(p, departamentoDeMiCompra(p));
+    var base = Number(hoyDemo().split('-')[1]) - 1, anioBase = Number(hoyDemo().split('-')[0]);
+    var idx = function (i) { return ((base + i) % 12 + 12) % 12; };
+    var nombreMes = function (i) { return MESES[idx(i)]; };
+    var pagados = m.mes, pct = pctTuyoVivir(m);
+    // 29-nov (Bárbara): un anillo, como el de Tu compra, con lo que ya es tuyo.
+    var vuelta = 2 * Math.PI * 52;
+    var anillo = '<svg class="dv-anillo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/>' +
+      '<circle cx="60" cy="60" r="52" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" style="stroke-dasharray:' + (vuelta * pct / 100).toFixed(1) + ' ' + vuelta.toFixed(1) + '"/>' +
+      '<text x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="#FFFFFF">' + pctTexto(pct) + '%</text></svg>';
+    // 29-nov (Bárbara): sin plusvalía. Del dividendo, una parte baja tu deuda (se vuelve tuya) y el resto son intereses y seguros.
+    var antes = '<small>' + formatoRedondeado(ufAPesos(m.crecimientoUF)) + ' fueron a tu departamento; el resto, intereses y seguros.</small>';
+    // Tu año: 12 meses, pagados con check, el próximo marcado.
+    var anio = '', mesActualCal = idx(pagados - 1), anioCal = anioBase + Math.floor((base + pagados - 1) / 12);
+    for (var k = 0; k < 12; k++) {
+      var i = k - (mesActualCal) + (pagados - 1); // índice de pago de ese mes del año calendario
+      var est = i < 0 ? 'antes' : i < pagados ? 'pagado' : i === pagados ? 'proximo' : 'futuro';
+      anio += '<li class="dv-m ' + est + '"><span class="dv-bola">' + (est === 'pagado' ? icono('i-check') : '') + '</span><small>' + MESES[k].slice(0, 3) + '</small></li>';
+    }
+    // Aviso de tasa: hoy y si baja 1 punto.
+    var tasa = SUPUESTOS.tasaBci, tasaBaja = tasa - BAJA_TASA;
+    var pctT = function (t) { return (t * 100).toFixed(2).replace('.', ',') + NBSP + '%'; };
+    cont.innerHTML = '<header class="encabezado">' + MARCA + '<h1 id="titulo-tu-pie" class="h2" tabindex="-1">Tu dividendo</h1></header>' +
+      '<section class="dv-hero" aria-label="Cuánto ya es tuyo">' + anillo +
+        '<div class="dv-hero-tx"><strong class="dv-pct">de tu departamento ya es tuyo</strong><span>Cada dividendo que pagas suma un poco más.</span></div></section>' +
+      '<section class="tarjeta dv-mes"><div><small>Dividendo de ' + nombreMes(pagados - 1) + '</small><strong>' + formatoPesos(m.pone) + '</strong>' + antes + '</div>' +
+        '<span class="div-pagado">' + icono('i-check') + 'Pagado</span></section>' +
+      '<section class="tarjeta dv-anio" aria-labelledby="dv-anio-t"><div class="dv-cab"><h2 class="h5" id="dv-anio-t">Tu ' + anioCal + '</h2><span class="chip">' + plural(pagados, 'pagado', 'pagados') + ' a tiempo</span></div>' +
+        '<ol class="dv-meses">' + anio + '</ol>' +
+        '<button type="button" class="btn btn-primario btn-bloque" id="btn-pagar-dividendo">Pagar el dividendo de ' + nombreMes(pagados) + '</button></section>' +
+      adelantarHtml(m, pagados) +
+      '<section class="tarjeta dv-tasa" aria-labelledby="dv-tasa-t"><span class="dv-tasa-ic" aria-hidden="true">' + icono('i-campana') + '</span>' +
+        '<div><h2 class="h5" id="dv-tasa-t">Te avisamos si baja la tasa</h2>' +
+        '<p class="dv-tasa-cifras"><b>' + pctT(tasa) + '</b><span aria-hidden="true">→</span><b class="baja">' + pctT(tasaBaja) + '</b></p>' +
+        '<p class="texto-apoyo">Si baja 1 punto, adelanta pagos. Con el mismo dinero, terminas antes.</p>' +
+        '<button type="button" class="btn btn-secundario btn-sm" id="btn-dv-aviso">' + (estado.avisoTasa ? 'Aviso activado' : 'Activar aviso') + '</button></div></section>' +
+      '<a class="tarjeta pie-demas" href="#compra/proyecto/' + esc(p.id) + '"><span class="pd-tx"><strong>Tu propiedad</strong><small>' + esc(p.nombre) + '</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
+    $('btn-pagar-dividendo').addEventListener('click', function () {
+      guardarCompra(Object.assign({}, estado.compra, { mes: Math.min(SUPUESTOS.mesesBci, m.mes + 1) }));
+      toast('Pagaste tu dividendo de ' + nombreMes(pagados) + '.');
+      renderTuDividendo();
+      $('btn-pagar-dividendo').focus();
+    });
+    $('btn-adelantar').addEventListener('click', function () { abrirAdelantar(m, pagados, $('btn-adelantar')); });
+    $('btn-dv-aviso').addEventListener('click', function () {
+      estado.avisoTasa = !estado.avisoTasa; guardarEstado();
+      this.textContent = estado.avisoTasa ? 'Aviso activado' : 'Activar aviso';
+      toast(estado.avisoTasa ? 'Te avisamos si baja la tasa.' : 'Aviso desactivado.');
+    });
+  }
+  // 29-nov (Bárbara): una tarjeta que invita a adelantar pagos: ese dinero va entero a bajar la deuda, sin intereses.
+  var ABONO_SUGERIDO = 500000;
+  function adelantarHtml(m, pagados) {
+    var e = m.e, creditoUF = e.precioUF * e.pctCredito, tasa = SUPUESTOS.tasaBci;
+    var cuota = cuotaFija(creditoUF, tasa, SUPUESTOS.mesesBci);
+    var saldo = Math.max(0, saldoBciUF(e.precioUF, pagados, estado.modo, e.pctCredito) - ((estado.compra && estado.compra.abonosUF) || 0));
+    var abono = ABONO_SUGERIDO / SUPUESTOS.uf;
+    var antes = mesesParaPagar(saldo, tasa, cuota), despues = mesesParaPagar(Math.max(0, saldo - abono), tasa, cuota);
+    if (antes === null || despues === null) return '';
+    var meses = antes - despues, ahorro = Math.max(0, ufAPesos(meses * cuota - abono));
+    var hechos = (estado.compra && estado.compra.abonosUF) ? formatoRedondeado(ufAPesos(estado.compra.abonosUF)) : '';
+    return '<section class="tarjeta dv-adelanta" aria-labelledby="dv-adelanta-t"><span class="dv-adelanta-ic" aria-hidden="true">' + icono('i-sube') + '</span>' +
+      '<div><h2 class="h5" id="dv-adelanta-t">Adelanta un pago</h2>' +
+      '<p class="texto-apoyo">Lo que adelantas va entero a tu departamento, sin intereses.</p>' +
+      '<p class="dv-adelanta-cifras">Con <strong>' + formatoRedondeado(ABONO_SUGERIDO) + '</strong> hoy: terminas <strong>' + textoAnios(meses) + ' antes</strong> y ahorras unos <strong>' + formatoRedondeado(ahorro) + '</strong> en intereses.</p>' +
+      (hechos ? '<p class="dv-adelanta-hecho">' + icono('i-check') + 'Ya adelantaste ' + hechos + '</p>' : '') +
+      '<button type="button" class="btn btn-primario btn-sm" id="btn-adelantar">Adelantar</button></div></section>';
+  }
+  // Hoja para adelantar: eliges el monto y ves cuánto antes terminas y cuánto ahorras.
+  function efectoAbono(m, pagados, pesos) {
+    var e = m.e, creditoUF = e.precioUF * e.pctCredito, tasa = SUPUESTOS.tasaBci, cuota = cuotaFija(creditoUF, tasa, SUPUESTOS.mesesBci);
+    var saldo = Math.max(0, saldoBciUF(e.precioUF, pagados, estado.modo, e.pctCredito) - ((estado.compra && estado.compra.abonosUF) || 0));
+    var a = pesos / SUPUESTOS.uf, antes = mesesParaPagar(saldo, tasa, cuota), despues = mesesParaPagar(Math.max(0, saldo - a), tasa, cuota);
+    if (antes === null || despues === null) return null;
+    return { meses: antes - despues, ahorro: Math.max(0, ufAPesos((antes - despues) * cuota - a)) };
+  }
+  function abrirAdelantar(m, pagados, boton) {
+    abrirHojaContenido('Adelantar un pago',
+      '<div class="tr-monto-editable">' + campoDinero('ad-monto', 'Monto', ABONO_SUGERIDO) + '</div>' +
+      '<p class="dv-ad-efecto" id="ad-efecto" aria-live="polite"></p>' +
+      '<p class="tr-detalle"><span>Va a</span><strong>Tu crédito Bci</strong></p><p class="tr-detalle"><span>Costo</span><strong>Sin costo</strong></p>' +
+      '<div class="acciones"><button type="button" class="btn btn-primario btn-bloque" id="btn-ad-ok">Adelantar</button></div>', boton, function () {
+        var campo = $('ad-monto'), monto = ABONO_SUGERIDO;
+        var pintar = function () {
+          var x = monto > 0 ? efectoAbono(m, pagados, monto) : null;
+          $('ad-efecto').innerHTML = x ? 'Terminas <strong>' + textoAnios(x.meses) + ' antes</strong> y ahorras unos <strong>' + formatoRedondeado(x.ahorro) + '</strong> en intereses.' : 'Escribe un monto.';
+          $('btn-ad-ok').disabled = !(monto > 0);
+          $('btn-ad-ok').textContent = monto > 0 ? 'Adelantar ' + formatoPesos(monto) : 'Adelantar';
+        };
+        campo.addEventListener('input', function () { monto = formatearCampo(campo) || 0; pintar(); });
+        pintar();
+        $('btn-ad-ok').addEventListener('click', function () {
+          if (!(monto > 0)) return;
+          var c = estado.compra;
+          guardarCompra(Object.assign({}, c, { abonosUF: (c.abonosUF || 0) + monto / SUPUESTOS.uf }));
+          cerrarHoja(false);
+          toast('Adelantaste ' + formatoRedondeado(monto) + '. Todo fue a tu departamento.');
+          renderTuDividendo();
+        });
+      }, { hoja: true });
+  }
+  function etiquetaPestanaPie() {
+    var a = document.querySelector('.barra a[data-seccion="pie"]'); if (!a) return;
+    var t = [].filter.call(a.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
+    var nuevo = compraTerminadaVivir() ? 'Tu dividendo' : 'Tu pie';
+    if (t && t.textContent !== nuevo) t.textContent = nuevo;
+  }
+  function renderTuPie() { if (compraTerminadaVivir()) { renderTuDividendo(); return; } renderTuPieBase(); var c = $('pie-contenido'); if (c && !c.querySelector('.pie-demas') && estadoNumeros()) c.insertAdjacentHTML('beforeend', demasTarjetaHtml()); }
   function estadoNumeros() { try { return !!fotoPasos().numeros; } catch (e) { return false; } }
   function renderTuPieBase() {
     var cont = $('pie-contenido');
@@ -12448,6 +12608,7 @@
     document.querySelectorAll('main > .pantalla').forEach(function (s) {
       s.hidden = s.id !== 'pantalla-' + destino.pantalla;
     });
+    etiquetaPestanaPie();
     document.querySelectorAll('.barra a').forEach(function (a) {
       if (a.dataset.seccion === destino.seccion) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

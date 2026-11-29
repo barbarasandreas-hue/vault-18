@@ -6215,3 +6215,86 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 
 .pie-demas.con-grupo { margin-bottom: 0; }
 .pie-demas-grupo { margin: 12px 0 110px; text-align: center; font-size: 16px; }
+
+/* 29-nov: pie listo, más evidente */
+.pie-boton.listo { background: var(--green-normal); color: var(--white); grid-template-columns: 48px minmax(0, 1fr) auto; }
+.pie-boton.listo .pb-check { width: 48px; height: 48px; border-radius: 50%; background: var(--white); display: grid; place-items: center; }
+.pie-boton.listo .pb-check svg { width: 30px; height: 30px; fill: none; stroke: var(--green-normal); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pie-boton.listo .pb-texto strong { font-size: 18px; color: var(--white); }
+.pie-boton.listo .pb-pastilla { background: rgba(255, 255, 255, .22); color: var(--white); }
+.pie-boton.listo .pb-ir { color: var(--white); }
+.hm-abajo .pie-boton.listo { background: var(--green-normal); }
+/* 29-nov: quiénes te acompañaron */
+.acompanaron .acomp-lista { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 12px 0 0; padding: 0; }
+.acompanaron .acomp-lista li { display: grid; justify-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--gray-dark); }
+.acompanaron .texto-apoyo { margin-top: 12px; }
+.acompanaron { margin-bottom: 20px; }
+
+/* 29-nov: avance en % tuyo y Tu dividendo */
+.deuda.tuya .tuya-cifra { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
+.deuda.tuya .tuya-cifra strong { font-size: 32px; line-height: 1; color: var(--green-dark); }
+.deuda.tuya .tuya-cifra span { font-size: 15px; color: var(--gray-dark); }
+.div-mes .div-pagado { display: inline-flex; width: fit-content; align-items: center; gap: 6px; margin: 8px 0 0; padding: 4px 10px; border-radius: 999px; background: var(--green-20); color: var(--green-dark); font-weight: 700; font-size: 14px; }
+.div-mes .div-pagado svg { width: 18px; height: 18px; color: var(--green-normal); }
+.div-racha .div-puntos { display: flex; gap: 10px; list-style: none; margin: 12px 0 0; padding: 0; flex-wrap: wrap; }
+.div-racha .div-puntos li { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--gray-dark); text-transform: capitalize; }
+.div-racha .div-puntos svg { width: 28px; height: 28px; color: var(--green-normal); }
+.puerta-figuras .puerta-av { margin: 0 auto; }
+
+/* 29-nov: Tu dividendo, más gráfico */
+.dv-hero { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; margin: 4px 0 16px; padding: 20px; border-radius: 24px;
+  background: linear-gradient(160deg, #1D5699, #2772CC); color: var(--white); }
+.dv-anillo { width: 120px; height: 120px; }
+.dv-agua { transition: y .8s var(--ease-salida), height .8s var(--ease-salida); }
+.dv-hero-tx { display: grid; gap: 4px; }
+.dv-pct { font-size: 20px; line-height: 1.2; font-weight: 800; }
+.dv-hero-tx > span { font-size: 15px; }
+.dv-sube { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 6px 0 0; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 13px; font-weight: 700; }
+.dv-sube svg { width: 16px; height: 16px; }
+.dv-mes { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dv-mes div { display: grid; gap: 2px; }
+.dv-mes strong { font-size: 26px; color: var(--gray-dark); }
+.dv-mes small { color: var(--gray-semidark); font-size: 13px; }
+.dv-mes .div-pagado { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--green-20); color: var(--green-dark); font-weight: 700; font-size: 14px; }
+.dv-mes .div-pagado svg { width: 18px; height: 18px; color: var(--green-normal); }
+.dv-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dv-meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 6px; list-style: none; margin: 14px 0 16px; padding: 0; }
+.dv-m { display: grid; justify-items: center; gap: 4px; }
+.dv-m small { font-size: 12px; font-weight: 700; color: var(--gray-semidark); text-transform: capitalize; }
+.dv-bola { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--gray-light, #EEF1F3); color: var(--gray-semidark); }
+.dv-m.pagado .dv-bola { background: var(--green-normal); color: var(--white); }
+.dv-m.pagado .dv-bola svg { width: 36px; height: 36px; color: var(--green-normal); }
+.dv-m.proximo .dv-bola { background: var(--white); border: 2px dashed var(--blue-normal); }
+.dv-m.proximo small { color: var(--blue-dark); }
+.dv-m.antes { opacity: .35; }
+.dv-linea { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin: 12px 0 18px; font-size: 13px; font-weight: 700; color: var(--gray-dark); }
+.dv-linea i { position: relative; height: 12px; border-radius: 6px; background: var(--gray-semilight); }
+.dv-linea b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--green-normal); }
+.dv-linea em { position: absolute; top: -6px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--blue-dark); transition: left .3s var(--ease-salida); }
+.dv-resultado { margin: 0; font-size: 15px; }
+.dv-tasa { display: grid; grid-template-columns: 44px 1fr; gap: 12px; background: #FFF8E1; }
+.dv-tasa-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--yellow-normal, #FFD100); display: grid; place-items: center; }
+.dv-tasa-ic svg { width: 24px; height: 24px; color: #1F2A30; }
+.dv-tasa h2 { margin: 0; }
+.dv-tasa-cifras { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 22px; }
+.dv-tasa-cifras b.baja { color: var(--green-dark); }
+.dv-tasa .btn { margin-top: 4px; }
+.lectura-falta .lectura-ia { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .85; margin-bottom: 2px; }
+.lectura-falta .lectura-ia svg { width: 14px; height: 14px; }
+
+/* 29-nov: Tu dividendo, mismo espacio entre tarjetas */
+.dv-hero, .dv-mes, .dv-anio, .dv-tasa, #pie-contenido .pie-demas { margin: 0 0 16px; }
+.dv-anio .btn { margin: 0; }
+.dv-tasa .texto-apoyo { margin: 0 0 12px; }
+
+/* 29-nov: adelanta un pago */
+.dv-adelanta { display: grid; grid-template-columns: 44px 1fr; gap: 12px; margin: 0 0 16px; background: #E8F4E9; }
+.dv-adelanta-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--green-normal); display: grid; place-items: center; }
+.dv-adelanta-ic svg { width: 24px; height: 24px; color: var(--white); }
+.dv-adelanta h2 { margin: 0; }
+.dv-adelanta .texto-apoyo { margin: 4px 0 8px; }
+.dv-adelanta-cifras { margin: 0 0 12px; font-size: 15px; }
+.dv-adelanta-hecho { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--green-dark); }
+.dv-adelanta-hecho svg { width: 18px; height: 18px; color: var(--green-normal); }
+
+.dv-ad-efecto { margin: 12px 0; font-size: 15px; }
