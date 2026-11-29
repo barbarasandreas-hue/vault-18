@@ -6298,3 +6298,19 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .dv-adelanta-hecho svg { width: 18px; height: 18px; color: var(--green-normal); }
 
 .dv-ad-efecto { margin: 12px 0; font-size: 15px; }
+
+/* 29-nov: Tu mes como dueño, gastos de compra en diagrama */
+.dueno-vez-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dueno-vez-cab h2 { margin: 0; }
+.dueno-vez-num { display: block; margin: 10px 0 10px; font-size: 28px; line-height: 1; color: var(--gray-dark); }
+.dueno-vez .dueno-barra { display: flex; gap: 3px; height: 12px; margin: 0 0 14px; }
+.dueno-vez .dueno-barra i { border-radius: 4px; }
+.dueno-vez-partes p { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; margin: 0 0 10px; }
+.dueno-vez-partes p > i { width: 12px; height: 12px; border-radius: 3px; }
+.dueno-vez-partes span { display: grid; }
+.dueno-vez-partes small { color: var(--gray-semidark); font-size: 13px; }
+.dueno-partes i.gris, .dueno-barra i.gris { background: var(--gray-semidark); }
+.dueno-vez .dueno-barra .azul, .dueno-vez-partes i.azul { background: var(--blue-dark); }
+.dueno-vez .dueno-barra .amarillo, .dueno-vez-partes i.amarillo { background: var(--yellow-normal); }
+.dueno-vez { gap: 0; }
+.dueno-partes p:last-child { border-bottom: 0; }

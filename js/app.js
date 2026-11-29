@@ -5390,6 +5390,24 @@
     estado.piezas = Object.assign({}, antes, { respaldo: !!c.familiar });
     try { return renderDetalleBase(id, ctx, caminoVista); } finally { estado.piezas = antes; }
   }
+  // 29-nov (Bárbara): el detalle de tu propiedad cuando ya la compraste: lo que pagas y el barrio, nada de lo que ya pasó.
+  function propiedadCompradaHtml(p, d, pd) {
+    var m = mesDelDepartamento(p, d), pct = pctTuyoVivir(m);
+    return '<section class="det-precio" aria-labelledby="det-llaves"><p class="det-etq">Lo compraste en</p>' +
+        '<div class="det-precio-fila"><strong class="det-precio-num">' + formatoRedondeado(ufAPesos(pd.precioUF)) + '</strong></div>' +
+        '<p class="det-tuyo" id="det-llaves">' + icono('i-llave') + '<span>Ya tienes tus llaves' + SEP + '<strong>' + pctTexto(pct) + NBSP + '% ya es tuyo</strong></span></p></section>' +
+      pestanasDetalle(p, [
+        ['numeros', 'Tu mes',
+          '<div class="det-cifras"><div><small>Dividendo al mes</small><strong>' + formatoRedondeado(m.pone) + '</strong><small>con seguros</small></div>' +
+            '<div><small>Lo que ya es tuyo</small><strong>' + formatoRedondeado(ufAPesos(m.patrimonioUF)) + '</strong><small>' + pctTexto(pct) + NBSP + '%</small></div></div>' +
+          '<a class="tarjeta dueno-card" href="#pie"><span class="circulo-icono verde" aria-hidden="true">' + icono('i-calendario') + '</span>' +
+            '<span><strong>Tu dividendo</strong><small>Paga, adelanta y mira tu avance</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>' +
+          '<a class="tarjeta dueno-card" href="#compra/dueno/' + esc(p.id) + '"><span class="circulo-icono azul" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5L12 4l8.5 6.5V20H3.5zM9.5 20v-5h5v5"/></svg></span>' +
+            '<span><strong>Tu mes como dueño</strong><small>Dividendo, gastos comunes y lo que te queda para tus gastos</small></span><svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>' +
+          arriendoOpcionalHtml(p, d, pd)],
+        BARRIOS[p.comuna] ? ['barrio', 'Barrio', barrioSolo(p)] : null
+      ]);
+  }
   function renderDetalleBase(id, ctx, caminoVista) {
     ctx = ctx || 'departamentos';
     var desdeCamino = caminoVista && ctx !== 'departamentos';
@@ -5413,6 +5431,8 @@
     var conjunto = p.tipo === 'conjunto';
     var esMiCompra = estado.compra && estado.compra.proyectoId === p.id;
     var vivirAqui = estado.modo === 'vivir' && paraVivir(p) && ctx !== 'inversiones' && estado.preguntasListas;
+    // 29-nov (Bárbara): ya lo compraste. Se quita lo que ya pasó (ayudas, visita, IVA, llaves, el freno, el grupo y la invitación a comprar).
+    var yaTuyo = !!(esMiCompra && estado.compra.paso === 4);
     // 9-nov (opción 2): desde un camino sin grupo (o si lo compraste solo), el edificio en obra va a precio de lista
     // y el grupo es solo una posibilidad. Regla del CLAUDE.md: un atajo nunca se da por aplicado si no lo elegiste.
     var solo = conjunto && ctx !== 'inversiones' && (caminoSinGrupo || compraSinGrupo(p));
@@ -5465,6 +5485,8 @@
       // S32-B5 (D5): es tu meta, todavía sin reservar.
       // S48 (Bárbara): sin el recuadro grande; un solo botón que dice que es el tuyo.
       comprar = '<a href="#compra" class="btn btn-secundario-dark btn-bloque btn-tu-depto">' + icono('i-check') + 'Es el tuyo · Ver tu compra</a>';
+    } else if (yaTuyo) {
+      comprar = '';
     } else if (esMiCompra) {
       comprar = '<p class="aviso">Ya te uniste a este proyecto.</p>' +
         '<a href="#compra/' + rutaPasoActual() + '" class="btn btn-primario btn-lg btn-bloque">Ver tu compra</a>';
@@ -5516,13 +5538,14 @@
     contenedor.innerHTML =
       // S25: como el canvas: título, el tipo en un chip y la ficha.
       '<header class="detalle-cabecera">' + (ctx !== 'inversiones' ? botonFavorito(p) : '') +
-        (estado.compra && estado.compra.proyectoId === p.id ? '<span class="det-eyebrow">Tu futura propiedad</span>' : '') +
+        (estado.compra && estado.compra.proyectoId === p.id ? '<span class="det-eyebrow">' + (yaTuyo ? 'Tu propiedad' : 'Tu futura propiedad') + '</span>' : '') +
         '<h1 id="titulo-proyecto" class="h2">' + esc(p.nombre) + '</h1>' +
-        '<span class="tp-tipo ' + (conjunto ? 'azul' : p.tipo === 'venta' ? 'verde' : 'amarillo') + '">' + (solo ? 'En obra' : NOMBRE_TIPO[p.tipo]) + '</span>' +
+        (yaTuyo ? '<span class="tp-tipo verde">' + icono('i-llave') + 'Es tuyo</span>'
+          : '<span class="tp-tipo ' + (conjunto ? 'azul' : p.tipo === 'venta' ? 'verde' : 'amarillo') + '">' + (solo ? 'En obra' : NOMBRE_TIPO[p.tipo]) + '</span>') +
         '<p class="texto-apoyo">' + esc(p.comuna) + SEP + ficha(d) + '</p>' +
       '</header>' +
       galeria(fotosDe(p, d)) +
-      (conjunto && !vivirAqui && !arrendarAqui ? bloqueGrupo + conoceGrupo + soloPosible : '') +
+      (conjunto && !vivirAqui && !arrendarAqui && !yaTuyo ? bloqueGrupo + conoceGrupo + soloPosible : '') +
       (solo && !vivirAqui && !arrendarAqui && !esMiCompra && !grupoCerrado(p) && r.cuposLibres > 0 && ahorroGrupo > 0 ? grupoInvertirHtml(p, ahorroGrupo) : '') +
 
       (arrendarAqui ? detalleArrendarHtml(p, r, e, {
@@ -5530,6 +5553,7 @@
           grupo: conjunto && bloqueGrupo ? bloqueGrupo + conoceGrupo : '',
           extraNumeros: (solo && !esMiCompra && !grupoCerrado(p) && r.cuposLibres > 0 && ahorroGrupo > 0 && !(CAMINOS[caminoVista] && CAMINOS[caminoVista].familiar) ? grupoInvertirHtml(p, ahorroGrupo) : '') + (conjunto && !solo ? soloPosible : '')
         }) :
+      vivirAqui && yaTuyo ? propiedadCompradaHtml(p, d, pd) :
       vivirAqui
         // S17-F1 y F2: para vivir, el mismo plazo que Inicio y Tu pie, con cifras redondeadas.
         // S33-C7: «Es tuyo» se calcula igual que en el resto de la app (tu pie + 3 meses hasta las llaves).
@@ -5608,7 +5632,7 @@
 
       // Evaluación heurística (punto 3): la acción principal queda fija abajo mientras se lee el detalle.
       (ctx === 'camino' && /btn-(comprar|ya-visite|agendar)|href="#pie"/.test(comprar) ? '<div class="visita-bloque">' + infoVisita(p) + '</div>' : '') +
-      '<div class="acciones accion-fija detalle-accion">' + comprar + '</div>';
+      (comprar ? '<div class="acciones accion-fija detalle-accion">' + comprar + '</div>' : '');
 
     iniciarGalerias(contenedor);
     iniciarPlegables();
@@ -9570,38 +9594,48 @@
     }
     var ingreso = ingresoTotal(estado.sueldoPropio, estado.sueldoPareja) || 0;
     var m = mesDueno({ dividendo: base.dividendo, m2: m2, precioUF: base.precioUF, arriendo: estado.arriendoActual, ingreso: ingreso, otrasCuotas: estado.otrasCuotas });
+    // 29-nov (Bárbara): ya compraste este departamento → «antes» en vez de «hoy».
+    var comprado = !!(p && estado.compra && estado.compra.paso === 4 && estado.compra.proyectoId === p.id);
+    // 29-nov (Bárbara): contribuciones solo si se pagan. Supuesto de diseño: avalúo fiscal ≈ 60 % del precio; tasa 0,893 % al año sobre lo que pasa del tramo exento.
+    var avaluoUF = base.precioUF * 0.6;
+    var contrib = avaluoUF > SUPUESTOS.exentoContribucionesUF ? Math.round(ufAPesos(avaluoUF - SUPUESTOS.exentoContribucionesUF) * 0.00893 / 12 / 1000) * 1000 : 0;
+    if (contrib) { m.total += contrib; if (m.vsArriendo !== null) m.vsArriendo += contrib; if (m.teQueda !== null) m.teQueda -= contrib; }
     var partes = [['azul', 'Dividendo', m.dividendo, 'Lo que le pagas a Bci (sin seguros)'], ['celeste', 'Seguros', m.seguros, 'Desgravamen e incendio, van con el dividendo'],
-      ['verde', 'Gastos comunes', m.gastosComunes, 'Estimado para ' + m2 + NBSP + 'm²'], ['amarillo', 'Para arreglos', m.arreglos, 'Lo que conviene guardar cada mes']];
+      ['verde', 'Gastos comunes', m.gastosComunes, ''], ['amarillo', 'Para arreglos', m.arreglos, 'Lo que conviene guardar cada mes']];
+    if (contrib) partes.push(['gris', 'Contribuciones', contrib, 'Al mes; se pagan en 4 cuotas al año']);
+    var queArriendo = comprado ? 'tu arriendo de antes' : 'tu arriendo de hoy';
     var pctVive = ingreso > 0 ? m.teQueda / ingreso : null;
     var nivel = pctVive === null ? null : pctVive >= 0.5 ? 'holgado' : pctVive >= 0.35 ? 'limite' : 'no-aprueba';
     cont.innerHTML =
       '<a href="' + volver[0] + '" class="enlace volver"><svg aria-hidden="true"><use href="#i-flecha"/></svg>' + volver[1] + '</a>' +
       '<header class="encabezado"><h1 id="titulo-caminos" class="h2">Tu mes como dueño</h1>' +
-        '<p class="texto-apoyo">' + (p ? esc(p.nombre) + SEP + m2 + NBSP + 'm²' : 'Un departamento de ' + formatoUF(base.precioUF) + ' y unos ' + m2 + NBSP + 'm²') + '</p></header>' +
+        (p ? '<p class="texto-apoyo">' + esc(p.nombre) + '</p>' : '') + '</header>' +
       '<section class="dueno-heroe" aria-labelledby="dueno-total">' +
         '<p id="dueno-total">Todo tu mes como dueño</p><strong>' + formatoPesos(m.total) + '</strong>' +
-        (m.vsArriendo !== null ? '<span class="dueno-vs">' + (m.vsArriendo > 0 ? formatoRedondeado(m.vsArriendo) + ' más que tu arriendo de hoy' : m.vsArriendo < 0 ? formatoRedondeado(-m.vsArriendo) + ' menos que tu arriendo de hoy' : 'Lo mismo que tu arriendo de hoy') + '</span>' : '') +
+        (m.vsArriendo !== null ? '<span class="dueno-vs">' + (m.vsArriendo > 0 ? formatoRedondeado(m.vsArriendo) + ' más que ' + queArriendo : m.vsArriendo < 0 ? formatoRedondeado(-m.vsArriendo) + ' menos que ' + queArriendo : 'Lo mismo que ' + queArriendo) + '</span>' : '') +
         '<span class="dueno-barra" aria-hidden="true">' + partes.map(function (x) { return '<i class="' + x[0] + '" style="flex:' + x[2] + '"></i>'; }).join('') + '</span>' +
       '</section>' +
       '<section class="tarjeta dueno-partes" aria-label="En qué se va">' + partes.map(function (x) {
-        return '<p><i class="' + x[0] + '" aria-hidden="true"></i><span><strong>' + x[1] + '</strong><small>' + x[3] + '</small></span><strong>' + formatoPesos(x[2]) + '</strong></p>';
+        return '<p><i class="' + x[0] + '" aria-hidden="true"></i><span><strong>' + x[1] + '</strong>' + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span><strong>' + formatoPesos(x[2]) + '</strong></p>';
       }).join('') +
-        '<p class="dueno-contrib"><span><strong>Contribuciones</strong><small>Si el avalúo fiscal es menor a ' + formatoUF(SUPUESTOS.exentoContribucionesUF) + ' (≈' + NBSP + formatoRedondeado(ufAPesos(SUPUESTOS.exentoContribucionesUF)) + '), no pagas. Revísalo en el SII.</small></span></p>' +
       '</section>' +
-      (estado.arriendoActual > 0 ? '<section class="tarjeta dueno-compara" aria-labelledby="dueno-hoy"><h2 id="dueno-hoy">Hoy y como dueño</h2>' +
-        '<p><span>Tu arriendo hoy</span><strong>' + formatoPesos(estado.arriendoActual) + '</strong></p><span class="dueno-mini amarillo" aria-hidden="true"><i style="width:' + Math.min(100, estado.arriendoActual / Math.max(m.total, estado.arriendoActual) * 100).toFixed(1) + '%"></i></span>' +
+      (estado.arriendoActual > 0 ? '<section class="tarjeta dueno-compara" aria-labelledby="dueno-hoy"><h2 id="dueno-hoy">' + (comprado ? 'Antes y como dueño' : 'Hoy y como dueño') + '</h2>' +
+        '<p><span>' + (comprado ? 'Tu arriendo antes' : 'Tu arriendo hoy') + '</span><strong>' + formatoPesos(estado.arriendoActual) + '</strong></p><span class="dueno-mini amarillo" aria-hidden="true"><i style="width:' + Math.min(100, estado.arriendoActual / Math.max(m.total, estado.arriendoActual) * 100).toFixed(1) + '%"></i></span>' +
         '<p><span>Como dueño</span><strong>' + formatoPesos(m.total) + '</strong></p><span class="dueno-mini azul" aria-hidden="true"><i style="width:' + Math.min(100, m.total / Math.max(m.total, estado.arriendoActual) * 100).toFixed(1) + '%"></i></span>' +
         '<p class="dueno-nota">La diferencia: el dividendo va a algo que es tuyo; el arriendo, no.</p></section>' : '') +
       (pctVive !== null ? '<section class="tarjeta dueno-vivir dueno-' + nivel + '" aria-labelledby="dueno-queda"><h2 id="dueno-queda">Te queda para tus gastos del mes</h2>' +
         '<strong>' + formatoPesos(Math.max(0, m.teQueda)) + '</strong>' +
         '<span class="carga-chip ' + nivel + '">' + (nivel === 'holgado' ? 'Holgado' : nivel === 'limite' ? 'Justo' : 'Poco') + '</span>' +
-        '<p class="dueno-nota">Lo que te sobra de tus ' + formatoPesos(ingreso) + ' al mes después de pagar tu departamento' + ((estado.otrasCuotas || 0) > 0 ? ' y tus deudas' : '') + ': para comida, transporte, cuentas y ahorro.</p></section>' : '') +
-      '<section class="tarjeta dueno-vez" aria-labelledby="dueno-vez"><h2 id="dueno-vez">Gastos de compra</h2><p class="dueno-vez-sub">Una sola vez</p>' +
-        '<p><span><strong>Gastos al firmar</strong><small>Notaría, tasación, estudio de títulos e inscripción</small></span><strong>' + formatoRedondeado(m.alFirmar) + '</strong></p>' +
-        '<p><span><strong>Mudanza</strong><small>Estimado dentro de Santiago</small></span><strong>' + formatoRedondeado(m.mudanza) + '</strong></p>' +
-        '<p class="dueno-vez-total"><span>Total</span><strong>' + formatoRedondeado(m.unaVez) + '</strong></p>' +
-        '<p class="dueno-nota">Los gastos al firmar ya están en lo que juntas antes de firmar.</p></section>' +
-      '<p class="dueno-fuente">Estimados. Gastos comunes con el promedio de Santiago Centro (Assetplan, mar-2026); arreglos y mudanza son supuestos. Los del edificio los da la administración.</p>';
+        '<p class="dueno-nota">Lo que te sobra de tus ' + formatoPesos(ingreso) + ' al mes después de pagar tu departamento' + ((estado.otrasCuotas || 0) > 0 ? ' y tus deudas' : '') + '.</p></section>' : '') +
+      // 29-nov (Bárbara): gastos de compra como un diagrama: total arriba, barra y sus dos partes.
+      '<section class="tarjeta dueno-vez" aria-labelledby="dueno-vez"><div class="dueno-vez-cab"><h2 id="dueno-vez">Gastos de compra</h2><span class="chip">' + (comprado ? 'Ya pagados' : 'Una sola vez') + '</span></div>' +
+        '<strong class="dueno-vez-num">' + formatoRedondeado(m.unaVez) + '</strong>' +
+        '<span class="dueno-barra" aria-hidden="true"><i class="azul" style="flex:' + m.alFirmar + '"></i><i class="amarillo" style="flex:' + m.mudanza + '"></i></span>' +
+        '<div class="dueno-vez-partes">' +
+          '<p><i class="azul" aria-hidden="true"></i><span><strong>Al firmar</strong><small>Notaría, tasación e inscripción</small></span><strong>' + formatoRedondeado(m.alFirmar) + '</strong></p>' +
+          '<p><i class="amarillo" aria-hidden="true"></i><span><strong>Mudanza</strong></span><strong>' + formatoRedondeado(m.mudanza) + '</strong></p>' +
+        '</div>' +
+        (comprado ? '' : '<p class="dueno-nota">Los gastos al firmar ya están en lo que juntas antes de firmar.</p>') + '</section>';
   }
 
   // ---------- S23-C: guardar departamentos ----------
