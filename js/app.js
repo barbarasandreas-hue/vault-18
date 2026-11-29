@@ -1841,7 +1841,8 @@
   // ===== S49 R6: mapa de grupos formándose =====
   // Mapa ilustrado (no es un mapa real): cada comuna con grupos late; al tocarla se ven sus grupos.
   var POS_COMUNA = { 'Recoleta': [232, 92], 'Independencia': [164, 104], 'Quinta Normal': [88, 150], 'Santiago': [192, 188], 'Estación Central': [100, 236],
-    'Ñuñoa': [282, 222], 'San Miguel': [186, 290], 'Macul': [272, 300], 'La Florida': [286, 388] };
+    'Ñuñoa': [282, 222], 'San Miguel': [186, 290], 'Macul': [272, 300], 'La Florida': [286, 388],
+    'Providencia': [266, 158], 'Las Condes': [326, 118] };
   var mapaFiltro = 'todos', mapaComuna = null;
   function gruposMapa(filtro) {
     var hoy = hoyGrupo(), meta = listaMeta();

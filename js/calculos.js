@@ -916,7 +916,9 @@ var RANGOS_PRECIO = [
   { id: '2000-2500', desde: 2000, hasta: 2500 },
   { id: '2500-3000', desde: 2500, hasta: 3000 },
   // 11-nov: departamentos más caros (hasta UF 4.000, el tope del DS1).
-  { id: '3000-4000', desde: 3000, hasta: 4000 }
+  { id: '3000-4000', desde: 3000, hasta: 4000 },
+  // 29-nov (Bárbara): lo que cuesta algo bueno para un profesional (≈ $164 a $205 millones). Sin DS1 (tope UF 4.000).
+  { id: '4000-5000', desde: 4000, hasta: 5000 }
 ];
 function buscarRango(id) {
   for (var i = 0; i < RANGOS_PRECIO.length; i++) if (RANGOS_PRECIO[i].id === id) return RANGOS_PRECIO[i];

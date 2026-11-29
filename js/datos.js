@@ -100,7 +100,15 @@ var PROYECTOS = [
   { id: 'vicuna-florida', fachada: { color: 'gray-semidark', pisos: 11 }, clienteBci: false, grupo: { cuotaPromedio: 840000, mesesAhorrando: 3, unidoHaceDias: 5, pagaronMes: 4 }, etapaObra: 1, entregaEstimada: '2028-01-31', nombre: 'Edificio Vicuña Mackenna Sur', comuna: 'La Florida', tipo: 'conjunto',
     cupos: 10, cuposTomados: 5, ufFinanciadas: 0, cierre: '2027-02-28' },
   { id: 'plaza-florida', fachada: { color: 'blue-normal', pisos: 7 }, clienteBci: true, nombre: 'Edificio Plaza La Florida', comuna: 'La Florida', tipo: 'financiamiento',
-    cupos: 1, cuposTomados: 0, ufFinanciadas: 210, inversionistas: 10, cierre: '2027-01-15' }
+    cupos: 1, cuposTomados: 0, ufFinanciadas: 210, inversionistas: 10, cierre: '2027-01-15' },
+  // 29-nov (Bárbara): rango de UF 4.000 a 5.000 (≈ $164 a $205 millones), lo que cuesta algo bueno para un profesional.
+  // Precio por m² de referencia (supuesto de diseño): Providencia ≈ UF 95, Ñuñoa ≈ UF 85, Las Condes ≈ UF 110.
+  { id: 'jardin-providencia', fachada: { color: 'blue-dark', pisos: 10 }, clienteBci: true, grupo: { cuotaPromedio: 1100000, mesesAhorrando: 3, unidoHaceDias: 2, pagaronMes: 4 }, etapaObra: 1, entregaEstimada: '2028-03-31', nombre: 'Edificio Jardín Providencia', comuna: 'Providencia', tipo: 'conjunto',
+    cupos: 10, cuposTomados: 5, ufFinanciadas: 0, cierre: '2027-02-20' },
+  { id: 'irarrazaval-nunoa', recepcionDefinitiva: '2026-08-15', fachada: { color: 'green-dark', pisos: 8 }, clienteBci: false, etapaObra: 4, nombre: 'Edificio Parque Irarrázaval', comuna: 'Ñuñoa', tipo: 'venta',
+    cupos: 1, cuposTomados: 0, ufFinanciadas: 0, cierre: null },
+  { id: 'apoquindo-condes', fachada: { color: 'gray-dark', pisos: 12 }, clienteBci: true, grupo: { cuotaPromedio: 1200000, mesesAhorrando: 2, unidoHaceDias: 4, pagaronMes: 3 }, etapaObra: 0, entregaEstimada: '2028-06-30', nombre: 'Edificio Vista Apoquindo', comuna: 'Las Condes', tipo: 'conjunto',
+    cupos: 8, cuposTomados: 4, ufFinanciadas: 0, cierre: '2027-03-15' }
 ];
 
 // Departamentos disponibles de cada proyecto (los que aún no tienen comprador).
@@ -164,7 +172,11 @@ var DEPARTAMENTOS = [
   { id: 'cm-402', proyectoId: 'campus-macul', comuna: 'Macul', piso: 4, m2: 40, dormitorios: 1, banos: 1, listaUF: 2920, arriendoEstimadoIA: 440000, origenArriendo: ORIGEN_ARRIENDO },
   { id: 'vm-605', proyectoId: 'vicuna-florida', comuna: 'La Florida', piso: 6, m2: 50, dormitorios: 2, banos: 2, listaUF: 3600, arriendoEstimadoIA: 540000, origenArriendo: ORIGEN_ARRIENDO },
   { id: 'vm-1003', proyectoId: 'vicuna-florida', comuna: 'La Florida', piso: 10, m2: 55, dormitorios: 2, banos: 2, listaUF: 3960, arriendoEstimadoIA: 595000, origenArriendo: ORIGEN_ARRIENDO },
-  { id: 'pf-301', proyectoId: 'plaza-florida', comuna: 'La Florida', piso: 3, m2: 42, dormitorios: 1, banos: 1, listaUF: 3020, arriendoEstimadoIA: 455000, origenArriendo: ORIGEN_ARRIENDO }
+  { id: 'pf-301', proyectoId: 'plaza-florida', comuna: 'La Florida', piso: 3, m2: 42, dormitorios: 1, banos: 1, listaUF: 3020, arriendoEstimadoIA: 455000, origenArriendo: ORIGEN_ARRIENDO },
+  { id: 'jp-604', proyectoId: 'jardin-providencia', comuna: 'Providencia', piso: 6, m2: 46, dormitorios: 2, banos: 1, listaUF: 4400, arriendoEstimadoIA: 630000, origenArriendo: ORIGEN_ARRIENDO },
+  { id: 'jp-902', proyectoId: 'jardin-providencia', comuna: 'Providencia', piso: 9, m2: 51, dormitorios: 2, banos: 2, listaUF: 4850, arriendoEstimadoIA: 695000, origenArriendo: ORIGEN_ARRIENDO },
+  { id: 'ir-503', proyectoId: 'irarrazaval-nunoa', comuna: 'Ñuñoa', piso: 5, m2: 54, dormitorios: 2, banos: 2, listaUF: 4600, arriendoEstimadoIA: 695000, origenArriendo: ORIGEN_ARRIENDO },
+  { id: 'va-1102', proyectoId: 'apoquindo-condes', comuna: 'Las Condes', piso: 11, m2: 45, dormitorios: 2, banos: 2, listaUF: 4950, arriendoEstimadoIA: 710000, origenArriendo: ORIGEN_ARRIENDO }
 ];
 
 // S22-F4: departamentos usados de ejemplo para el crédito de siempre (Bci presta el 80 %, sin subsidio a la tasa,
@@ -212,6 +224,8 @@ var BARRIOS = {
   'Santiago': { metro: 'Líneas 1, 2, 3 y 5: varias estaciones en el centro', salud: 'Posta Central y Hospital San Borja Arriarán', verde: 'Cerro Santa Lucía y Parque Forestal', vida: 'Barrio Lastarria, Barrio Brasil y comercio del centro' },
   'San Miguel': { metro: 'Línea 2: El Llano, San Miguel y Lo Vial', salud: 'Hospital Barros Luco', verde: 'Parque El Llano Subercaseaux', vida: 'Gran Avenida y el Museo a Cielo Abierto' },
   'Macul': { metro: 'Línea 4: Macul y Quilín; Línea 6: Los Presidentes', salud: 'Centros de salud de la comuna', verde: 'Parque Macul y Cerro San Cristóbal a la vista', vida: 'Campus de universidades y Mall Florida Center, cerca' },
+  'Providencia': { metro: 'Línea 1: Pedro de Valdivia y Los Leones; Línea 6: Inés de Suárez', salud: 'Clínica Santa María, cerca', verde: 'Parque Bustamante y Parque Inés de Suárez', vida: 'Barrio Italia, cafés y comercio de Providencia' },
+  'Las Condes': { metro: 'Línea 1: Escuela Militar y Manquehue', salud: 'Clínica Las Condes y Clínica Alemana, cerca', verde: 'Parque Araucano', vida: 'Mall Parque Arauco y comercio de Apoquindo' },
   'La Florida': { metro: 'Línea 4: Vicuña Mackenna, Vicente Valdés y Mirador', salud: 'Hospital Clínico La Florida', verde: 'Parque Mirador Azul', vida: 'Mall Plaza Vespucio y Florida Center' }
 };
 
