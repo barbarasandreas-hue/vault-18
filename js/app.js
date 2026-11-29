@@ -10225,9 +10225,11 @@
     'individual-invertir': ['i-casa', 'i-alcancia', 'i-llave']
   };
   // S39 2.2 (Bárbara): en la ficha, una descripción corta, 3 tarjetitas con íconos y «Cómo funciona» en 3 pasos en fila.
+  // 29-nov (testeo): que se entienda el beneficio del grupo: comprar juntos = descuento.
+  function pildoraDescuentoGrupo() { return '<span class="pill-desc-grupo">' + icono('i-grupo') + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos por comprar juntos</span>'; }
   var PCT_GRUPO = function () { return Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos'; };
   var FICHA_CORTA = {
-    'grupo-vivir': ['Compras junto a otras personas en un edificio en obra, con descuento.', [['i-grupo', 'Con otras personas'], ['i-sube', 'GRUPO'], ['i-pronto', 'Edificio en obra']],
+    'grupo-vivir': ['Compras con otras personas en el mismo edificio. Como la inmobiliaria vende varios departamentos de una vez, les hace un descuento: ' + Math.round(SUPUESTOS_PIEZAS.descuentoGrupo * 100) + NBSP + '% menos para cada uno.', [['i-grupo', 'Con otras personas'], ['i-sube', 'GRUPO'], ['i-pronto', 'Edificio en obra']],
       ['Aseguras tu cupo', 'Pagas tu pie en cuotas', 'Firmas y recibes tus llaves']],
     'individual-vivir': ['El crédito de siempre: compras solo, un departamento nuevo o usado.', [['i-persona', 'Compras solo'], ['i-casa', 'Nuevo o usado'], ['i-alcancia', 'Pie desde 10' + NBSP + '%']],
       ['Eliges tu departamento', 'Juntas tu pie', 'Bci te presta y firmas']],
@@ -11029,12 +11031,12 @@
       return '<li><a class="camt" href="' + href + '" style="' + varsCamino(id) + '">' +
         // S49 (Bárbara): la ilustración arriba y el bloque de color abajo.
         (FOTO_CAMINO[id] ? '<img class="camt-foto" src="' + FOTO_CAMINO[id] + '" alt="" loading="lazy" decoding="async">' : '<span class="cam-icono camt-ic" aria-hidden="true">' + (id === 'ds19' ? icono('i-casa') : iconoCaminoD(id)) + '</span>') +
-        '<strong>' + (id === 'ds19' ? 'Subsidio DS19' : nombreCaminoD(id)) + '</strong><small>' + lineaCuadro(id) + '</small></a></li>';
+        '<strong>' + (id === 'ds19' ? 'Subsidio DS19' : nombreCaminoD(id)) + '</strong>' + (id === 'grupo-vivir' ? pildoraDescuentoGrupo() : '') + '<small>' + lineaCuadro(id) + '</small></a></li>';
     };
     var paraTiHtml = !conReco || preguntando ? '' :
       '<a class="camt-reco" href="' + rutaCamino(reco) + '" style="' + varsCamino(reco) + '">' +
         (FOTO_CAMINO[reco] ? '<img class="camt-reco-foto" src="' + FOTO_CAMINO[reco] + '" alt="" loading="lazy" decoding="async">' : '<span class="cam-icono camt-reco-ic" aria-hidden="true">' + iconoCaminoD(reco) + '</span>') +
-        '<span class="camt-reco-texto"><span class="camt-chip">Para ti</span><strong>' + nombreCaminoD(reco) + '</strong>' +
+        '<span class="camt-reco-texto"><span class="camt-chip">Para ti</span><strong>' + nombreCaminoD(reco) + '</strong>' + (reco === 'grupo-vivir' ? pildoraDescuentoGrupo() : '') +
         (porqueReco ? '<span class="camt-porque">' + icono('i-check') + porqueReco + '</span>' : '') +
         '<small>' + (reco === 'arriendo-opcion' ? 'Te mudas ' + mesCorto((porId[reco] || {}).mudas) : (esArrendarCamino(reco) ? 'Firmas ' : 'Llaves ') + mesCorto((porId[reco] || {}).tuyo)) + ((porId[reco] || {}).pagas ? SEP + formatoRedondeado(porId[reco].pagas) + '/mes' : '') + '</small></span></a>';
     var orden = GRUPOS_CAMINOS.reduce(function (a, g) { return a.concat(g[2]); }, []);
