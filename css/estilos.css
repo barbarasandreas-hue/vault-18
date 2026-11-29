@@ -6212,3 +6212,6 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .pie-tuyo .pt-juntar { width: 100%; box-sizing: border-box; }
 
 .pt-fila.pt-no, .pie-tuyo .pt-fila.pt-no { color: var(--gray-dark); font-weight: 700; }
+
+.pie-demas.con-grupo { margin-bottom: 0; }
+.pie-demas-grupo { margin: 12px 0 110px; text-align: center; font-size: 16px; }

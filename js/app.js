@@ -8515,9 +8515,10 @@
   function demasTarjetaHtml() {
     var gr = enGrupoCompra();
     var av = [4, 1, 2].map(function (i) { var a = avatarParecido(i); return '<span class="pd-av" style="--fondo:' + a.fondo + '">' + avatarSVG(a.av, 36) + '</span>'; }).join('');
-    return '<a class="tarjeta pie-demas" ' + (gr ? 'href="#compra" data-ir-grupo' : 'href="#pie/demas"') + '><span class="pd-avs" aria-hidden="true">' + av + '</span>' +
-      '<span class="pd-tx"><strong>' + (gr ? 'Mira cómo ahorra tu grupo' : 'Mira cómo van los demás') + '</strong><small>' + (gr ? 'Quién pagó cada mes' : 'Compara tu constancia con alguien parecido') + '</small></span>' +
-      '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>';
+    return '<a class="tarjeta pie-demas' + (gr ? ' con-grupo' : '') + '" href="#pie/demas"><span class="pd-avs" aria-hidden="true">' + av + '</span>' +
+      '<span class="pd-tx"><strong>Mira cómo van los demás</strong><small>Compara tu constancia con alguien parecido</small></span>' +
+      '<svg class="flecha-derecha" aria-hidden="true"><use href="#i-flecha"/></svg></a>' +
+      (gr ? '<p class="pie-demas-grupo"><a class="enlace" href="#compra" data-ir-grupo>Ver tu grupo ›</a></p>' : '');
   }
   function renderTuPie() { renderTuPieBase(); var c = $('pie-contenido'); if (c && !c.querySelector('.pie-demas') && estadoNumeros()) c.insertAdjacentHTML('beforeend', demasTarjetaHtml()); }
   function estadoNumeros() { try { return !!fotoPasos().numeros; } catch (e) { return false; } }
