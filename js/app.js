@@ -892,7 +892,7 @@
       '<ul class="grupo-cifras">' +
         '<li><strong>' + r.cuposTomados + ' de ' + r.cupos + '</strong><small>se unieron</small></li>' +
         '<li><strong>' + plural(g.mesesAhorrando || 1, 'mes', 'meses') + '</strong><small>ahorrando juntos</small></li>' +
-        '<li><strong>' + formatoRedondeado(g.cuotaPromedio || 0) + '</strong><small>cuota promedio</small></li>' +
+        '<li><strong>' + pagaron + ' de ' + r.cuposTomados + '</strong><small>pagaron este mes</small></li>' +
       '</ul>' +
       // Meta del mes del grupo.
       '<div class="grupo-meta"><p><span>Meta de ' + MESES[Number(hoyDemo().split('-')[1]) - 1] + ': que todos paguen su cuota</span><strong>' + pagaron + ' de ' + r.cuposTomados + '</strong></p>' +
