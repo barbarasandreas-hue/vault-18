@@ -11032,7 +11032,7 @@
       return '<li><a class="camt" href="' + href + '" style="' + varsCamino(id) + '">' +
         // S49 (Bárbara): la ilustración arriba y el bloque de color abajo.
         (FOTO_CAMINO[id] ? '<img class="camt-foto" src="' + FOTO_CAMINO[id] + '" alt="" loading="lazy" decoding="async">' : '<span class="cam-icono camt-ic" aria-hidden="true">' + (id === 'ds19' ? icono('i-casa') : iconoCaminoD(id)) + '</span>') +
-        '<strong>' + (id === 'ds19' ? 'Subsidio DS19' : nombreCaminoD(id)) + '</strong>' + (id === 'grupo-vivir' ? pildoraDescuentoGrupo() : '') + '<small>' + lineaCuadro(id) + '</small></a></li>';
+        '<strong>' + (id === 'ds19' ? 'Subsidio DS19' : nombreCaminoD(id)) + '</strong><small>' + lineaCuadro(id) + '</small></a></li>';
     };
     var paraTiHtml = !conReco || preguntando ? '' :
       '<a class="camt-reco" href="' + rutaCamino(reco) + '" style="' + varsCamino(reco) + '">' +
