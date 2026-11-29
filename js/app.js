@@ -3911,8 +3911,9 @@
     var p = proyectoCompra();
     // 29-nov (Bárbara): con camino y sin departamento, las ayudas también están en Tu compra (se abren con un departamento de ese camino).
     if (!p) {
-      var cam = estado.caminoElegido;
-      if (!cam || estado.modo !== 'vivir' || !INFO_CAMINO[cam] || !itemAyudasCamino(cam)) return '';
+      // Sin camino todavía: las ayudas se muestran igual, con la compra directa como referencia.
+      var cam = estado.caminoElegido || 'individual-vivir';
+      if (estado.modo !== 'vivir' || !INFO_CAMINO[cam] || !itemAyudasCamino(cam)) return '';
       return '<a class="tarjeta aceleradores-compra ay-fila-compra" href="#compra/caminos/' + esc(cam) + '/como">' +
         '<span class="ay-ic t-amarillo" aria-hidden="true">' + ICONO_ETIQUETA + '</span>' +
         '<span class="ay-txt"><strong id="titulo-ac">Ayudas para tu compra</strong><small>Mira cuánto te pueden ahorrar</small></span>' + icono('i-flecha', 'ac-flecha') + '</a>';
@@ -11036,7 +11037,7 @@
     var paraTiHtml = !conReco || preguntando ? '' :
       '<a class="camt-reco" href="' + rutaCamino(reco) + '" style="' + varsCamino(reco) + '">' +
         (FOTO_CAMINO[reco] ? '<img class="camt-reco-foto" src="' + FOTO_CAMINO[reco] + '" alt="" loading="lazy" decoding="async">' : '<span class="cam-icono camt-reco-ic" aria-hidden="true">' + iconoCaminoD(reco) + '</span>') +
-        '<span class="camt-reco-texto"><span class="camt-chip">Para ti</span><strong>' + nombreCaminoD(reco) + '</strong>' + (reco === 'grupo-vivir' ? pildoraDescuentoGrupo() : '') +
+        '<span class="camt-reco-texto"><span class="camt-chip">Para ti</span><strong>' + nombreCaminoD(reco) + '</strong>' +
         (porqueReco ? '<span class="camt-porque">' + icono('i-check') + porqueReco + '</span>' : '') +
         '<small>' + (reco === 'arriendo-opcion' ? 'Te mudas ' + mesCorto((porId[reco] || {}).mudas) : (esArrendarCamino(reco) ? 'Firmas ' : 'Llaves ') + mesCorto((porId[reco] || {}).tuyo)) + ((porId[reco] || {}).pagas ? SEP + formatoRedondeado(porId[reco].pagas) + '/mes' : '') + '</small></span></a>';
     var orden = GRUPOS_CAMINOS.reduce(function (a, g) { return a.concat(g[2]); }, []);
