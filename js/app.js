@@ -1258,6 +1258,35 @@
     });
   }
 
+  // S53: mini escalera 3D de la introducción (un camino azul que sube hasta el edificio)
+  function construirIntroMini() {
+    var raiz = $('mini-esc');
+    if (!raiz || raiz.firstChild) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    var VX = 195, VY = 14, G = 236, K = 0.5, RISE = 21, DZ = 0.34, HW = 84, N = 7;
+    function P(X, z, H) { var f = 1 / (1 + K * z); return [(VX + X * f).toFixed(1), (VY + (G - H) * f).toFixed(1)]; }
+    function quad(pts, fill, par) { return el('polygon', { points: pts.map(function (p) { return p.join(','); }).join(' '), fill: fill, stroke: fill, 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, par); }
+    el('ellipse', { cx: 195, cy: 252, rx: 150, ry: 12, fill: '#2772CC', opacity: 0.12 }, raiz);
+    var g = el('g', {}, raiz); g.style.setProperty('--c', '#2772CC');
+    var zE = N * DZ, hE = N * RISE, bw = 58, bd = 0.6, bh = 120, j, r, c;
+    var eg = el('g', { 'class': 'pt-pz' }, g); eg.style.setProperty('--d', '1.3s');
+    quad([P(-bw, zE, hE), P(bw, zE, hE), P(bw, zE, hE + bh), P(-bw, zE, hE + bh)], '#D4E3F5', eg);
+    quad([P(-bw, zE, hE + bh), P(bw, zE, hE + bh), P(bw, zE + bd, hE + bh), P(-bw, zE + bd, hE + bh)], '#fff', eg);
+    quad([P(bw, zE, hE), P(bw, zE + bd, hE), P(bw, zE + bd, hE + bh), P(bw, zE, hE + bh)], '#B7C6D4', eg);
+    var rows = Math.floor((bh - 14) / 24);
+    for (r = 0; r < rows; r++) for (c = 0; c < 3; c++) {
+      var xa = -bw + 8 + c * ((2 * bw - 16) / 3), xb = xa + (2 * bw - 16) / 3 - 7, ya = hE + bh - 16 - r * 24 - 12, yb = ya + 12;
+      quad([P(xa, zE, ya), P(xb, zE, ya), P(xb, zE, yb), P(xa, zE, yb)], '#fff', eg).setAttribute('class', 'pt-vent');
+    }
+    quad([P(-11, zE, hE), P(11, zE, hE), P(11, zE, hE + 30), P(-11, zE, hE + 30)], '#1D5699', eg);
+    for (j = N - 1; j >= 0; j--) {
+      var z0 = j * DZ, z1 = z0 + DZ, H = (j + 1) * RISE, Hb = j * RISE;
+      var pg = el('g', { 'class': 'pt-pz' }, g); pg.style.setProperty('--d', (0.2 + j * 0.09) + 's');
+      quad([P(-HW, z0, Hb), P(HW, z0, Hb), P(HW, z0, H), P(-HW, z0, H)], '#2772CC', pg);
+      quad([P(-HW, z0, H), P(HW, z0, H), P(HW, z1, H), P(-HW, z1, H)], '#7DAAE0', pg);
+    }
+  }
   // ---------- S53: portada animada (cuatro escaleras y los personajes de Bci) ----------
   function construirPortada() {
     var raiz = $('pt-esc');
@@ -12530,7 +12559,7 @@
     var p = location.hash.replace('#', '').split('/').map(function (x) { return decodeURIComponent(x); });
     var r = function (pantalla, seccion, dibujar) { return { pantalla: pantalla, seccion: seccion, dibujar: dibujar }; };
     if (p[0] === 'portada') return r('portada', null, construirPortada);
-    if (p[0] === 'bienvenida') return r('intro', null, function () {});
+    if (p[0] === 'bienvenida') return r('intro', null, construirIntroMini);
     if (p[0] === 'regalo') return r('regalo', null, renderRegaloFamilia);
     if (p[0] === 'registro') return r('registro', 'perfil', renderRegistro);
     if (p[0] === 'perfil') return r('perfil', 'perfil', function () { renderPerfil(p[1]); });

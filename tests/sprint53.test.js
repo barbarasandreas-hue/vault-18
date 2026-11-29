@@ -20,10 +20,17 @@ test('S53: la portada tiene marca, texto, botón y los personajes', () => {
   assert.match(html, /Tu camino a tu primer departamento/);
   assert.match(html, /Compra directa, en grupo o con respaldo familiar\. Te decimos tu paso a paso\./);
   assert.match(html, /id="btn-empezar-portada"/);
-  assert.ok(fs.existsSync(path.join(raiz, 'fotos', 'monos-grupo.webp')));
+  assert.ok(fs.existsSync(path.join(raiz, 'fotos', 'monos-bci-grupo.webp')));
 });
 
 test('S53: hay cuatro escaleras y la animación respeta reducir movimiento', () => {
   assert.equal((app.match(/\{ n: 'Camino (azul|verde|amarillo|rojo)'/g) || []).length, 4);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.pt-marca/);
+});
+
+test('S53: la introducción usa la mini escalera 3D en vez de las barras', () => {
+  assert.match(html, /class="intro-escalera intro-mini"/);
+  assert.doesNotMatch(html, /intro-escalera"[^>]*><i><\/i>/);
+  assert.match(app, /return r\('intro', null, construirIntroMini\)/);
+  assert.match(html, /btn-empezar-intro">Siguiente</);
 });
