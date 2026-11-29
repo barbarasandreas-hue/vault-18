@@ -2780,6 +2780,7 @@
     document.body.classList.add('en-preguntas');
     var n = estado.pregunta || 1;
     var c = $('inicio-principal');
+    c.classList.toggle('pregunta-bienvenida', n === 1);
     // S16-F2: arriba, tu escena. Cada respuesta le suma algo (tu pareja, tu familia, tu mascota).
     var cabeza = function (titulo) {
       // S25: como el canvas: marca, barra de 4 colores Bci, "Pregunta N de 4" y el título.

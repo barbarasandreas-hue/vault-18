@@ -6359,3 +6359,9 @@ a.ay-fila-compra, a.ay-fila-compra:hover { text-decoration: none; color: inherit
 /* S53: introducción con mini escalera 3D (reemplaza las barras de colores) */
 .intro-escalera.intro-mini { display: block; flex: 1; min-height: 200px; gap: 0; position: relative; }
 .intro-mini svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* S53: en la bienvenida de las preguntas, Siguiente va abajo (igual que en las otras) y el perfil de ejemplo respira */
+body.en-preguntas #inicio-principal.pregunta-bienvenida { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); }
+#inicio-principal.pregunta-bienvenida .accion-fija { margin-top: auto; }
+#inicio-principal.pregunta-bienvenida .bienvenida-texto { margin-bottom: 32px; }
+#inicio-principal.pregunta-bienvenida .perfil-ejemplo { margin-top: 0; }

@@ -34,3 +34,9 @@ test('S53: la introducción usa la mini escalera 3D en vez de las barras', () =>
   assert.match(app, /return r\('intro', null, construirIntroMini\)/);
   assert.match(html, /btn-empezar-intro">Siguiente</);
 });
+
+test('S53: en la bienvenida de las preguntas, Siguiente va abajo y el perfil de ejemplo tiene más margen', () => {
+  assert.match(app, /classList\.toggle\('pregunta-bienvenida', n === 1\)/);
+  assert.match(css, /#inicio-principal\.pregunta-bienvenida \.accion-fija \{ margin-top: auto; \}/);
+  assert.match(css, /\.pregunta-bienvenida \.bienvenida-texto \{ margin-bottom: 32px; \}/);
+});
