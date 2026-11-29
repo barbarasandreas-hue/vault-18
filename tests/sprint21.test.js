@@ -44,22 +44,23 @@ test('S21: misiones según el caso; las hechas van al final', () => {
   assert.ok(!sinDs1.includes('ds1') && !sinDs1.includes('rsh'));
   assert.ok(!sinDs1.includes('bajo-llave'), 'bajo llave pide la cuenta de vivienda');
   const ms = c.misiones(base({ ds1: { montoUF: 410 }, cuentaVivienda: true, ahorroAutomatico: true }), HOY);
-  assert.strictEqual(ms[0].id, 'ds1', 'el DS1 cierra el 27 de noviembre: va primero');
+  assert.strictEqual(ms[0].id, 'ds1', 'el DS1 cierra el 18 de diciembre: va primero');
   assert.strictEqual(ms[0].etiqueta, '+UF 410');
   assert.strictEqual(ms[ms.length - 1].id, 'ahorro-auto', 'la hecha va al final');
   assert.ok(ms[ms.length - 1].hecho);
 });
 
 test('S21: siguientePaso, 1) lo que vence pronto, con su requisito primero', () => {
+  const HOY = new Date('2026-11-28T12:00:00'); // 29-nov: el llamado del DS1 se movió al 18-dic (simulador)
   // DS1 cierra en 20 días: primero la cuenta de vivienda (requisito), con el plazo del DS1.
   let p = c.siguientePaso(base({ ds1: { montoUF: 410 } }), HOY);
-  assert.deepStrictEqual([p.tipo, p.id, p.plazo], ['hito', 'cuenta', '2026-11-27']);
+  assert.deepStrictEqual([p.tipo, p.id, p.plazo], ['hito', 'cuenta', '2026-12-18']);
   p = c.siguientePaso(base({ ds1: { montoUF: 410 }, cuentaVivienda: true }), HOY);
   assert.deepStrictEqual([p.tipo, p.id], ['mision', 'rsh']);
   p = c.siguientePaso(base({ ds1: { montoUF: 410 }, cuentaVivienda: true, rsh: true }), HOY);
   assert.deepStrictEqual([p.tipo, p.id], ['mision', 'ds1']);
   // Pasado el cierre ya no apura.
-  p = c.siguientePaso(base({ ds1: { montoUF: 410 }, cuentaVivienda: true }), new Date('2026-12-15T12:00:00'));
+  p = c.siguientePaso(base({ ds1: { montoUF: 410 }, cuentaVivienda: true }), new Date('2027-01-05T12:00:00'));
   assert.notStrictEqual(p.id, 'rsh');
 });
 

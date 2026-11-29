@@ -1672,7 +1672,7 @@ function hitoActual(s) {
 
 // Fechas que importan (validadas el 7-nov-2026; CLAUDE.md).
 var FECHAS_IMPORTAN = [
-  { id: 'ds1', texto: 'Cierra el DS1 para viviendas de UF 2.200 a 4.000', fecha: '2026-11-27' },
+  { id: 'ds1', texto: 'Cierra el DS1 para viviendas de UF 2.200 a 4.000', fecha: '2026-12-18' },
   { id: 'iva', texto: 'Último mes para firmar la promesa sin IVA', fecha: '2027-11-30' },
   { id: 'garantia', texto: 'Último día para pedir la garantía del Estado (pie del 10 %)', fecha: '2028-05-31' }
 ];

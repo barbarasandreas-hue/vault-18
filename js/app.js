@@ -5195,7 +5195,7 @@
         ['i-documento', 'Confirma que es tu primera compra', 'La garantía se usa una sola vez', !!ps.fogaesCalifica],
         ['i-banco', 'Pídela al pedir tu crédito', 'Bci la solicita por ti', false]]; } },
     ds1: { tinte: 'verde', ic: 'i-alcancia',
-      que: 'Es <strong>dinero del Estado que se suma a tu pie</strong> y no se devuelve. Sirve en viviendas de hasta UF 2.200, y de UF 2.200 a 4.000 con el tramo nuevo (postulación hasta el 27 de noviembre de 2026). Lo entrega el Minvu y hay que postular. No es el DS19.',
+      que: 'Es <strong>dinero del Estado que se suma a tu pie</strong> y no se devuelve. Sirve en viviendas de hasta UF 2.200, y de UF 2.200 a 4.000 con el tramo nuevo (postulación hasta el 18 de diciembre de 2026). Lo entrega el Minvu y hay que postular. No es el DS19.',
       pasos: function (f, ps) { return [['i-documento', 'Inscríbete en el Registro Social de Hogares', 'En línea, en ChileAtiende', !!ps.rsh],
         ['i-alcancia', 'Junta el ahorro mínimo', 'Desde 80 UF (unos ' + formatoRedondeado(ufAPesos(80)) + '), con tu cuenta abierta hace 12 meses', false],
         ['i-calendario', 'Postula cuando abra el llamado', 'Te avisamos las fechas', !!ps.ds1Postulado],

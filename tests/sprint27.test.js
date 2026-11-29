@@ -22,5 +22,5 @@ test('S27-B1: con el DS1 abierto, su misión es la que vence primero', () => {
   const hoy = new Date('2026-11-12T12:00:00');
   const f = c.misionesConFecha(c.misiones(s, hoy), hoy);
   assert.strictEqual(f[0].id, 'ds1');
-  assert.strictEqual(f[0].fecha, '2026-11-27');
+  assert.strictEqual(f[0].fecha, '2026-12-18');
 });
