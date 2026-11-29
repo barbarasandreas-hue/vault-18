@@ -11038,6 +11038,7 @@
       (vivirEx
         ? paraTiHtml +
           '<section class="camt-sec" aria-labelledby="camt-titulo"><h2 class="h5" id="camt-titulo">' + (paraTiHtml ? 'Otros caminos' : 'Caminos') + '</h2>' +
+            '<p class="camt-sub">Los caminos son las distintas formas de comprar.</p>' +
             '<ul class="camt-grilla">' + cuadros.map(cuadro).join('') + '</ul></section>' +
           '<a class="btn btn-secundario btn-bloque ex-comparar" href="#departamentos/comparar">Comparar los caminos</a>'
         // S43 (Bárbara): para arrendar, la misma franja «Para ti» y los cuadros de colores.

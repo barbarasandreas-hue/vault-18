@@ -6314,3 +6314,5 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .dueno-vez .dueno-barra .amarillo, .dueno-vez-partes i.amarillo { background: var(--yellow-normal); }
 .dueno-vez { gap: 0; }
 .dueno-partes p:last-child { border-bottom: 0; }
+
+.camt-sub { margin: -4px 0 12px; font-size: 14px; color: var(--gray-semidark); }
