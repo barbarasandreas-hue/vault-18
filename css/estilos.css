@@ -6316,3 +6316,6 @@ body:has(.hoja-pantalla) .barra { z-index: 61; }
 .dueno-partes p:last-child { border-bottom: 0; }
 
 .camt-sub { margin: -4px 0 12px; font-size: 14px; color: var(--gray-semidark); }
+
+a.ay-fila-compra, a.ay-fila-compra:hover { text-decoration: none; color: inherit; }
+.pie-sin-camino { text-align: center; margin: 4px 0 16px; font-size: 16px; }

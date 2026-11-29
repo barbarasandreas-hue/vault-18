@@ -3909,7 +3909,14 @@
   // Si un acelerador no sirve para este departamento (bloqueado), no aparece.
   function aceleradoresCompraHtml() {
     var p = proyectoCompra();
-    if (!p) return '';
+    // 29-nov (Bárbara): con camino y sin departamento, las ayudas también están en Tu compra (se abren con un departamento de ese camino).
+    if (!p) {
+      var cam = estado.caminoElegido;
+      if (!cam || estado.modo !== 'vivir' || !INFO_CAMINO[cam] || !itemAyudasCamino(cam)) return '';
+      return '<a class="tarjeta aceleradores-compra ay-fila-compra" href="#compra/caminos/' + esc(cam) + '/como">' +
+        '<span class="ay-ic t-amarillo" aria-hidden="true">' + ICONO_ETIQUETA + '</span>' +
+        '<span class="ay-txt"><strong id="titulo-ac">Ayudas para tu compra</strong><small>Mira cuánto te pueden ahorrar</small></span>' + icono('i-flecha', 'ac-flecha') + '</a>';
+    }
     var formas;
     try { formas = formasPagarMenos(p, compraSinGrupo(p)); } catch (e) { return ''; }
     formas = ayudasDelModo(formas);
@@ -8724,11 +8731,12 @@
         '<section class="tarjeta bloque obra-invita"><div class="obra-claro">' + obraSvg(avanceObra(0, 0, false)) + '</div>' +
           // S44: si ya tienes ahorro, se dice; sin camino, lo primero es elegirlo.
           '<h2 class="h4">' + (ahorroHoy() > 0 ? 'Ya tienes ' + formatoRedondeado(ahorroHoy()) + ' para tu pie' : 'Empieza a llenar tu pie') + '</h2>' +
-          '<p class="texto-apoyo">' + (!estado.caminoElegido ? 'Elige un camino y te decimos cuánto juntar.' : ahorroHoy() > 0 ? 'Abre tu cuenta de vivienda y sigue juntando en UF.' : 'Cada cuota suma una parte de tu pie.') + '</p></section>' +
+          // 29-nov (Bárbara): se puede empezar a juntar antes de elegir camino: la cuenta se abre igual.
+          '<p class="texto-apoyo">' + (!estado.caminoElegido ? 'Abre tu cuenta de vivienda y empieza a juntar desde hoy. Tu camino lo puedes elegir después.' : ahorroHoy() > 0 ? 'Abre tu cuenta de vivienda y sigue juntando en UF.' : 'Cada cuota suma una parte de tu pie.') + '</p></section>' +
         deslizadorPie() +
-        (estado.caminoElegido ? selloProteccion(s) : '') +
-        '<div class="accion-fija">' + (estado.caminoElegido ? '<button type="button" class="btn btn-primario btn-lg btn-bloque" id="btn-abrir-cuenta">Abrir mi cuenta</button>'
-          : '<a class="btn btn-primario btn-lg btn-bloque" href="#departamentos">Elegir mi camino</a>') + '</div>';
+        selloProteccion(s) +
+        (estado.caminoElegido ? '' : '<p class="pie-sin-camino"><a class="enlace" href="#departamentos">Elegir mi camino ›</a></p>') +
+        '<div class="accion-fija"><button type="button" class="btn btn-primario btn-lg btn-bloque" id="btn-abrir-cuenta">Abrir mi cuenta</button></div>';
       if ($('btn-abrir-cuenta')) $('btn-abrir-cuenta').addEventListener('click', function () { marcarPaso('cuentaVivienda', textoCuentaAbierta()); });
       iniciarDeslizadorPie();
       return;
